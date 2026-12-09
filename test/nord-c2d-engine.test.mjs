@@ -84,6 +84,19 @@ async function createEngine() {
   };
 }
 
+test('Expression pedal keeps its organ floor and uses a squared response', async () => {
+  const fixture = await createEngine();
+  try {
+    const { engine } = fixture;
+    engine.setExpression(0.5);
+    assert.ok(Math.abs(engine.expression.gain.value - 0.295) < 1e-9);
+    engine.setExpression(0);
+    assert.equal(engine.expression.gain.value, 0.06);
+  } finally {
+    fixture.restore();
+  }
+});
+
 test('B3 runs a 91-wheel reference bank and gives harmonics stable phase, tuning and independent contact bounce', async () => {
   const fixture = await createEngine();
   try {

@@ -78,6 +78,15 @@ export class NordC2DEngine {
     this.tonewheelSources = new Map();
   }
 
+  setExpression(value) {
+    this.expressionLevel = clamp(Number(value), 0, 1);
+    if (!this.expression) return;
+    // The swell pedal keeps a small tonewheel floor and has an even squared
+    // travel, matching the feel of an organ expression pedal.
+    const gain = 0.06 + 0.94 * this.expressionLevel * this.expressionLevel;
+    this.expression.gain.setTargetAtTime(gain, this.ctx.currentTime, 0.02);
+  }
+
   _manualState() {
     return {
       drawbars: [...DEFAULT_DRAWBARS],
