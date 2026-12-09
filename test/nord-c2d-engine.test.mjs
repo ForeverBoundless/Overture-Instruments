@@ -191,7 +191,7 @@ test('Reverb controls both ambience paths, including true bypass at zero', async
     assert.equal(engine.reverbGain.gain.value, 0);
     engine.setReverb(0.8);
     assert.equal(engine.delayGain.gain.value, 0.2);
-    assert.equal(engine.reverbGain.gain.value, 0.36);
+    assert.ok(Math.abs(engine.reverbGain.gain.value - 0.36) < 1e-9);
   } finally {
     fixture.restore();
   }
