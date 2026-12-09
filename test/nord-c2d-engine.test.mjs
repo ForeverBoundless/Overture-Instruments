@@ -178,8 +178,10 @@ test('Sustain retains repeated voices independently and releases all of them on 
     assert.notEqual(first, second);
     engine.setSustain(false);
     assert.equal(engine.sustainedVoices[1].size, 0);
-    assert.ok(first.partials.every((partial) => partial.gain.gain.events.some((event) => event[0] === 'target' && event[1] === 0.0001)));
-    assert.ok(second.partials.every((partial) => partial.gain.gain.events.some((event) => event[0] === 'target' && event[1] === 0.0001)));
+    assert.ok(first.gain.gain.events.some((event) => event[0] === 'target' && event[1] === 0.0001));
+    assert.ok(second.gain.gain.events.some((event) => event[0] === 'target' && event[1] === 0.0001));
+    assert.ok(first.partials.every((partial) => partial.sharedOscillator && partial.oscillator.stopped.length === 0));
+    assert.ok(second.partials.every((partial) => partial.sharedOscillator && partial.oscillator.stopped.length === 0));
   } finally {
     fixture.restore();
   }
