@@ -1,4 +1,4 @@
-const CACHE = 'overture-shell-v174';
+const CACHE = 'overture-shell-v175';
 const APP_SHELL = [
   '/account',
   '/login',
@@ -148,6 +148,9 @@ const APP_SHELL = [
   '/js/engine/MellotronProcessor.js?v=20261104-declick',
   '/js/engine/Noise.js',
   '/js/engine/NordC2DEngine.js',
+  '/js/engine/NordC2DEngine.js?v=20261209-organ-engine-r1',
+  '/js/nord-c2d.js?v=20261209-organ-engine-r1',
+  '/js/shared/instrumentPreview.js?v=20261209-organ-engine-r1',
   '/js/engine/Oscillator.js',
   '/js/engine/ParamRamp.js',
   '/js/engine/PresetManager.js',

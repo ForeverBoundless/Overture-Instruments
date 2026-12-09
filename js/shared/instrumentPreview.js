@@ -7,7 +7,7 @@ import { WorkletEngine } from './workletEngine.js';
 import { AudioEngine } from '../engine/AudioEngine.js';
 import { PresetManager } from '../engine/PresetManager.js';
 import { Sub37Engine } from '../engine/Sub37Engine.js';
-import { NordC2DEngine } from '../engine/NordC2DEngine.js';
+import { NordC2DEngine } from '../engine/NordC2DEngine.js?v=20261209-organ-engine-r1';
 import { TR808Engine, LANES } from '../engine/TR808Engine.js';
 import { Prophet10Engine } from '../engine/Prophet10Engine.js';
 import { COMMUNITY_INSTRUMENTS } from '../data/communityInstruments.js';
@@ -169,7 +169,7 @@ function applyNordRegistration(engine, patch) {
   engine.greatSplit = !!patch.greatSplit;
   engine.pedal = {
     ...engine.pedal, ...patch.pedal,
-    drawbars: [...patch.pedal.drawbars], notes: new Map(),
+    drawbars: [...patch.pedal.drawbars], notes: new Map(), sustained: new Set(),
   };
   engine.pipe = {
     stops: [...patch.pipe.stops],
@@ -184,15 +184,13 @@ function applyNordRegistration(engine, patch) {
     });
     manual.activeBank = source.activeBank === 'B' ? 'B' : 'A';
     manual.percussion = !!source.percussion;
+    manual.percussionDb9Mute = !!source.percussionDb9Mute;
     engine.setDrawbarBank(index, manual.activeBank);
     engine.setVibrato(index, manual.vibrato);
     engine.octaveShift[index] = patch.octaveShift[index] || 0;
   });
   patch.pipe.stops.forEach((enabled, index) => engine.setPipeStop(index, enabled));
-  patch.pipe.couplers.forEach((enabled, index) => {
-    if (index === 5) engine.setTremulant(enabled);
-    else engine.setPipeCoupler(index, enabled);
-  });
+  patch.pipe.couplers.forEach((enabled, index) => engine.setPipeCoupler(index, enabled));
   engine.setGreatSplit(!!patch.greatSplit);
   engine.expressionLevel = clamp(patch.expressionLevel ?? 1, 0, 1);
   engine.setReverb(patch.reverb ?? 0.18);

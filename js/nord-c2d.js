@@ -1,5 +1,5 @@
 import { Keyboard } from '../ui/Keyboard.js';
-import { NordC2DEngine } from './engine/NordC2DEngine.js';
+import { NordC2DEngine } from './engine/NordC2DEngine.js?v=20261209-organ-engine-r1';
 import { MidiManager } from './engine/MidiManager.js';
 import { consumeCommunityInstrumentPreset, createCommunityShareButton, clearCommunitySource } from './shared/communityPreset.js';
 
@@ -25,6 +25,7 @@ function validateCommunityNord(data) {
       vibrato: ['OFF','V1','V2','V3','C1','C2','C3'].includes(source.vibrato) ? source.vibrato : 'C3',
       activeBank: source.activeBank === 'B' ? 'B' : 'A',
       percussion: !!source.percussion,
+      percussionDb9Mute: !!source.percussionDb9Mute,
     };
   };
   const copy = JSON.parse(JSON.stringify(data));
@@ -155,7 +156,15 @@ class NordC2D {
         }
       });
     });
-    shell.querySelector('.nord-model').addEventListener('change', (event) => this.engine.setModel(event.target.value));
+    shell.querySelector('.nord-model').addEventListener('change', (event) => {
+      this.engine.setModel(event.target.value);
+      if (['VX', 'Farf'].includes(this.engine.model)) {
+        const sharedMode = this.engine.manuals[0].vibrato;
+        shell.querySelectorAll('.nord-manual [data-vibrato]').forEach((button) => {
+          button.classList.toggle('active', button.dataset.vibrato === sharedMode);
+        });
+      }
+    });
     shell.querySelector('.nord-crosstalk').addEventListener('change', (event) => this.engine.setCrosstalk(event.target.value));
     shell.querySelector('.nord-click').addEventListener('change', (event) => this.engine.setKeyClick(event.target.value));
     shell.querySelector('.nord-rotary-speed').addEventListener('change', (event) => { const v = event.target.value; const btn = shell.querySelector('[data-action="rotary"]'); if (v === 'Stop') { this.engine.setRotaryEnabled(false); btn.classList.remove('active'); } else { this.engine.setRotary(v === 'Fast'); btn.classList.add('active'); } });
@@ -178,10 +187,10 @@ class NordC2D {
 
   _buildModelPanel(panel) {
     const presets = ['UPPER 1', 'UPPER 2', 'UPPER 3', 'GREAT 1', 'GREAT 2', 'GREAT 3', 'PEDAL'];
-    const stops = ['Prinzipal 16', 'Subbass 16', 'Octave 8', 'Gedackt 8', 'Octave 4', 'Quint 2 2/3', 'Super Octave 2', 'Mixture IV', 'Trumpet 8', 'Clarion 4', 'Fugara 4', 'Nasat 2 2/3', 'Tierce 1 3/5', 'Sifflet 1', 'Bourdon 16', 'Flute 8', 'Flute 4', 'Sesquialtera', 'Cromorne 8', 'Voix humaine 8', 'Pedal Principal'];
-    panel.innerHTML = `<div class="nord-preset-bank"><span>PRESET / DRAWBAR FOCUS</span>${presets.map((preset) => `<button>${preset}</button>`).join('')}</div><div class="nord-pipe-controls"><span>PIPE STOPS / COUPLERS</span><div class="nord-stop-grid">${stops.map((stop, index) => `<button data-stop="${index}">${stop}</button>`).join('')}</div><div class="nord-couplers">${['Swell to Great', 'Great to Pedal', 'Swell to Pedal', 'Super Octave', 'Sub Octave', 'Tremulant', 'Pipe Release'].map((name, index) => `<button data-coupler="${index}">${name}</button>`).join('')}</div></div>`;
+    const stops = ['Principal 8', 'Gamba 8', 'Gedackt 8', 'Octava 4', 'Rohrflöte 4', 'Qvinta 3', 'Octava 2', 'Mixtur III-IV', 'Trumpet 8', 'Fugara 8', 'Rohrflöte 8', 'Principal 4', 'Spitzflöte 4', 'Nasat 3', 'Flöte 2', 'Vox Celeste', 'Scharf II-III', 'Oboe 8', 'Subbass 16', 'Fagot 16', 'Gedackt 8'];
+    panel.innerHTML = `<div class="nord-preset-bank"><span>PRESET / DRAWBAR FOCUS</span>${presets.map((preset) => `<button>${preset}</button>`).join('')}</div><div class="nord-pipe-controls"><span>PIPE STOPS / COUPLERS</span><div class="nord-stop-grid">${stops.map((stop, index) => `<button data-stop="${index}">${stop}</button>`).join('')}</div><div class="nord-couplers">${['PED/GR LOW', 'SW 16/GR', 'SW/GR', 'SWELL 16', 'SWELL 4', 'SW/PED', 'GR/PED'].map((name, index) => `<button data-coupler="${index}">${name}</button>`).join('')}</div></div>`;
     panel.querySelectorAll('[data-stop]').forEach((button) => button.addEventListener('click', () => { button.classList.toggle('active'); this.engine.setPipeStop(Number(button.dataset.stop), button.classList.contains('active')); }));
-    panel.querySelectorAll('[data-coupler]').forEach((button) => button.addEventListener('click', () => { button.classList.toggle('active'); const index = Number(button.dataset.coupler); if (index === 5) this.engine.setTremulant(button.classList.contains('active')); else this.engine.setPipeCoupler(index, button.classList.contains('active')); }));
+    panel.querySelectorAll('[data-coupler]').forEach((button) => button.addEventListener('click', () => { button.classList.toggle('active'); this.engine.setPipeCoupler(Number(button.dataset.coupler), button.classList.contains('active')); }));
     panel.querySelectorAll('.nord-preset-bank button').forEach((button) => button.addEventListener('click', () => { panel.querySelectorAll('.nord-preset-bank button').forEach((item) => item.classList.remove('active')); button.classList.add('active'); }));
   }
 
@@ -335,6 +344,11 @@ const banks = section.querySelector('.nord-manual-banks');
       section.querySelectorAll('[data-vibrato]').forEach((item) => item.classList.remove('active'));
       button.classList.add('active');
       this.engine.setVibrato(index, button.dataset.vibrato);
+      if (['VX', 'Farf'].includes(this.engine.model)) {
+        this.shell.querySelectorAll('.nord-manual [data-vibrato]').forEach((item) => {
+          item.classList.toggle('active', item.dataset.vibrato === button.dataset.vibrato);
+        });
+      }
     }));
     section.querySelectorAll('[data-bank]').forEach((button) => button.addEventListener('click', () => {
       section.querySelectorAll('[data-bank]').forEach((item) => item.classList.remove('active'));
@@ -476,10 +490,7 @@ const banks = section.querySelector('.nord-manual-banks');
       engine.octaveShift[index] = patch.octaveShift[index];
     });
     patch.pipe.stops.forEach((enabled, index) => engine.setPipeStop(index, enabled));
-    patch.pipe.couplers.forEach((enabled, index) => {
-      if (index === 5) engine.setTremulant(enabled);
-      else engine.setPipeCoupler(index, enabled);
-    });
+    patch.pipe.couplers.forEach((enabled, index) => engine.setPipeCoupler(index, enabled));
     engine.setGreatSplit(patch.greatSplit);
     engine.setExpression(patch.expressionLevel ?? 1);
     engine.setReverb(patch.reverb ?? .18);
