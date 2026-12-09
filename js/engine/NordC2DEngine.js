@@ -781,10 +781,8 @@ export class NordC2DEngine {
 
   _refreshManualDrawbars(manual) {
     if (this.model === 'Pipe') {
-      const offset = manual === 0 ? 0 : 9;
-      this.manuals[manual].drawbars.forEach((value, index) => {
-        this.pipe.stops[offset + index] = value < 4;
-      });
+      // Pipe registrations live in pipe.stops and use the dedicated stop
+      // switches. Switching a stored drawbar bank must not overwrite them.
       this._refreshAllVoices();
       return;
     }

@@ -413,3 +413,79 @@ test('Pipe pedal stops bypass manual tremulant modulation', async () => {
     fixture.restore();
   }
 });
+
+
+test('Every Pipe stop independently creates audible partials on its intended division', async () => {
+  const fixture = await createEngine();
+  try {
+    const { engine } = fixture;
+    engine.setModel('Pipe');
+
+    for (let stopIndex = 0; stopIndex < 21; stopIndex += 1) {
+      engine.allNotesOff();
+      engine.pipe.stops.fill(false);
+      engine.setPipeStop(stopIndex, true);
+
+      let voice;
+      if (stopIndex < 9) {
+        engine.noteOn(0, 'C3'); // Great
+        voice = engine.voices[0].get('C3');
+      } else if (stopIndex < 18) {
+        engine.noteOn(1, 'C3'); // Swell
+        voice = engine.voices[1].get('C3');
+      } else {
+        engine.noteOnPedal('C2'); // Pedal
+        voice = engine.pedal.notes.get('C2');
+      }
+
+      assert.ok(voice, `stop ${stopIndex} creates a voice`);
+      assert.ok(voice.partials.length > 0, `stop ${stopIndex} creates partials`);
+      assert.ok(voice.partials.every((partial) => partial.stopIndex === stopIndex),
+        `stop ${stopIndex} only contributes its own rank`);
+      assert.ok(voice.partials.every((partial) => partial.gain.gain.value > 0),
+        `stop ${stopIndex} partials are not silent`);
+    }
+  } finally {
+    fixture.restore();
+  }
+});
+
+test('Changing Pipe drawbar banks does not overwrite the independent stop switches', async () => {
+  const fixture = await createEngine();
+  try {
+    const { engine } = fixture;
+    engine.setModel('Pipe');
+    engine.setPipeStop(0, true);
+    engine.setPipeStop(10, true);
+    engine.setDrawbarBank(0, 'B');
+    engine.setDrawbarBank(1, 'B');
+    assert.equal(engine.pipe.stops[0], true);
+    assert.equal(engine.pipe.stops[10], true);
+  } finally {
+    fixture.restore();
+  }
+});
+
+test('Pipe SW/PED and GR/PED couplers route their divisions into the pedal manual', async () => {
+  const fixture = await createEngine();
+  try {
+    const { engine } = fixture;
+    engine.setModel('Pipe');
+    engine.setPipeStop(9, true); // Swell Fugara 8
+    engine.setPipeCoupler(5, true); // SW/PED
+    engine.noteOnPedal('C2');
+    let voice = engine.pedal.notes.get('C2');
+    assert.ok(voice.partials.some((partial) => partial.stopIndex === 9));
+
+    engine.allNotesOff();
+    engine.pipe.stops.fill(false);
+    engine.setPipeStop(0, true); // Great Principal 8
+    engine.setPipeCoupler(5, false);
+    engine.setPipeCoupler(6, true); // GR/PED
+    engine.noteOnPedal('C2');
+    voice = engine.pedal.notes.get('C2');
+    assert.ok(voice.partials.some((partial) => partial.stopIndex === 0));
+  } finally {
+    fixture.restore();
+  }
+});

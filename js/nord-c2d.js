@@ -102,7 +102,8 @@ class NordC2D {
     this.pendingMidiNotes.clear();
     [...this.computerNotes.keys()].filter((key) => key.startsWith('midi:')).forEach((key) => {
       const held = this.computerNotes.get(key);
-      this.keyboards[held.manual]?.setKeyActive(held.note, false);
+      const keyboard = held.manual === 'pedal' ? this.pedalKeyboard : this.keyboards[held.manual];
+      keyboard?.setKeyActive(held.note, false);
       this.computerNotes.delete(key);
     });
     if (this.engine.started) this.engine.allNotesOff();
@@ -112,13 +113,17 @@ class NordC2D {
     const root = document.getElementById('nord-c2d-root');
     const shell = document.createElement('main');
     shell.className = 'nord-shell';
+    shell.dataset.model = this.engine.model;
     this.shell = shell;
     shell.innerHTML = `<header class="nord-header"><img src="/ui/Logos/Nord_logo.png" alt="Nord" class="nord-logo"><div class="nord-title"><strong><b>c2d</b></strong><span>DUAL MANUAL ORGAN</span></div></header><section class="nord-top-panel"><div class="nord-brand-display"><small>PROGRAM <b class="nord-program-number">001</b></small><strong class="nord-program-name">B3 DRAWBAR PANEL</strong><span>LIVE MEMORY</span></div><div class="nord-global-controls"><label>ORGAN MODEL<select class="nord-model"><option>B3</option><option>VX</option><option>Farf</option><option>Pipe</option></select></label><button data-action="rotary">ROTARY</button><button data-action="reverb">REVERB</button><button data-action="drive">DRIVE</button><button data-action="split">TO GREAT</button><button data-action="pedal">PEDAL</button><button data-action="store">STORE</button></div><div class="nord-global-knobs"><label class="nord-control-slider"><span>MASTER LEVEL</span><i class="nord-slider-face" data-control="master" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="1" aria-valuenow=".55" aria-label="Master level"><b></b></i><output>55</output></label><label class="nord-control-slider"><span>REVERB</span><i class="nord-slider-face" data-control="reverb" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="1" aria-valuenow=".18" aria-label="Reverb"><b></b></i><output>18</output></label><label class="nord-control-slider"><span>DRIVE</span><i class="nord-slider-face" data-control="drive" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" aria-label="Drive"><b></b></i><output>0</output></label></div></section><section class="nord-system-row"><label>CROSSTALK<select class="nord-crosstalk"><option>Clean</option><option>Vintage 1</option><option>Vintage 2</option><option selected>Vintage 3</option></select></label><label>KEY CLICK<select class="nord-click"><option>Low</option><option selected>Normal</option><option>High</option><option>Higher</option></select></label><label>ROTARY SPEED<select class="nord-rotary-speed"><option>Slow</option><option selected>Stop</option><option>Fast</option></select></label><label>PROGRAM <button data-program="previous">−</button><output class="nord-program-readout">001</output><button data-program="next">+</button></label></section><section class="nord-model-panel"></section><section class="nord-manuals"></section><footer class="nord-footer">NORD C2D • DUAL 37-KEY MANUALS • B3 / VX / FARF / PIPE • COMPUTER KEYBOARD READY</footer>`;
     root.appendChild(shell);
     shell.querySelectorAll('[data-action]').forEach((button) => button.addEventListener('click', () => {
       if (button.dataset.action === 'store') return; // momentary
       button.classList.toggle('active');
-      if (button.dataset.action === 'pedal') this.engine.pedal.enabled = button.classList.contains('active');
+      if (button.dataset.action === 'pedal') {
+        this.engine.pedal.enabled = button.classList.contains('active');
+        shell.classList.toggle('pedal-enabled', this.engine.pedal.enabled);
+      }
       if (button.dataset.action === 'rotary') { const on = button.classList.contains('active'); this.engine.setRotaryEnabled(on); const speed = shell.querySelector('.nord-rotary-speed'); if (on && speed.value === 'Stop') { speed.value = 'Slow'; this.engine.setRotary(false); } }
       if (button.dataset.action === 'reverb') this.engine.setReverb(button.classList.contains('active') ? 0.45 : 0.08);
     }));
@@ -158,6 +163,7 @@ class NordC2D {
     });
     shell.querySelector('.nord-model').addEventListener('change', (event) => {
       this.engine.setModel(event.target.value);
+      this._syncPipeControls();
       if (['VX', 'Farf'].includes(this.engine.model)) {
         const sharedMode = this.engine.manuals[0].vibrato;
         shell.querySelectorAll('.nord-manual [data-vibrato]').forEach((button) => {
@@ -176,6 +182,7 @@ class NordC2D {
     const manuals = shell.querySelector('.nord-manuals');
     manuals.appendChild(this._buildManual('UPPER MANUAL', 1));
     manuals.appendChild(this._buildManual('LOWER MANUAL', 0));
+    this._buildPedalKeyboard(shell);
     createCommunityShareButton(shell.querySelector('.nord-system-row'), {
       instrumentId: 'nord-c2d', className: 'nord-community-share',
       getData: () => this.captureCommunityPatch(),
@@ -186,12 +193,67 @@ class NordC2D {
   }
 
   _buildModelPanel(panel) {
-    const presets = ['UPPER 1', 'UPPER 2', 'UPPER 3', 'GREAT 1', 'GREAT 2', 'GREAT 3', 'PEDAL'];
-    const stops = ['Principal 8', 'Gamba 8', 'Gedackt 8', 'Octava 4', 'Rohrflöte 4', 'Qvinta 3', 'Octava 2', 'Mixtur III-IV', 'Trumpet 8', 'Fugara 8', 'Rohrflöte 8', 'Principal 4', 'Spitzflöte 4', 'Nasat 3', 'Flöte 2', 'Vox Celeste', 'Scharf II-III', 'Oboe 8', 'Subbass 16', 'Fagot 16', 'Gedackt 8'];
-    panel.innerHTML = `<div class="nord-preset-bank"><span>PRESET / DRAWBAR FOCUS</span>${presets.map((preset) => `<button>${preset}</button>`).join('')}</div><div class="nord-pipe-controls"><span>PIPE STOPS / COUPLERS</span><div class="nord-stop-grid">${stops.map((stop, index) => `<button data-stop="${index}">${stop}</button>`).join('')}</div><div class="nord-couplers">${['PED/GR LOW', 'SW 16/GR', 'SW/GR', 'SWELL 16', 'SWELL 4', 'SW/PED', 'GR/PED'].map((name, index) => `<button data-coupler="${index}">${name}</button>`).join('')}</div></div>`;
-    panel.querySelectorAll('[data-stop]').forEach((button) => button.addEventListener('click', () => { button.classList.toggle('active'); this.engine.setPipeStop(Number(button.dataset.stop), button.classList.contains('active')); }));
-    panel.querySelectorAll('[data-coupler]').forEach((button) => button.addEventListener('click', () => { button.classList.toggle('active'); this.engine.setPipeCoupler(Number(button.dataset.coupler), button.classList.contains('active')); }));
-    panel.querySelectorAll('.nord-preset-bank button').forEach((button) => button.addEventListener('click', () => { panel.querySelectorAll('.nord-preset-bank button').forEach((item) => item.classList.remove('active')); button.classList.add('active'); }));
+    const divisions = [
+      { label: 'GREAT · LOWER MANUAL', offset: 0, stops: ['Principal 8', 'Gamba 8', 'Gedackt 8', 'Octava 4', 'Rohrflöte 4', 'Qvinta 3', 'Octava 2', 'Mixtur III-IV', 'Trumpet 8'] },
+      { label: 'SWELL · UPPER MANUAL', offset: 9, stops: ['Fugara 8', 'Rohrflöte 8', 'Principal 4', 'Spitzflöte 4', 'Nasat 3', 'Flöte 2', 'Vox Celeste', 'Scharf II-III', 'Oboe 8'] },
+      { label: 'PEDAL', offset: 18, stops: ['Subbas 16', 'Fagot 16', 'Gedackt 8'] },
+    ];
+    const couplers = ['PED/GR LOW', 'SW 16/GR', 'SW/GR', 'SWELL 16', 'SWELL 4', 'SW/PED', 'GR/PED'];
+    panel.innerHTML = `<div class="nord-pipe-controls">
+      <span>PIPE ORGAN STOPS / COUPLERS</span>
+      <div class="nord-stop-groups">${divisions.map((division) => `
+        <div class="nord-stop-group">
+          <strong>${division.label}</strong>
+          <div class="nord-stop-grid">${division.stops.map((stop, index) => `<button type="button" data-stop="${division.offset + index}" aria-pressed="false">${stop}</button>`).join('')}</div>
+        </div>`).join('')}
+      </div>
+      <div class="nord-couplers">${couplers.map((name, index) => `<button type="button" data-coupler="${index}" aria-pressed="false">${name}</button>`).join('')}</div>
+    </div>`;
+    panel.querySelectorAll('[data-stop]').forEach((button) => button.addEventListener('click', () => {
+      const index = Number(button.dataset.stop);
+      const enabled = !this.engine.pipe.stops[index];
+      this.engine.setPipeStop(index, enabled);
+      button.classList.toggle('active', enabled);
+      button.setAttribute('aria-pressed', String(enabled));
+    }));
+    panel.querySelectorAll('[data-coupler]').forEach((button) => button.addEventListener('click', () => {
+      const index = Number(button.dataset.coupler);
+      const enabled = !this.engine.pipe.couplers[index];
+      this.engine.setPipeCoupler(index, enabled);
+      button.classList.toggle('active', enabled);
+      button.setAttribute('aria-pressed', String(enabled));
+    }));
+    this._syncPipeControls();
+  }
+
+  _syncPipeControls() {
+    if (!this.shell) return;
+    this.shell.dataset.model = this.engine.model;
+    this.shell.querySelectorAll('[data-stop]').forEach((button) => {
+      const enabled = !!this.engine.pipe.stops[Number(button.dataset.stop)];
+      button.classList.toggle('active', enabled);
+      button.setAttribute('aria-pressed', String(enabled));
+    });
+    this.shell.querySelectorAll('[data-coupler]').forEach((button) => {
+      const enabled = !!this.engine.pipe.couplers[Number(button.dataset.coupler)];
+      button.classList.toggle('active', enabled);
+      button.setAttribute('aria-pressed', String(enabled));
+    });
+  }
+
+  _buildPedalKeyboard(shell) {
+    const section = document.createElement('section');
+    section.className = 'nord-pedal-wrap';
+    section.innerHTML = `<div class="nord-pedal-head"><span>PEDAL DIVISION</span><small>Toggle PEDAL above to show or hide this keyboard</small></div><div class="nord-pedal-keys"></div>`;
+    const notes = Array.from({ length: 13 }, (_, index) => noteName(36 + index));
+    this.pedalKeyboard = new Keyboard({
+      notes,
+      onNoteOn: (note) => this.engine.noteOnPedal(note, ORGAN_VELOCITY),
+      onNoteOff: (note) => this.engine.noteOffPedal(note),
+    });
+    this.pedalKeyboard.el.setAttribute('aria-label', 'Pedal division keyboard, C2 to C3');
+    section.querySelector('.nord-pedal-keys').appendChild(this.pedalKeyboard.el);
+    shell.appendChild(section);
   }
 
   _buildManual(label, index) {
@@ -422,24 +484,30 @@ const banks = section.querySelector('.nord-manual-banks');
     this.computerNotes.set(key, { manual, note: noteName });
     if (!this.engine.started) {
       this.pendingMidiNotes.set(key, { manual, note: noteName, velocity });
-      if (manual !== 'pedal') this.keyboards[manual].setKeyActive(noteName, true);
+      const keyboard = manual === 'pedal' ? this.pedalKeyboard : this.keyboards[manual];
+      keyboard?.setKeyActive(noteName, true);
       return;
     }
-    if (manual === 'pedal') this.engine.noteOnPedal(noteName, ORGAN_VELOCITY);
-    else this._noteOn(manual, noteName, velocity);
+    if (manual === 'pedal') {
+      this.engine.noteOnPedal(noteName, ORGAN_VELOCITY);
+      this.pedalKeyboard?.setKeyActive(noteName, true);
+    } else this._noteOn(manual, noteName, velocity);
   }
 
   _midiNoteOff(note, channel) {
     const held = this.computerNotes.get(`midi:${channel}:${note}`);
     if (!held) return;
     this.pendingMidiNotes.delete(`midi:${channel}:${note}`);
+    const keyboard = held.manual === 'pedal' ? this.pedalKeyboard : this.keyboards[held.manual];
     if (!this.engine.started) {
-      if (held.manual !== 'pedal') this.keyboards[held.manual]?.setKeyActive(held.note, false);
+      keyboard?.setKeyActive(held.note, false);
       this.computerNotes.delete(`midi:${channel}:${note}`);
       return;
     }
-    if (held.manual === 'pedal') this.engine.noteOffPedal(held.note);
-    else this._noteOff(held.manual, held.note);
+    if (held.manual === 'pedal') {
+      this.engine.noteOffPedal(held.note);
+      this.pedalKeyboard?.setKeyActive(held.note, false);
+    } else this._noteOff(held.manual, held.note);
     this.computerNotes.delete(`midi:${channel}:${note}`);
   }
 
@@ -534,8 +602,10 @@ const banks = section.querySelector('.nord-manual-banks');
       const octaveOutput = section.querySelector('.nord-octave output');
       if (octaveOutput) octaveOutput.textContent = `OCT ${this.octaves[index] > 0 ? '+' : ''}${this.octaves[index]}`;
     });
-    shell.querySelectorAll('[data-stop]').forEach((button) => button.classList.toggle('active', !!engine.pipe.stops[Number(button.dataset.stop)]));
-    shell.querySelectorAll('[data-coupler]').forEach((button) => button.classList.toggle('active', button.dataset.coupler === '5' ? !!engine.pipe.tremulant : !!engine.pipe.couplers[Number(button.dataset.coupler)]));
+    const pedalButton = shell.querySelector('[data-action="pedal"]');
+    pedalButton?.classList.toggle('active', !!engine.pedal.enabled);
+    shell.classList.toggle('pedal-enabled', !!engine.pedal.enabled);
+    this._syncPipeControls();
   }
 
   _storeProgram() {
@@ -576,8 +646,10 @@ const banks = section.querySelector('.nord-manual-banks');
       powered = true;
       await this.engine.start();
       this.pendingMidiNotes.forEach(({ manual, note, velocity }) => {
-        if (manual === 'pedal') this.engine.noteOnPedal(note, ORGAN_VELOCITY);
-        else this._noteOn(manual, note, velocity);
+        if (manual === 'pedal') {
+          this.engine.noteOnPedal(note, ORGAN_VELOCITY);
+          this.pedalKeyboard?.setKeyActive(note, true);
+        } else this._noteOn(manual, note, velocity);
       });
       this.pendingMidiNotes.clear();
       power.classList.add('is-off');

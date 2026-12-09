@@ -7,7 +7,7 @@ import { WorkletEngine } from './workletEngine.js';
 import { AudioEngine } from '../engine/AudioEngine.js';
 import { PresetManager } from '../engine/PresetManager.js';
 import { Sub37Engine } from '../engine/Sub37Engine.js';
-import { NordC2DEngine } from '../engine/NordC2DEngine.js?v=20261209-organ-engine-r1';
+import { NordC2DEngine } from '../engine/NordC2DEngine.js?v=20261209-organ-stops-r1';
 import { TR808Engine, LANES } from '../engine/TR808Engine.js';
 import { Prophet10Engine } from '../engine/Prophet10Engine.js';
 import { COMMUNITY_INSTRUMENTS } from '../data/communityInstruments.js';
