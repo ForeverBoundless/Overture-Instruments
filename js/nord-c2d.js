@@ -37,7 +37,13 @@ function validateCommunityNord(data) {
       couplers: Array.from({ length: 7 }, (_, i) => !!copy.pipe?.couplers?.[i]),
       tremulant: !!copy.pipe?.tremulant,
     },
-    pedal: { drawbars: Array.from({ length: 2 }, (_, i) => clamp(Number(copy.pedal?.drawbars?.[i]) || 0, 0, 8)), synthBass: !!copy.pedal?.synthBass, pluck: clamp(Number(copy.pedal?.pluck) || 0, 0, 8), release: clamp(Number(copy.pedal?.release) || 0, 0, 8) },
+    pedal: {
+      enabled: !!copy.pedal?.enabled,
+      drawbars: Array.from({ length: 2 }, (_, i) => clamp(Number(copy.pedal?.drawbars?.[i]) || 0, 0, 8)),
+      synthBass: !!copy.pedal?.synthBass,
+      pluck: clamp(Number(copy.pedal?.pluck) || 0, 0, 8),
+      release: clamp(Number(copy.pedal?.release) || 0, 0, 8),
+    },
     octaveShift: Array.from({ length: 2 }, (_, i) => clamp(Number(copy.octaveShift?.[i]) || 0, -2, 2)),
   };
 }
@@ -111,6 +117,7 @@ class NordC2D {
     shell.querySelectorAll('[data-action]').forEach((button) => button.addEventListener('click', () => {
       if (button.dataset.action === 'store') return; // momentary
       button.classList.toggle('active');
+      if (button.dataset.action === 'pedal') this.engine.pedal.enabled = button.classList.contains('active');
       if (button.dataset.action === 'rotary') { const on = button.classList.contains('active'); this.engine.setRotaryEnabled(on); const speed = shell.querySelector('.nord-rotary-speed'); if (on && speed.value === 'Stop') { speed.value = 'Slow'; this.engine.setRotary(false); } }
       if (button.dataset.action === 'reverb') this.engine.setReverb(button.classList.contains('active') ? 0.45 : 0.08);
     }));
@@ -384,6 +391,7 @@ const banks = section.querySelector('.nord-manual-banks');
     if (channel === 1) return 1;
     if (channel === 2) return 0;
     if (channel === 3 && this.engine.greatSplit) return 0;
+    if (channel === 3 && this.engine.pedal.enabled) return 'pedal';
     return null;
   }
 
@@ -400,10 +408,11 @@ const banks = section.querySelector('.nord-manual-banks');
     this.computerNotes.set(key, { manual, note: noteName });
     if (!this.engine.started) {
       this.pendingMidiNotes.set(key, { manual, note: noteName, velocity });
-      this.keyboards[manual].setKeyActive(noteName, true);
+      if (manual !== 'pedal') this.keyboards[manual].setKeyActive(noteName, true);
       return;
     }
-    this._noteOn(manual, noteName, velocity);
+    if (manual === 'pedal') this.engine.noteOnPedal(noteName, ORGAN_VELOCITY);
+    else this._noteOn(manual, noteName, velocity);
   }
 
   _midiNoteOff(note, channel) {
@@ -411,11 +420,12 @@ const banks = section.querySelector('.nord-manual-banks');
     if (!held) return;
     this.pendingMidiNotes.delete(`midi:${channel}:${note}`);
     if (!this.engine.started) {
-      this.keyboards[held.manual].setKeyActive(held.note, false);
+      if (held.manual !== 'pedal') this.keyboards[held.manual]?.setKeyActive(held.note, false);
       this.computerNotes.delete(`midi:${channel}:${note}`);
       return;
     }
-    this._noteOff(held.manual, held.note);
+    if (held.manual === 'pedal') this.engine.noteOffPedal(held.note);
+    else this._noteOff(held.manual, held.note);
     this.computerNotes.delete(`midi:${channel}:${note}`);
   }
 
@@ -427,7 +437,7 @@ const banks = section.querySelector('.nord-manual-banks');
         drawbars: [...manual.drawbars],
         banks: { A: [...manual.banks.A], B: [...manual.banks.B] },
       })),
-      pedal: { drawbars: [...this.engine.pedal.drawbars], synthBass: this.engine.pedal.synthBass, pluck: this.engine.pedal.pluck, release: this.engine.pedal.release },
+      pedal: { enabled: !!this.engine.pedal.enabled, drawbars: [...this.engine.pedal.drawbars], synthBass: this.engine.pedal.synthBass, pluck: this.engine.pedal.pluck, release: this.engine.pedal.release },
       greatSplit: this.engine.greatSplit,
       crosstalk: this.engine.crosstalk,
       keyClick: this.engine.keyClick,
@@ -451,7 +461,7 @@ const banks = section.querySelector('.nord-manual-banks');
     engine.setCrosstalk(patch.crosstalk || 'Vintage 3');
     engine.setKeyClick(patch.keyClick || 'Normal', patch.keyBounce !== false);
     engine.greatSplit = !!patch.greatSplit;
-    engine.pedal = { ...engine.pedal, ...patch.pedal, drawbars: [...patch.pedal.drawbars], notes: new Map() };
+    engine.pedal = { ...engine.pedal, ...patch.pedal, drawbars: [...patch.pedal.drawbars], notes: new Map(), sustained: new Set() };
     engine.pipe = { stops: [...patch.pipe.stops], couplers: [...patch.pipe.couplers], tremulant: patch.pipe.tremulant };
     patch.manuals.forEach((source, index) => {
       const manual = engine.manuals[index];
@@ -554,7 +564,10 @@ const banks = section.querySelector('.nord-manual-banks');
       if (powered) return;
       powered = true;
       await this.engine.start();
-      this.pendingMidiNotes.forEach(({ manual, note, velocity }) => this._noteOn(manual, note, velocity));
+      this.pendingMidiNotes.forEach(({ manual, note, velocity }) => {
+        if (manual === 'pedal') this.engine.noteOnPedal(note, ORGAN_VELOCITY);
+        else this._noteOn(manual, note, velocity);
+      });
       this.pendingMidiNotes.clear();
       power.classList.add('is-off');
     };
