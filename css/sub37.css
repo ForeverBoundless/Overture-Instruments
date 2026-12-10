@@ -252,3 +252,119 @@
 .s37-mod-row .s37-section-body > .s37-select-wrap select { width: 100%; min-width: 0; max-width: none; }
 .s37-mod-row .s37-section-body > .s37-knob-row { min-width: 0; flex-wrap: nowrap; justify-content: center; align-items: flex-end; }
 .s37-mod-row .s37-section-body .s37-knob { --knob-size: 42px; min-width: 42px; }
+
+/* Sub 37 performance feedback: warm key illumination and cool-blue wheel slot lights. */
+.sub37-shell .s37-keybed .lp-key-white.active {
+  border-color: #f3aa49;
+  background: linear-gradient(180deg, #fff1ce 0%, #ffd18b 20%, #ffb347 86%, #e88b22 100%);
+  box-shadow:
+    inset 1px 0 #fff9,
+    inset 0 2px 4px #fff5,
+    inset 0 -9px 13px rgba(161, 76, 0, .24),
+    0 0 8px rgba(255, 159, 10, .58),
+    0 0 17px rgba(255, 145, 0, .24);
+}
+.sub37-shell .s37-keybed .lp-key-black.active {
+  border-color: #e99a3d;
+  background: linear-gradient(180deg, #ffc36c 0%, #ed982d 64%, #9f4f09 100%);
+  box-shadow:
+    inset 1px 0 #fff6,
+    inset 0 -5px 10px rgba(103, 43, 0, .4),
+    0 3px 4px rgba(0, 0, 0, .5),
+    0 0 8px rgba(255, 159, 10, .68),
+    0 0 15px rgba(255, 137, 0, .3);
+}
+.sub37-shell .s37-keybed .lp-key.active::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 25%;
+  width: 50%;
+  height: 2px;
+  border-radius: 2px;
+  background: #ffd18a;
+  box-shadow: 0 0 4px #ffb347, 0 0 8px rgba(255, 159, 10, .9);
+  pointer-events: none;
+}
+.sub37-shell .s37-keybed .lp-key-white.active .lp-key-label { color: #75400d; }
+.sub37-shell .s37-keybed .lp-key-black.active .lp-key-label {
+  color: #fff1d4;
+  text-shadow: 0 0 5px rgba(255, 159, 10, .72);
+}
+
+/* Blue wheel lighting is a deliberate Sub 37 page accent, kept on the wheel
+   housings so the black rubber thumbs and the pitch center detent remain clear. */
+.sub37-shell .s37-wheels .lp-wheel-housing {
+  border-color: rgba(73, 159, 218, .52);
+  box-shadow:
+    inset 0 0 12px #000,
+    inset 0 0 13px rgba(27, 126, 205, .2),
+    0 0 5px rgba(43, 151, 232, .22),
+    0 1px #ffffff14;
+}
+.sub37-shell .s37-wheels .lp-wheel-housing::before {
+  background: radial-gradient(ellipse at 50% 50%, rgba(36, 151, 255, .3), transparent 72%);
+  opacity: .52;
+  animation: s37-wheel-bloom 3.7s ease-in-out infinite;
+}
+.sub37-shell .s37-wheels .lp-wheel-track::before,
+.sub37-shell .s37-wheels .lp-wheel-track::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  top: 5px;
+  bottom: 5px;
+  width: 1.5px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, transparent 0%, #329cff 18%, #b8efff 50%, #329cff 82%, transparent 100%);
+  box-shadow: 0 0 4px #339dff, 0 0 8px rgba(45, 160, 255, .78);
+  opacity: .58;
+  pointer-events: none;
+  animation: s37-wheel-led-flicker 3.1s steps(1, end) infinite;
+}
+.sub37-shell .s37-wheels .lp-wheel-track::before { left: 1px; }
+.sub37-shell .s37-wheels .lp-wheel-track::after {
+  right: 1px;
+  animation-duration: 3.8s;
+  animation-delay: -1.35s;
+}
+.sub37-shell .s37-wheels .lp-wheel-mod .lp-wheel-track::before { animation-delay: -.82s; }
+.sub37-shell .s37-wheels .lp-wheel-mod .lp-wheel-track::after { animation-delay: -2.1s; }
+.sub37-shell .s37-wheels .lp-wheel.has-value .lp-wheel-housing {
+  border-color: rgba(111, 205, 255, .9);
+  box-shadow:
+    inset 0 0 12px #000,
+    inset 0 0 17px rgba(38, 151, 238, .34),
+    0 0 8px rgba(53, 170, 255, .45),
+    0 0 14px rgba(30, 139, 232, .22);
+}
+.sub37-shell .s37-wheels .lp-wheel.has-value .lp-wheel-track::before,
+.sub37-shell .s37-wheels .lp-wheel.has-value .lp-wheel-track::after {
+  opacity: .98;
+  box-shadow: 0 0 5px #55c1ff, 0 0 11px rgba(45, 160, 255, .95);
+}
+.sub37-shell .s37-wheels .lp-wheel.has-value .lp-wheel-thumb,
+.sub37-shell .s37-wheels .lp-wheel.active .lp-wheel-thumb {
+  box-shadow: 0 1px 3px #000, 0 0 8px rgba(54, 164, 255, .55), 0 0 14px rgba(45, 151, 255, .34);
+}
+
+@keyframes s37-wheel-bloom {
+  0%, 17%, 19%, 58%, 61%, 100% { opacity: .48; }
+  18%, 59% { opacity: .24; }
+  36% { opacity: .62; }
+  38% { opacity: .42; }
+}
+@keyframes s37-wheel-led-flicker {
+  0%, 13%, 15%, 47%, 50%, 78%, 100% { opacity: .64; }
+  14%, 48%, 79% { opacity: .28; }
+  31% { opacity: .78; }
+  32% { opacity: .5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sub37-shell .s37-wheels .lp-wheel-housing::before,
+  .sub37-shell .s37-wheels .lp-wheel-track::before,
+  .sub37-shell .s37-wheels .lp-wheel-track::after {
+    animation: none;
+  }
+}
