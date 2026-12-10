@@ -362,7 +362,19 @@ class Sub37 {
 
   _buildKeybed() {
     const lower = document.createElement('section'); lower.className = 's37-keybed'; const wheels = document.createElement('div'); wheels.className = 's37-wheels';
-    this.pitchWheel = new PitchWheel({ onChange: (value) => this.engine.setPitchBend(value) }); this.modWheel = new ModWheel({ onChange: (value) => this.engine.setModWheel(value) }); wheels.append(this.pitchWheel.el, this.modWheel.el);
+    this.pitchWheel = new PitchWheel({
+      onChange: (value) => {
+        this.engine.setPitchBend(value);
+        this.pitchWheel?.el.classList.toggle('has-value', Math.abs(value) > 0.025);
+      },
+    });
+    this.modWheel = new ModWheel({
+      onChange: (value) => {
+        this.engine.setModWheel(value);
+        this.modWheel?.el.classList.toggle('has-value', value > 0.025);
+      },
+    });
+    wheels.append(this.pitchWheel.el, this.modWheel.el);
     const keyboardWrap = document.createElement('div'); keyboardWrap.className = 's37-keyboard-wrap'; this.keyboard = new Keyboard({ startOctave: 2, octaves: 3, onNoteOn: (note, velocity) => this._noteOn(note, velocity), onNoteOff: (note) => this._noteOff(note) }); keyboardWrap.appendChild(this.keyboard.el);
     const octave = document.createElement('div'); octave.className = 's37-octave'; this.octaveReadout = document.createElement('span'); octave.append(this._button('KB OCT -', () => this._setOctave(this.engine.octaveShift - 1)), this.octaveReadout, this._button('KB OCT +', () => this._setOctave(this.engine.octaveShift + 1))); this._renderOctave();
     lower.append(wheels, keyboardWrap, octave); return lower;
