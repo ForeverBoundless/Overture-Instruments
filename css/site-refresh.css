@@ -1156,3 +1156,107 @@ html[data-theme="light"] .contact-cancel:hover {
     transition-duration: .16s;
   }
 }
+
+
+/* The account shell wraps the header link after authentication. Keep the
+   logged-out link as one button; let the signed-in wrapper own its border. */
+.site-header .header-account-wrap {
+  min-height: 0;
+  max-width: 250px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.site-header .header-account-wrap.is-signed-in {
+  min-height: 36px;
+  padding: 3px 4px 3px 3px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.site-header .header-account-wrap.is-signed-in:hover,
+.site-header .header-account-wrap.is-signed-in:focus-within,
+.site-header .header-account-wrap.is-signed-in.is-menu-open {
+  border-color: var(--line-strong);
+  background: var(--oi-button-hover-background);
+  box-shadow: none;
+}
+
+.site-header .header-account-wrap .header-account,
+.site-header .header-account-wrap .header-account.is-signed-in {
+  min-height: 28px;
+  padding: 0 3px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--ink);
+  background: transparent;
+  box-shadow: none;
+}
+
+.site-header .header-account-wrap .header-account:hover,
+.site-header .header-account-wrap .header-account.is-signed-in:hover {
+  border: 0;
+  color: var(--ink);
+  background: transparent;
+}
+
+.site-header .header-account-menu-toggle {
+  color: var(--muted);
+}
+
+.site-header .header-account-menu-toggle:hover,
+.site-header .header-account-menu-toggle:focus-visible {
+  color: var(--ink);
+  background: var(--oi-button-hover-background);
+}
+
+.site-header .header-account-menu__panel {
+  border-color: var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 12px 30px rgba(0,0,0,.18);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.site-header .header-account-menu__link,
+.site-header .header-account-logout {
+  color: var(--muted);
+}
+
+.site-header .header-account-menu__link:hover,
+.site-header .header-account-menu__link:focus-visible,
+.site-header .header-account-logout:hover:not(:disabled),
+.site-header .header-account-logout:focus-visible {
+  border-color: var(--line);
+  color: var(--ink);
+  background: var(--oi-button-hover-background);
+}
+
+html[data-theme="light"] .site-header .header-account-wrap.is-signed-in {
+  border-color: var(--line-strong);
+  background: #fff;
+}
+
+html[data-theme="light"] .site-header .header-account-wrap .header-account,
+html[data-theme="light"] .site-header .header-account-menu__link,
+html[data-theme="light"] .site-header .header-account-logout {
+  color: var(--ink) !important;
+}
+
+html[data-theme="light"] .site-header .header-account-menu__panel {
+  border-color: var(--line);
+  background: #fff;
+  box-shadow: 0 12px 30px rgba(31,47,65,.12);
+}
+
+@media (max-width: 760px) {
+  .site-header .header-account-wrap.is-signed-in {
+    min-height: 34px;
+  }
+}
