@@ -995,3 +995,164 @@ html[data-theme="light"] .back-to-top { color: var(--muted) !important; }
     transition: none !important;
   }
 }
+
+
+/* Remove the remaining homepage signal-field treatments. The small circuit
+   illustration in the hero is the one decorative technical motif retained. */
+.home-signal-field,
+.feature-section::after,
+.community-feature-region::before {
+  display: none !important;
+}
+
+.community-feature-region {
+  background: transparent !important;
+}
+
+.community-feature-region .home-coming-soon {
+  border-color: var(--line);
+  background: var(--panel);
+  box-shadow: none;
+}
+
+.community-feature-region .home-coming-soon::before { display: none; }
+
+/* Contact dialog shares the site surface system, while keeping its existing
+   form, toolbar and submission behaviour unchanged. */
+.contact-modal__backdrop {
+  background: rgba(3, 7, 12, .68);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+.contact-modal__panel {
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: 0 18px 54px rgba(0, 0, 0, .28);
+  animation: none;
+}
+
+.contact-modal__head h2 { color: var(--ink); }
+.contact-field > span { color: var(--muted); font-size: 10px; letter-spacing: .08em; }
+.contact-field input,
+.contact-field textarea,
+.contact-field .contact-editor__body {
+  border-color: var(--oi-control-border);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--oi-control-background);
+  box-shadow: none;
+}
+
+.contact-toolbar {
+  border-color: var(--line);
+  background: var(--bg-raised);
+}
+
+.contact-toolbar button { color: var(--muted); }
+.contact-toolbar button:hover {
+  color: var(--ink);
+  background: var(--oi-button-hover-background);
+}
+
+.contact-modal__close,
+.contact-cancel {
+  border-color: var(--line-strong);
+  border-radius: 8px;
+  color: var(--muted);
+  background: transparent;
+}
+
+.contact-modal__close:hover,
+.contact-cancel:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+  background: var(--oi-button-hover-background);
+}
+
+.contact-modal .button { min-height: 38px; padding-inline: 15px; }
+.contact-modal .button--primary { border: 1px solid var(--amber); border-radius: 8px; color: #21170b; background: var(--amber); box-shadow: none; }
+.contact-modal .button--primary:hover { transform: none; background: var(--oi-primary-hover-background); box-shadow: none; }
+
+html[data-theme="light"] body :is(
+  h1, h2, h3, h4, h5, h6, p, li, label, figcaption, legend, summary,
+  dt, dd, blockquote, cite
+) {
+  color: var(--ink);
+  -webkit-text-fill-color: currentColor;
+}
+
+html[data-theme="light"] body :is(
+  .hero-title em,
+  .about-hero h1 span,
+  .story-heading h2 em,
+  .founder-copy h2 em,
+  .process-heading h2 em,
+  .next-heading h2 em,
+  .launcher-hero h1 em
+) {
+  color: var(--amber) !important;
+  -webkit-text-fill-color: currentColor !important;
+  text-shadow: none !important;
+}
+
+html[data-theme="light"] body .feature-section--omni .feature-copy h2 em,
+html[data-theme="light"] body .feature-section--omni .feature-copy h2 .omni-title-word {
+  color: var(--cyan) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html[data-theme="light"] body .feature-section--experiments .feature-copy h2 em {
+  color: var(--green) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html[data-theme="light"] body .community-hero h1 em {
+  color: #7841b6 !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html[data-theme="light"] .contact-modal__backdrop { background: rgba(34, 48, 64, .3); }
+html[data-theme="light"] .contact-modal__panel {
+  border-color: var(--line);
+  background: var(--panel);
+  box-shadow: 0 18px 54px rgba(31, 47, 65, .14);
+}
+html[data-theme="light"] .contact-field input,
+html[data-theme="light"] .contact-field textarea,
+html[data-theme="light"] .contact-field .contact-editor__body {
+  border-color: var(--line-strong);
+  color: var(--ink);
+  background: #fff;
+}
+html[data-theme="light"] .contact-toolbar,
+html[data-theme="light"] .contact-modal__close,
+html[data-theme="light"] .contact-cancel {
+  border-color: var(--line);
+  color: var(--muted);
+  background: #f1f4f7;
+}
+html[data-theme="light"] .contact-toolbar button:hover,
+html[data-theme="light"] .contact-modal__close:hover,
+html[data-theme="light"] .contact-cancel:hover {
+  color: var(--ink);
+  background: #e8edf2;
+}
+
+@media (max-width: 760px) {
+  .site-header .main-nav { gap: 2px; }
+}
+
+/* Let short transitions signal state without making the interface perform. */
+@media (prefers-reduced-motion: no-preference) {
+  .site-header .main-nav a,
+  .site-header .site-theme-toggle,
+  .site-header .header-account,
+  .site-header .menu-toggle,
+  .instrument-tile,
+  .community-card,
+  .footer-contact {
+    transition-duration: .16s;
+  }
+}
