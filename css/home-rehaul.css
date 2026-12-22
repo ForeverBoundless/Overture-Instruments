@@ -16,7 +16,7 @@ html[data-theme="light"] {
 .hx-layout { display: grid; width: min(1380px, 100%); grid-template-columns: minmax(0, .82fr) 2px minmax(0, 1fr); align-items: center; gap: clamp(24px, 3.6vw, 60px); }
 .hx-brand { display: flex; flex-direction: column; align-items: center; gap: 26px; min-width: 0; }
 .hx-brand .hero-wordmark { margin: 0; text-align: center; }
-.hx-logo { width: min(100%, 540px, 64svh); aspect-ratio: 720 / 729; filter: drop-shadow(0 0 14px rgba(125,228,255,.26)) drop-shadow(0 0 42px rgba(130,230,168,.16)); }
+.hx-logo { width: min(100%, 500px, 60svh); aspect-ratio: 720 / 729; filter: drop-shadow(0 0 14px rgba(125,228,255,.26)) drop-shadow(0 0 42px rgba(130,230,168,.16)); }
 .hx-logo__ink {
   display: block; width: 100%; height: 100%;
   -webkit-mask: url("/ui/Logos/OvertureLogo.png") center / contain no-repeat; mask: url("/ui/Logos/OvertureLogo.png") center / contain no-repeat;
@@ -49,7 +49,7 @@ html[data-theme="light"] {
 .hx-content .hero-baseline { margin-top: 30px; }
 .hx-title { margin: 0 0 8px; line-height: 0; }
 .hx-title svg { display: block; width: min(100%, 700px, calc((100svh - 390px) * 1.28)); min-width: min(100%, 420px); height: auto; overflow: visible; }
-.hx-words text { fill: var(--hx-ink); font-family: 'Inter Variable', 'Inter', 'Segoe UI', sans-serif; font-size: 190px; font-weight: 800; }
+.hx-words text { fill: var(--hx-ink); font-family: var(--font-display); font-size: 190px; font-weight: 800; }
 .limits-letter { --tone: var(--hx-amber); animation: limits-flicker 4.3s linear infinite; animation-delay: calc(var(--n) * -1.37s); filter: drop-shadow(0 0 6px var(--tone)) drop-shadow(0 0 20px color-mix(in srgb, var(--tone) 55%, transparent)); }
 .limits-letter--cyan { --tone: var(--hx-cyan); animation-duration: 5.1s; }
 .limits-letter--green { --tone: var(--hx-green); animation-duration: 3.7s; }
@@ -263,7 +263,7 @@ html[data-theme="light"] .rig-bolt { filter: drop-shadow(0 0 3px var(--c)); }
 @media (max-width: 980px) {
   .hero.hero--split { padding: 100px 22px 56px; min-height: 0; }
   .hx-layout { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 26px; }
-  .hx-logo { width: min(74vw, 340px); }
+  .hx-logo { width: min(70vw, 315px); }
   .hx-brand { width: 100%; }
   .hx-rule { width: min(70%, 320px); height: 2px; margin: 0; align-self: center; background: linear-gradient(90deg, transparent, var(--hx-ink), transparent); }
   .hero .hx-content { max-width: 560px; }
