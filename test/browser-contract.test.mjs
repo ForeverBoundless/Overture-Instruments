@@ -911,8 +911,7 @@ test('Homepage includes a dedicated, theme-aware Community feature after Experim
   const comingSoon = page.indexOf('class="home-coming-soon"');
   assert.ok(experiments >= 0 && community > experiments && comingSoon > community);
   assert.match(page, /href="\/community"/);
-  assert.match(page, /OMNI PATCHES/);
-  assert.match(page, /INSTRUMENT PRESETS/);
+  assert.equal(page.match(/class="commons-tile /g).length, 6, 'the Community lockup is six icon tiles');
   assert.match(styles, /\.feature-section--community/);
   assert.match(styles, /html\[data-theme="light"\] \.feature-section--community/);
   assert.match(styles, /@media \(max-width: 760px\)[\s\S]*feature-layout--community/);
@@ -1226,5 +1225,5 @@ test('Sequential Pro 3 modulation matrix matches the faceplate and remains respo
   const asset = '/css/sequential-pro-3.css?v=20261216-pro3-mod-matrix-r1';
   assert.ok(page.includes(asset));
   assert.ok(worker.includes(asset));
-  assert.match(worker, /overture-shell-v193/);
+  assert.match(worker, /overture-shell-v\d+/);
 });

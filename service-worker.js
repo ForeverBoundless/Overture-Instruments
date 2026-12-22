@@ -1,5 +1,16 @@
-const CACHE = 'overture-shell-v193';
+const CACHE = 'overture-shell-v194';
 const APP_SHELL = [
+  '/css/home-rehaul.css?v=20261222-r1',
+  '/js/home-rehaul.js?v=20261222-r1',
+  '/ui/Logos/marquee/korg.png',
+  '/ui/Logos/marquee/moog.png',
+  '/ui/Logos/marquee/nord.png',
+  '/ui/Logos/marquee/novation.png',
+  '/ui/Logos/marquee/oberheim.png',
+  '/ui/Logos/marquee/roland.png',
+  '/ui/Logos/marquee/sequential.png',
+  '/ui/Logos/marquee/udo.png',
+  '/ui/Logos/marquee/yamaha.png',
   '/account',
   '/login',
   '/css/account.css?v=20261104-login-performance',

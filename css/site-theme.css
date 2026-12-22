@@ -158,33 +158,25 @@ html[data-theme="light"] .site-theme-toggle {
 }
 html[data-theme="light"] .site-theme-toggle:hover { color: #075d7b; border-color: rgba(22,142,183,.5); box-shadow: 0 6px 24px rgba(45,60,81,.15), 0 0 18px rgba(22,142,183,.12), inset 0 1px #fff; }
 
-/* Keep a true centre gap between the navigation links for the toggle. */
+/* Five navigation links, centred on the page with even spacing. */
 .site-header .main-nav {
   position: absolute; z-index: 60; top: 50%; left: 50%;
-  display: grid; grid-template-columns: minmax(0,1fr) 54px minmax(0,1fr);
-  align-items: center; width: min(660px, 52vw); margin: 0;
-  transform: translate(-50%,-50%);
+  display: flex; align-items: center; justify-content: center; gap: clamp(18px, 3.2vw, 48px);
+  width: max-content; margin: 0; transform: translate(-50%,-50%);
 }
-.site-nav-side { display: flex; align-items: center; gap: clamp(14px, 2vw, 28px); min-width: 0; }
-.site-nav-side--left { grid-column: 1; justify-content: flex-end; }
-.site-nav-side--right { grid-column: 3; justify-content: flex-start; }
-.site-header .main-nav a { white-space: nowrap; }
-.site-header .site-brand, .site-header .header-account, .site-header .menu-toggle { position: relative; z-index: 61; }
 @media (max-width: 980px) {
-  .site-header .main-nav { width: min(620px, 54vw); }
-  .site-nav-side { gap: 13px; }
+  .site-header .main-nav { gap: clamp(11px, 1.8vw, 18px); }
 }
 @media (max-width: 760px) {
   .site-header .main-nav {
     position: absolute; top: calc(100% + 1px); right: 16px; bottom: auto; left: 16px;
-    display: flex; flex-direction: column; align-items: stretch; gap: 0; width: auto;
+    display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; width: auto;
     padding: 7px; border: 1px solid rgba(224,233,246,.12); border-radius: 12px;
     background: rgba(12,16,23,.97); box-shadow: 0 18px 44px rgba(0,0,0,.32);
     opacity: 0; visibility: hidden; transform: translateY(-6px); backdrop-filter: blur(18px);
     transition: opacity .2s ease, transform .2s ease, visibility .2s ease;
   }
   .site-header .main-nav.is-open { opacity: 1; visibility: visible; transform: translateY(0); }
-  .site-nav-side { display: contents; }
   .site-header .main-nav a { padding: 13px; border-radius: 7px; }
   .site-header .main-nav a:hover { background: rgba(255,255,255,.045); }
   .site-theme-toggle { width: 38px; height: 34px; }
@@ -1004,9 +996,9 @@ html[data-theme="light"] .feature-section--omni .feature-copy h2 .omni-title-wor
   .site-header > .site-theme-toggle { left:40%; }
 }
 @media (min-width:761px) and (max-width:900px) {
-  .site-header .main-nav { width:min(420px,42vw); }
-  .site-nav-side { gap:10px; }
+  .site-header .main-nav { gap:10px; }
   .site-header .main-nav a { font-size:9px; }
+  .site-header .site-brand__wordmark { display:none; }
 }
 
 /* ============================================================
@@ -1429,3 +1421,19 @@ html[data-theme="light"] body .community-overline {
   color: var(--oi-community-accent) !important;
   -webkit-text-fill-color: currentColor !important;
 }
+
+/* Account dropdown: signed-out chip and the light/dark menu row. */
+.header-account-wrap.has-menu{padding:3px 4px 3px 3px;border:1px solid rgba(224,233,246,.16);border-radius:10px;color:#e9eef6;background:rgba(255,255,255,.035)}
+.header-account-wrap.has-menu:hover,.header-account-wrap.has-menu:focus-within,.header-account-wrap.has-menu.is-menu-open{border-color:rgba(255,183,94,.45);background:rgba(255,183,94,.055)}
+.header-account-wrap.has-menu>.header-account{border:0;background:transparent}
+.header-account-wrap.has-menu:not(.is-signed-in)>.header-account{min-height:30px;padding:2px 7px}
+.header-account-wrap.has-menu:hover .header-account-menu,.header-account-wrap.has-menu:focus-within .header-account-menu,.header-account-wrap.has-menu.is-menu-open .header-account-menu{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
+.header-account-menu [hidden]{display:none!important}
+.header-account-menu .site-theme-toggle--menu,.header-account-menu .site-theme-toggle--menu:active{position:static;display:flex;width:100%;height:auto;min-height:35px;align-items:center;justify-content:flex-start;gap:9px;padding:0 10px;transform:none;border:1px solid transparent;border-radius:7px;color:#e9eef6;background:transparent;box-shadow:none;font:650 9px/1 var(--font-body,'Inter Variable',sans-serif);letter-spacing:.075em}
+.header-account-menu .site-theme-toggle--menu svg{width:14px;height:14px}
+.header-account-menu .site-theme-toggle--menu:hover,.header-account-menu .site-theme-toggle--menu:focus-visible{border-color:rgba(255,183,94,.18);color:#ffd49b;background:rgba(255,183,94,.09);box-shadow:none}
+html[data-theme="light"] .header-account-wrap.has-menu{border-color:rgba(43,59,78,.2);color:#34475b;background:rgba(255,255,255,.55)}
+html[data-theme="light"] .header-account-wrap.has-menu>.header-account{border:0;background:transparent}
+html[data-theme="light"] .header-account-menu .site-theme-toggle--menu{color:#34475b;background:transparent;border-color:transparent;box-shadow:none}
+html[data-theme="light"] .header-account-menu .site-theme-toggle--menu:hover,html[data-theme="light"] .header-account-menu .site-theme-toggle--menu:focus-visible{border-color:rgba(173,95,0,.2);color:#81500f;background:rgba(255,183,94,.15)}
+@media (max-width:760px){.site-header>.header-account-wrap{grid-column:2;grid-row:1;justify-self:end}.site-header>.menu-toggle{grid-column:3;grid-row:1}}

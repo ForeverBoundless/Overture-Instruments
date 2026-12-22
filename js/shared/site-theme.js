@@ -10,6 +10,26 @@
 
   const getTheme = () => document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
 
+  // Icon-only in the OMNI app bar and floating placements; a labelled row in the
+  // account dropdown on site pages.
+  const renderToggle = () => {
+    const theme = getTheme();
+    const target = theme === 'light' ? 'dark' : 'light';
+    const icon = theme === 'light' ? ICON_MOON : ICON_SUN;
+    const inMenu = toggle.classList.contains('site-theme-toggle--menu');
+    toggle.innerHTML = inMenu ? `${icon}<span>${target.toUpperCase()} MODE</span>` : icon;
+    toggle.setAttribute('aria-label', `Switch to ${target} mode`);
+    toggle.title = `Switch to ${target} mode`;
+    toggle.setAttribute('aria-pressed', String(theme === 'light'));
+    toggle.dataset.mode = theme;
+  };
+
+  const setMenuStyle = (inMenu) => {
+    if (toggle.classList.contains('site-theme-toggle--menu') === inMenu) return;
+    toggle.classList.toggle('site-theme-toggle--menu', inMenu);
+    renderToggle();
+  };
+
   const setTheme = (theme, persist = false) => {
     const next = theme === 'light' ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
@@ -24,31 +44,8 @@
     if (persist) {
       try { localStorage.setItem(KEY, next); } catch (_err) { /* Keep this session usable if storage is blocked. */ }
     }
-    if (toggle) {
-      const target = next === 'light' ? 'dark' : 'light';
-      toggle.innerHTML = next === 'light' ? ICON_MOON : ICON_SUN;
-      toggle.setAttribute('aria-label', `Switch to ${target} mode`);
-      toggle.title = `Switch to ${target} mode`;
-      toggle.setAttribute('aria-pressed', String(next === 'light'));
-      toggle.dataset.mode = next;
-    }
+    if (toggle) renderToggle();
     window.dispatchEvent(new CustomEvent('overture:themechange', { detail: { theme: next } }));
-  };
-
-  const splitNavigation = (header) => {
-    const nav = header.querySelector('.main-nav');
-    if (!nav || nav.dataset.themeSplit === 'true') return;
-    const links = Array.from(nav.children).filter((node) => node.tagName === 'A');
-    if (links.length < 4) return;
-    const left = document.createElement('span');
-    left.className = 'site-nav-side site-nav-side--left';
-    left.setAttribute('role', 'presentation');
-    const right = document.createElement('span');
-    right.className = 'site-nav-side site-nav-side--right';
-    right.setAttribute('role', 'presentation');
-    links.forEach((link, index) => (index < Math.ceil(links.length / 2) ? left : right).appendChild(link));
-    nav.replaceChildren(left, right);
-    nav.dataset.themeSplit = 'true';
   };
 
   const ensureLabNavigation = () => {
@@ -84,12 +81,18 @@
     if (!toggle) return;
     const appBar = document.querySelector('.omni-topbar');
     const siteHeader = document.querySelector('.site-header');
-    let parent = null;
-    if (appBar) parent = appBar;
-    else if (siteHeader) {
-      splitNavigation(siteHeader);
-      parent = siteHeader;
+    if (!appBar && siteHeader) {
+      // Site pages: the control lives in the account dropdown, above Log Out.
+      // account-shell.js builds that menu; until it exists, stay out of the page.
+      const logout = siteHeader.querySelector('.header-account-menu__panel .header-account-logout');
+      if (!logout) return;
+      toggle.classList.remove('site-theme-toggle--floating', 'site-theme-toggle--omni');
+      setMenuStyle(true);
+      if (toggle.nextSibling !== logout) logout.parentElement.insertBefore(toggle, logout);
+      return;
     }
+    const parent = appBar;
+    setMenuStyle(false);
     if (!parent) {
       if (toggle.parentElement !== document.body) document.body.appendChild(toggle);
       toggle.classList.add('site-theme-toggle--floating');
@@ -141,7 +144,6 @@
         placementQueued = true;
         requestAnimationFrame(() => {
           placementQueued = false;
-          if (toggle && !toggle.isConnected) document.body.appendChild(toggle);
           placeToggle();
         });
       });
