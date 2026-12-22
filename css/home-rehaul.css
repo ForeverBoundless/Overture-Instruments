@@ -333,7 +333,7 @@ html[data-theme="light"] .community-feature-region .home-coming-soon::before {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: max(640px, 100svh);
+  min-height: clamp(640px, 84svh, 740px);
   padding: clamp(104px, 12svh, 124px) 16px 48px;
 }
 
@@ -418,7 +418,7 @@ html[data-theme="light"] .community-feature-region .home-coming-soon::before {
   .hero.hero--split {
     align-items: flex-start;
     min-height: 0;
-    padding: 84px 14px 32px;
+    padding: 92px 14px 32px;
   }
 
   .hx-layout {
@@ -458,7 +458,7 @@ html[data-theme="light"] .community-feature-region .home-coming-soon::before {
 
 @media (max-width: 760px) {
   .hero.hero--split {
-    padding: 80px 12px 28px;
+    padding: 84px 12px 28px;
   }
 }
 
