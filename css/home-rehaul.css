@@ -326,53 +326,148 @@ html[data-theme="light"] .community-feature-region .home-coming-soon::before {
 }
 
 
-/* Final hero composition: size the wordmark independently of viewport height. */
+
+
+/* Homepage hero: header-safe, balanced split composition. */
 .hero.hero--split {
-  min-height: min(760px, 100svh);
-  padding: 36px clamp(12px, 1.3vw, 18px) 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: max(640px, 100svh);
+  padding: clamp(104px, 12svh, 124px) 16px 48px;
 }
+
 .hx-layout {
-  width: 100%;
-  gap: clamp(12px, 1.4vw, 20px);
+  display: grid;
+  width: min(100%, 1320px);
+  margin-inline: auto;
+  grid-template-columns: minmax(0, .66fr) 1px minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(18px, 2vw, 28px);
 }
+
+.hx-brand {
+  min-width: 0;
+  gap: 18px;
+}
+
+.hx-logo {
+  width: min(100%, 320px, 58svh);
+}
+
+.hx-rule {
+  align-self: stretch;
+  margin: 8px 0;
+}
+
+.hero .hx-content {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  text-align: left;
+}
+
+.hx-title {
+  margin: 0 0 8px;
+  line-height: 0;
+}
+
 .hx-title svg {
   display: block;
-  width: min(100%, 820px);
+  width: 100%;
+  max-width: none;
   min-width: 0;
   height: auto;
   overflow: visible;
 }
+
 .hx-words text {
+  fill: var(--hx-ink);
+  font-family: Futura, "Avenir Next", "Century Gothic", sans-serif;
   font-size: 162px;
+  font-weight: 600;
+  letter-spacing: 0 !important;
 }
 
+.hx-content .hero-copy {
+  width: min(100%, 520px);
+  max-width: 520px;
+  margin: 4px 0 0;
+  line-height: 1.8;
+}
+
+.hx-content .hero-actions {
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-top: 22px;
+}
+
+/* The desktop header is absolutely positioned; reserve its full height. */
 @media (min-width: 981px) and (max-height: 680px) {
   .hero.hero--split {
-    min-height: 100svh;
     align-items: flex-start;
-    padding: 24px 12px 18px;
+    min-height: max(640px, 100svh);
+    padding-top: 106px;
   }
 }
 
+/* Tablet and phone: preserve the stacked layout and clear the compact header. */
 @media (max-width: 980px) {
   .hero.hero--split {
+    align-items: flex-start;
     min-height: 0;
-    padding: 32px 10px 22px;
+    padding: 84px 14px 32px;
   }
+
   .hx-layout {
+    width: min(100%, 680px);
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
     gap: 18px;
   }
+
+  .hx-brand {
+    width: 100%;
+    gap: 12px;
+  }
+
+  .hx-logo {
+    width: min(64vw, 250px, 30svh);
+  }
+
+  .hx-rule {
+    width: min(72%, 360px);
+    height: 1px;
+    margin: 2px 0;
+    align-self: center;
+    background: linear-gradient(90deg, transparent, var(--hx-ink), transparent);
+  }
+
+  .hero .hx-content {
+    width: 100%;
+    max-width: 680px;
+  }
+
   .hx-title svg {
     width: 100%;
     min-width: 0;
-  }
-  .hx-words text {
-    font-size: 210px;
   }
 }
 
 @media (max-width: 760px) {
   .hero.hero--split {
-    padding: 26px 10px 18px;
+    padding: 80px 12px 28px;
+  }
+}
+
+@media (max-width: 440px) {
+  .hero.hero--split {
+    padding-inline: 10px;
+  }
+
+  .hx-layout {
+    gap: 16px;
   }
 }
