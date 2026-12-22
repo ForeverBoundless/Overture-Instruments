@@ -147,7 +147,7 @@ html[data-theme="light"] :is(button,a,input,select,textarea):focus-visible {
 .site-theme-toggle:active { transform: translate(-50%,-50%) scale(.95); }
 .site-theme-toggle svg { display: block; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .site-theme-toggle--floating { position: fixed; top: 14px; }
-.site-header { isolation: isolate; }
+.site-header { isolation: isolate; font-family: var(--font-body); }
 .site-header .site-theme-toggle { top: 50%; left: 50%; }
 .omni-topbar { position: relative; }
 .omni-topbar .site-theme-toggle { top: 50%; left: 50%; }
@@ -161,9 +161,10 @@ html[data-theme="light"] .site-theme-toggle:hover { color: #075d7b; border-color
 /* Five navigation links, centred on the page with even spacing. */
 .site-header .main-nav {
   position: absolute; z-index: 60; top: 50%; left: 50%;
-  display: flex; align-items: center; justify-content: center; gap: clamp(18px, 3.2vw, 48px);
+  display: flex; align-items: center; justify-content: center; gap: clamp(18px, 2.5vw, 35px);
   width: max-content; margin: 0; transform: translate(-50%,-50%);
 }
+.site-header .main-nav a { font-family: var(--font-body); letter-spacing: .01em; }
 @media (max-width: 980px) {
   .site-header .main-nav { gap: clamp(11px, 1.8vw, 18px); }
 }
