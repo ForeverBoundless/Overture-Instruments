@@ -296,7 +296,7 @@ html[data-theme="light"] .rig-bolt { filter: drop-shadow(0 0 3px var(--c)); }
   background: none; -webkit-mask: none; mask: none;
   color: var(--hx-ink); opacity: .84;
   font-family: "Century Schoolbook", "New Century Schoolbook", "Bookman Old Style", serif;
-  font-size: 25px; font-weight: 400; line-height: 1;
+  font-size: 32px; font-weight: 400; line-height: 1;
   letter-spacing: -.045em; text-align: center;
 }
 .home-coming-soon {
