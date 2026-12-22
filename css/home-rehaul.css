@@ -12,7 +12,7 @@ html[data-theme="light"] {
 }
 
 /* ---------- Hero ---------- */
-.hero.hero--split { display: flex; align-items: center; justify-content: center; min-height: max(760px, min(960px, 100svh)); padding: 108px var(--gutter) 56px; }
+.hero.hero--split { display: flex; align-items: center; justify-content: center; min-height: max(760px, min(960px, 100svh)); padding: 72px clamp(20px, 3vw, 40px) 44px; }
 .hx-layout { display: grid; width: min(1380px, 100%); grid-template-columns: minmax(0, .82fr) 2px minmax(0, 1fr); align-items: center; gap: clamp(24px, 3.6vw, 60px); }
 .hx-brand { display: flex; flex-direction: column; align-items: center; gap: 26px; min-width: 0; }
 .hx-brand .hero-wordmark { margin: 0; text-align: center; }
@@ -261,7 +261,7 @@ html[data-theme="light"] .rig-bolt { filter: drop-shadow(0 0 3px var(--c)); }
 
 /* ---------- Stacked hero on narrow screens ---------- */
 @media (max-width: 980px) {
-  .hero.hero--split { padding: 100px 22px 56px; min-height: 0; }
+  .hero.hero--split { padding: 58px 14px 36px; min-height: 0; }
   .hx-layout { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 26px; }
   .hx-logo { width: min(70vw, 315px); }
   .hx-brand { width: 100%; }
