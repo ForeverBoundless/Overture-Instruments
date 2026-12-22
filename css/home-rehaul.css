@@ -16,7 +16,7 @@ html[data-theme="light"] {
 .hx-layout { display: grid; width: min(1380px, 100%); grid-template-columns: minmax(0, .82fr) 2px minmax(0, 1fr); align-items: center; gap: clamp(24px, 3.6vw, 60px); }
 .hx-brand { display: flex; flex-direction: column; align-items: center; gap: 26px; min-width: 0; }
 .hx-brand .hero-wordmark { margin: 0; text-align: center; }
-.hx-logo { width: min(100%, 500px, 60svh); aspect-ratio: 720 / 729; filter: drop-shadow(0 0 14px rgba(125,228,255,.26)) drop-shadow(0 0 42px rgba(130,230,168,.16)); }
+.hx-logo { width: min(100%, 360px, 48svh); aspect-ratio: 720 / 729; filter: drop-shadow(0 0 14px rgba(125,228,255,.26)) drop-shadow(0 0 42px rgba(130,230,168,.16)); }
 .hx-logo__ink {
   display: block; width: 100%; height: 100%;
   -webkit-mask: url("/ui/Logos/OvertureLogo.png") center / contain no-repeat; mask: url("/ui/Logos/OvertureLogo.png") center / contain no-repeat;
@@ -26,10 +26,10 @@ html[data-theme="light"] {
     radial-gradient(ellipse 25% 72% at 17% 50%, #ff9f0a 0%, #ff9f0a 20%, rgba(255,159,10,.84) 40%, rgba(255,159,10,.42) 59%, transparent 78%),
     radial-gradient(ellipse 25% 72% at 83% 50%, var(--hx-cyan) 0%, var(--hx-cyan) 20%, color-mix(in srgb, var(--hx-cyan) 82%, transparent) 40%, color-mix(in srgb, var(--hx-cyan) 40%, transparent) 59%, transparent 78%),
     conic-gradient(from var(--resource-angle) at 50% 50%, #ff9f0a 0deg, var(--hx-amber) 48deg, var(--hx-green) 100deg, var(--hx-cyan) 165deg, var(--hx-cyan) 195deg, var(--hx-green) 242deg, var(--hx-amber) 306deg, #ff9f0a 360deg);
-  background-size: 130% 190%, 130% 190%, 130% 190%, 240% 220%;
+  background-size: 175% 245%, 175% 245%, 175% 245%, 320% 300%;
   background-position: 50% 50%, 0% 50%, 100% 50%, 50% 50%;
   background-repeat: no-repeat;
-  animation: hx-currents 5.5s linear infinite, resource-spectrum-rotate 9s linear infinite;
+  animation: hx-currents 3.1s cubic-bezier(.45,0,.55,1) infinite, resource-spectrum-rotate 5.4s linear infinite; filter: saturate(1.35) brightness(1.18);
 }
 @keyframes hx-currents {
   0%, 100% { background-position: 50% 50%, 0% 50%, 100% 50%, 50% 50%; }
@@ -49,7 +49,7 @@ html[data-theme="light"] {
 .hx-content .hero-baseline { margin-top: 30px; }
 .hx-title { margin: 0 0 8px; line-height: 0; }
 .hx-title svg { display: block; width: min(100%, 700px, calc((100svh - 390px) * 1.28)); min-width: min(100%, 420px); height: auto; overflow: visible; }
-.hx-words text { fill: var(--hx-ink); font-family: var(--font-display); font-size: 190px; font-weight: 800; }
+.hx-words text { fill: var(--hx-ink); font-family: Futura, 'Avenir Next', 'Century Gothic', sans-serif; font-size: 190px; font-weight: 600; }
 .limits-letter { --tone: var(--hx-amber); animation: limits-flicker 4.3s linear infinite; animation-delay: calc(var(--n) * -1.37s); filter: drop-shadow(0 0 6px var(--tone)) drop-shadow(0 0 20px color-mix(in srgb, var(--tone) 55%, transparent)); }
 .limits-letter--cyan { --tone: var(--hx-cyan); animation-duration: 5.1s; }
 .limits-letter--green { --tone: var(--hx-green); animation-duration: 3.7s; }
@@ -67,7 +67,7 @@ html[data-theme="light"] .limits-letter { filter: drop-shadow(0 0 5px color-mix(
 .go-arrow { --tone: var(--hx-amber); display: inline-grid; width: clamp(40px, 3.8vw, 54px); aspect-ratio: 1; margin-left: clamp(12px, 1.3vw, 20px); place-items: center; vertical-align: .08em; border: 1px solid color-mix(in srgb, var(--tone) 65%, transparent); border-radius: 13px; color: var(--tone); background: color-mix(in srgb, var(--tone) 13%, transparent); box-shadow: 0 0 18px color-mix(in srgb, var(--tone) 24%, transparent); transition: transform .2s ease, background .2s ease, box-shadow .2s ease; }
 .go-arrow--blue { --tone: var(--hx-cyan); } .go-arrow--green { --tone: var(--hx-green); } .go-arrow--violet { --tone: var(--hx-violet); }
 .go-arrow svg { width: 52%; height: 52%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.go-arrow:hover { transform: translate(3px, -3px); background: color-mix(in srgb, var(--tone) 24%, transparent); box-shadow: 0 0 28px color-mix(in srgb, var(--tone) 46%, transparent); }
+.go-arrow:hover { transform: translateY(-4px); background: color-mix(in srgb, var(--tone) 24%, transparent); box-shadow: 0 0 28px color-mix(in srgb, var(--tone) 46%, transparent); }
 .go-arrow:focus-visible { outline: 2px solid var(--tone); outline-offset: 4px; }
 
 /* ---------- Library: piano + brand carousels ---------- */
@@ -272,4 +272,33 @@ html[data-theme="light"] .rig-bolt { filter: drop-shadow(0 0 3px var(--c)); }
 @media (prefers-reduced-motion: reduce) {
   .brand-track, .hx-logo__ink, .limits-letter, .rig-bolt { animation: none !important; }
   .rig-bolt { display: none; }
+}
+
+
+/* Hero wordmark and logo refinements */
+.hx-title svg { width: min(100%, 1160px, calc((100svh - 390px) * 1.72)); }
+.hx-words text { font-family: Futura, "Avenir Next", "Century Gothic", sans-serif; font-size: 190px; font-weight: 600; letter-spacing: 0 !important; }
+.hx-logo { width: min(100%, 350px, 46svh); }
+.hx-logo__ink {
+  animation-duration: 2.7s, 4.6s;
+  filter: saturate(1.45) brightness(1.22);
+}
+@keyframes hx-currents {
+  0% { background-position: 50% 50%, 0% 50%, 100% 50%, 50% 50%; filter: hue-rotate(0deg) saturate(1.35) brightness(1.18); }
+  20% { background-position: 70% 20%, 24% 88%, 76% 12%, 18% 42%; filter: hue-rotate(34deg) saturate(1.65) brightness(1.3); }
+  40% { background-position: 84% 82%, 38% 18%, 62% 82%, 78% 58%; filter: hue-rotate(82deg) saturate(1.55) brightness(1.22); }
+  60% { background-position: 18% 92%, 78% 10%, 22% 90%, 26% 44%; filter: hue-rotate(138deg) saturate(1.7) brightness(1.32); }
+  80% { background-position: 12% 18%, 4% 78%, 96% 22%, 86% 56%; filter: hue-rotate(190deg) saturate(1.55) brightness(1.24); }
+  100% { background-position: 50% 50%, 0% 50%, 100% 50%, 50% 50%; filter: hue-rotate(360deg) saturate(1.35) brightness(1.18); }
+}
+.brand-mark--streetly {
+  width: min(118px, 84%); height: auto; min-height: 28px;
+  background: none; -webkit-mask: none; mask: none;
+  color: var(--hx-ink); opacity: .84;
+  font-family: "Century Schoolbook", "New Century Schoolbook", "Bookman Old Style", serif;
+  font-size: 25px; font-weight: 400; line-height: 1;
+  letter-spacing: -.045em; text-align: center;
+}
+.home-coming-soon {
+  box-shadow: 0 18px 45px rgba(0,0,0,.22), 0 0 34px rgba(255,173,51,.12), inset 0 1px rgba(255,255,255,.12);
 }
