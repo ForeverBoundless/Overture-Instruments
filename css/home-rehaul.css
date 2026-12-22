@@ -342,12 +342,14 @@ html[data-theme="light"] .community-feature-region .home-coming-soon::before {
   width: min(100%, 1320px);
   margin-inline: auto;
   grid-template-columns: minmax(0, .66fr) 1px minmax(0, 1fr);
-  align-items: center;
+  align-items: start;
   gap: clamp(18px, 2vw, 28px);
 }
 
 .hx-brand {
   min-width: 0;
+  align-self: start;
+  padding-top: 8px;
   gap: 18px;
 }
 
@@ -430,6 +432,8 @@ html[data-theme="light"] .community-feature-region .home-coming-soon::before {
 
   .hx-brand {
     width: 100%;
+    align-self: center;
+    padding-top: 0;
     gap: 12px;
   }
 
