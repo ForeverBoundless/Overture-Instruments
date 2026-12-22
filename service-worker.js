@@ -1,4 +1,4 @@
-const CACHE = 'overture-shell-v195';
+const CACHE = 'overture-shell-v196';
 const APP_SHELL = [
   '/css/home-rehaul.css?v=20261222-hero-type-r2',
   '/js/home-rehaul.js?v=20261222-r1',
@@ -49,7 +49,7 @@ const APP_SHELL = [
   '/css/visual-refresh.css?v=20261221-r3',
   '/ui/Art/overture-fish-scales.svg',
   '/css/about.css?v=20261221-fish-scale-art-r1',
-  '/css/site-theme.css?v=20261222-site-nav-r1',
+  '/css/site-theme.css?v=20261222-site-nav-r2',
   '/css/brand.css',
   '/css/experiments.css',
   '/css/experiments.css?v=20261118-green-sliders-r1',
@@ -89,8 +89,8 @@ const APP_SHELL = [
   '/css/site-footer.css',
   '/css/site-theme-polish.css?v=20261117-inter-type-r1',
   '/css/site-theme-polish.css?v=20261117-inter-type-r1',
-  '/css/site-theme.css?v=20261222-site-nav-r1',
-  '/css/site-theme.css?v=20261222-site-nav-r1',
+  '/css/site-theme.css?v=20261222-site-nav-r2',
+  '/css/site-theme.css?v=20261222-site-nav-r2',
   '/css/sub37.css?v=20261209-performance-lighting-r1',
   '/css/yamaha-dx7.css',
   '/experiments',
