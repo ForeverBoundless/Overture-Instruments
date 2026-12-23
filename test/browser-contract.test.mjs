@@ -980,7 +980,7 @@ test('Emulator pages use the shared Overture toolbar and the Community preview r
   assert.match(recorder, /html\[data-theme="light"\] \.oi-community-recorder/);
   assert.match(communityCss, /#community-root \.community-hero h1 em[\s\S]*#6930aa/);
   assertPrecachedPageAssets(communityPage, worker, /\/css\/community\.css/);
-  assert.ok(worker.includes('/css/emulator-topbar.css?v=20261116-r3'));
+  assert.ok(worker.includes('/css/emulator-topbar.css?v=20261223-r4'));
   assert.match(worker, /overture-shell-v\d+/);
 });
 
@@ -1037,7 +1037,7 @@ test('Every non-Prophet emulator toolbar shows live MIDI status, Help and Commun
   assert.match(toolbar, /\.oi-emulator-help__close/);
   assert.match(toolbar, /\.oi-emulator-topbar__help/);
   assert.match(toolbar, /html\[data-theme="light"\] \.oi-emulator-help/);
-  assert.match(worker, /emulator-topbar\.css\?v=20261116-r3/);
+  assert.match(worker, /emulator-topbar\.css\?v=20261223-r4/);
   assert.match(worker, /overture-shell-v\d+/);
 });
 

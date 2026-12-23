@@ -15,7 +15,6 @@ export function createHardwareSurface(root,{id,skin='pro3',programLabel='INITIAL
  root.classList.add('hp-root');
  const stage=node('div','hp-stage hp-'+skin+'-stage',root);
  const info=node('div','hp-info',stage),left=node('div','hp-info-left',info);
- const mark=node('img','hp-overture-mark',left);mark.src='/ui/Logos/OvertureLogo.png';mark.alt='Overture';mark.draggable=false;
  const prog=node('div','hp-info-program',left,programLabel);
  const mid=node('div','hp-info-mid',info),midi=node('span','hp-midi-status',mid,'MIDI: searching…'),status=node('span','hp-status',mid,'');
  const instrument=node('div','hp-instrument hp-'+skin,stage);instrument.dataset.instrument=id;
