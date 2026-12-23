@@ -1,9 +1,10 @@
 /* Homepage lockup animations: front-panel rearranging, the Experiments bench
-   and the Community tile board. Each loop only runs while it is on screen. */
+   and the Community globe. Each loop only runs while it is on screen. */
 (() => {
   'use strict';
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     drawStaticBench();
+    commons(true);
     return;
   }
 
@@ -101,32 +102,129 @@
     }
   }
 
-  /* ---------- Community: six tiles swapping around a 3 x 2 grid ---------- */
-  async function commons() {
-    const board = document.querySelector('[data-commons]');
-    if (!board) return;
-    const ready = visibility(board);
-    const slots = [...board.querySelectorAll('.commons-tile')];
-    const seat = (tile, slot) => {
-      tile.style.setProperty('--col', slot % 3);
-      tile.style.setProperty('--row', Math.floor(slot / 3));
+  /* ---------- Community: a turning globe of players passing sounds around ---------- */
+  function commons(still = false) {
+    const canvas = document.querySelector('[data-commons]');
+    const ctx = canvas?.getContext('2d');
+    if (!ctx) return;
+    const ready = still ? null : visibility(canvas);
+    const TAU = Math.PI * 2;
+    // Evenly spread surface dots (Fibonacci sphere), plus a handful of "players".
+    const sphere = (count) => Array.from({ length: count }, (_, i) => {
+      const y = 1 - (2 * (i + 0.5)) / count;
+      const r = Math.sqrt(1 - y * y);
+      const a = i * Math.PI * (3 - Math.sqrt(5));
+      return [Math.cos(a) * r, y, Math.sin(a) * r];
+    });
+    const dots = sphere(520);
+    const players = sphere(22);
+    const tones = ['--hx-violet', '--hx-cyan', '--hx-green', '--hx-amber'];
+    let palette = [];
+    const readPalette = () => {
+      const style = getComputedStyle(document.documentElement);
+      palette = tones.map((name) => style.getPropertyValue(name).trim() || '#c493ff');
     };
-    // Each step moves the tiles in the listed slots one place along the loop.
-    const steps = [[0, 1], [4, 5], [1, 2, 5, 4], [0, 3], [2, 5], [0, 1, 4, 3]];
-    for (let i = 0; ; i = (i + 1) % steps.length) {
-      await sleep(1500);
-      await ready();
-      const loop = steps[i];
-      const moving = loop.map((slot) => slots[slot]);
-      moving.forEach((tile, n) => {
-        const next = loop[(n + 1) % loop.length];
-        tile.classList.add('is-moving');
-        slots[next] = tile;
-        seat(tile, next);
+    let width = 0; let height = 0;
+    const resize = () => {
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      width = canvas.clientWidth; height = canvas.clientHeight;
+      canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    };
+    const project = (p, spin, lift = 1) => {
+      const x = p[0] * Math.cos(spin) + p[2] * Math.sin(spin);
+      const z = p[2] * Math.cos(spin) - p[0] * Math.sin(spin);
+      const tilt = 0.38;
+      const y = p[1] * Math.cos(tilt) - z * Math.sin(tilt);
+      const depth = z * Math.cos(tilt) + p[1] * Math.sin(tilt);
+      const radius = Math.min(width, height) * 0.4;
+      return [width / 2 + x * radius * lift, height / 2 + y * radius * lift, depth];
+    };
+    const between = (a, b, t) => {
+      const v = [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * t);
+      const length = Math.hypot(...v) || 1;
+      return v.map((n) => n / length);
+    };
+    const disc = (x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
+
+    const arcs = [];
+    let turn = 0;
+    const launch = (start) => {
+      const spin = start / 5200;
+      const facing = players.map((p, i) => [i, project(p, spin)[2]]).filter((p) => p[1] > 0.05).map((p) => p[0]);
+      if (facing.length < 2) return;
+      const from = facing[(turn * 7) % facing.length];
+      let to = facing[(turn * 3 + 2) % facing.length];
+      if (to === from) to = facing[(facing.indexOf(from) + 1) % facing.length];
+      arcs.push({ from: players[from], to: players[to], start, tone: turn % tones.length });
+      turn += 1;
+    };
+
+    const draw = (now) => {
+      const spin = now / 5200;
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = palette[0];
+      for (const dot of dots) {
+        const [x, y, z] = project(dot, spin);
+        ctx.globalAlpha = z > 0 ? 0.22 + z * 0.55 : 0.07;
+        disc(x, y, z > 0 ? 1.1 + z * 0.8 : 0.9);
+      }
+      for (let i = arcs.length - 1; i >= 0; i -= 1) {
+        const arc = arcs[i];
+        const t = (now - arc.start) / 2600;
+        if (t > 1) { arcs.splice(i, 1); continue; }
+        const head = Math.min(t / 0.65, 1);
+        const tail = Math.max((t - 0.3) / 0.65, 0);
+        ctx.strokeStyle = ctx.fillStyle = palette[arc.tone];
+        ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+        let last = null;
+        for (let step = 0; step <= 30; step += 1) {
+          const k = tail + (head - tail) * (step / 30);
+          const point = project(between(arc.from, arc.to, k), spin, 1 + Math.sin(k * Math.PI) * 0.24);
+          if (last) {
+            ctx.globalAlpha = (0.2 + 0.8 * (step / 30)) * (point[2] > -0.1 ? 1 : 0.2);
+            ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(point[0], point[1]); ctx.stroke();
+          }
+          last = point;
+        }
+        if (head < 1) { ctx.globalAlpha = 1; disc(last[0], last[1], 3.6); }
+        if (t > 0.65) {
+          const [x, y, z] = project(arc.to, spin);
+          const wave = (t - 0.65) / 0.35;
+          ctx.globalAlpha = (1 - wave) * (z > 0 ? 1 : 0.2);
+          ctx.beginPath(); ctx.arc(x, y, 5 + wave * 22, 0, TAU); ctx.stroke();
+        }
+      }
+      players.forEach((player, i) => {
+        const [x, y, z] = project(player, spin);
+        if (z <= 0) return;
+        ctx.fillStyle = palette[i % tones.length];
+        ctx.globalAlpha = z * 0.22; disc(x, y, 9 + Math.sin(now / 420 + i) * 2);
+        ctx.globalAlpha = 0.35 + z * 0.65; disc(x, y, 2.6 + z * 2);
       });
-      await sleep(850);
-      moving.forEach((tile) => tile.classList.remove('is-moving'));
+      ctx.globalAlpha = 1;
+    };
+
+    readPalette();
+    resize();
+    new MutationObserver(() => { readPalette(); if (still) draw(1800); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    window.addEventListener('resize', () => { resize(); if (still) draw(1800); });
+    if (still) {
+      launch(900); launch(500);
+      draw(1800);
+      return;
     }
+    let next = 0;
+    const frame = async () => {
+      await ready();
+      const now = performance.now();
+      if (width !== canvas.clientWidth || height !== canvas.clientHeight) resize();
+      if (now > next) { launch(now); next = now + 520; }
+      draw(now);
+      window.requestAnimationFrame(frame);
+    };
+    frame();
   }
 
   /* ---------- Experiments: a pointer plays a small synth bench ---------- */

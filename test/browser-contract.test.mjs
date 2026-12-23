@@ -911,7 +911,7 @@ test('Homepage includes a dedicated, theme-aware Community feature after Experim
   const comingSoon = page.indexOf('class="home-coming-soon"');
   assert.ok(experiments >= 0 && community > experiments && comingSoon > community);
   assert.match(page, /href="\/community"/);
-  assert.equal(page.match(/class="commons-tile /g).length, 6, 'the Community lockup is six icon tiles');
+  assert.match(page, /<canvas class="commons-globe" data-commons aria-hidden="true"><\/canvas>/, 'the Community lockup is a text-free animated globe');
   assert.match(styles, /\.feature-section--community/);
   assert.match(styles, /html\[data-theme="light"\] \.feature-section--community/);
   assert.match(styles, /@media \(max-width: 760px\)[\s\S]*feature-layout--community/);
