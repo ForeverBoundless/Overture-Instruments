@@ -431,5 +431,6 @@ body:has(.hero--split) { position: relative; }
 .hx-lockup .limits-letter--amber .limits-face { fill: url(#hx-g-amber); }
 .hx-lockup .limits-letter--cyan .limits-face { fill: url(#hx-g-cyan); }
 .hx-lockup .limits-letter--green .limits-face { fill: url(#hx-g-green); }
+.hx-lockup .limits-face { filter: url(#hx-surface-texture); }
 html[data-theme="light"] .hx-stop-hot { stop-color: color-mix(in srgb, var(--tone) 70%, #fff); }
 html[data-theme="light"] .hx-lockup .limits-letter { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--tone) 60%, transparent)) drop-shadow(0 0 14px color-mix(in srgb, var(--tone) 45%, transparent)); }
