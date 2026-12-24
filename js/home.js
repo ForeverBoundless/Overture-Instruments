@@ -286,7 +286,7 @@
         particles.push({
           x: -width * (.35 + Math.random() * .9),
           y: height * (.18 + Math.random() * .67),
-          targetX: width * (.38 + Math.cos(angle) * spread * .43),
+          targetX: width * (.18 + Math.cos(angle) * spread * .43),
           targetY: height * (.54 + Math.sin(angle) * spread * .31),
           phase: Math.random() * Math.PI * 2,
           speed: .35 + Math.random() * .65,
