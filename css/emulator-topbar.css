@@ -426,3 +426,59 @@ html[data-theme="light"] .oi-emulator-help__done {
     transition: none !important;
   }
 }
+
+/* ---------- One clean brand bar on every emulator ---------- */
+@font-face { font-family: 'Inter Variable'; src: url('/ui/Inter-Variable.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
+
+.oi-emulator-topbar,
+.p10-info {
+  min-height: 46px;
+  gap: 16px;
+  padding: 5px 8px 5px 14px;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 12px;
+  background: rgba(17,19,24,.94);
+  box-shadow: 0 8px 24px rgba(0,0,0,.28);
+  font-family: 'Inter Variable', Inter, 'Segoe UI', sans-serif;
+}
+.oi-emulator-topbar__identity, .p10-info-left { gap: 14px; }
+.oi-emulator-topbar__home {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 14px 5px 0;
+  border-right: 1px solid rgba(255,255,255,.12);
+  color: #f3f5f8;
+  text-decoration: none;
+}
+.oi-emulator-topbar__home img { display: block; width: 24px; height: 24px; object-fit: contain; transition: filter .2s ease; }
+.oi-emulator-topbar__home:hover img { filter: drop-shadow(0 0 6px #c493ff); }
+.oi-emulator-topbar__home:focus-visible { outline: 2px solid #c493ff; outline-offset: 2px; border-radius: 4px; }
+.oi-emulator-topbar__wordmark { font-size: 11px; font-weight: 750; letter-spacing: .2em; line-height: 1; }
+.oi-emulator-topbar__label { gap: 3px; }
+.oi-emulator-topbar__label strong, .p10-info-program { font-size: 12px; font-weight: 650; letter-spacing: .02em; }
+.oi-emulator-topbar__label span { font: 500 9px/1.1 'Inter Variable', Inter, sans-serif; letter-spacing: .1em; }
+.oi-emulator-topbar__help, .p10-info-help,
+.oi-emulator-topbar button.oi-community-share, .p10-info button.oi-community-share {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 10px;
+  letter-spacing: .1em;
+}
+
+html[data-theme="light"] .oi-emulator-topbar,
+html[data-theme="light"] .p10-info { background: rgba(255,255,255,.96); border-color: rgba(43,59,78,.14); box-shadow: 0 8px 22px rgba(45,60,81,.1); color: #46566a; }
+html[data-theme="light"] .oi-emulator-topbar__home { color: #1d2733; border-color: rgba(43,59,78,.16); }
+html[data-theme="light"] .oi-emulator-topbar__home img { filter: brightness(0); }
+html[data-theme="light"] .p10-info-program { color: #1d2733; }
+
+/* Pro 3 and Super 8 keep their program strip; the bar above already shows the brand and MIDI state. */
+body.oi-emulator-topbar-active .hp-info .hp-midi-status { display: none; }
+
+@media (max-width: 760px) {
+  .oi-emulator-topbar__wordmark { display: none; }
+  .oi-emulator-topbar__home { padding-right: 10px; }
+  .oi-emulator-topbar, .p10-info { gap: 8px; padding-left: 10px; }
+}

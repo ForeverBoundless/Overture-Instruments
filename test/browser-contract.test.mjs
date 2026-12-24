@@ -911,8 +911,7 @@ test('Homepage includes a dedicated, theme-aware Community feature after Experim
   const comingSoon = page.indexOf('class="home-coming-soon"');
   assert.ok(experiments >= 0 && community > experiments && comingSoon > community);
   assert.match(page, /href="\/community"/);
-  assert.match(page, /OMNI PATCHES/);
-  assert.match(page, /INSTRUMENT PRESETS/);
+  assert.match(page, /<canvas class="commons-globe" data-commons aria-hidden="true"><\/canvas>/, 'the Community lockup is a text-free animated globe');
   assert.match(styles, /\.feature-section--community/);
   assert.match(styles, /html\[data-theme="light"\] \.feature-section--community/);
   assert.match(styles, /@media \(max-width: 760px\)[\s\S]*feature-layout--community/);
@@ -981,7 +980,7 @@ test('Emulator pages use the shared Overture toolbar and the Community preview r
   assert.match(recorder, /html\[data-theme="light"\] \.oi-community-recorder/);
   assert.match(communityCss, /#community-root \.community-hero h1 em[\s\S]*#6930aa/);
   assertPrecachedPageAssets(communityPage, worker, /\/css\/community\.css/);
-  assert.ok(worker.includes('/css/emulator-topbar.css?v=20261116-r3'));
+  assert.ok(worker.includes('/css/emulator-topbar.css?v=20261223-r4'));
   assert.match(worker, /overture-shell-v\d+/);
 });
 
@@ -1038,7 +1037,7 @@ test('Every non-Prophet emulator toolbar shows live MIDI status, Help and Commun
   assert.match(toolbar, /\.oi-emulator-help__close/);
   assert.match(toolbar, /\.oi-emulator-topbar__help/);
   assert.match(toolbar, /html\[data-theme="light"\] \.oi-emulator-help/);
-  assert.match(worker, /emulator-topbar\.css\?v=20261116-r3/);
+  assert.match(worker, /emulator-topbar\.css\?v=20261223-r4/);
   assert.match(worker, /overture-shell-v\d+/);
 });
 
@@ -1066,7 +1065,7 @@ test('OMNI patch rename uses a theme-aware modal and patch tile entrance plays o
   assert.match(styles, /\.omni-patch-grid > \.omni-patch-card\.is-entering/);
   assert.match(launcher, /visibilitychange/);
   assert.match(page, /omni-launcher\.css\?v=20261118-rename-modal-blue-r2/);
-  assert.match(page, /omni-launcher\.js\?v=20261119-front-panel-r18/);
+  assert.match(page, /omni-launcher\.js\?v=20261223-panel-r1/);
   assert.match(worker, /overture-shell-v\d+/);
 });
 
@@ -1101,8 +1100,8 @@ test('OMNI organ card exposes nine linked drawbars and a wider layout', async ()
   assert.ok(app.includes('this.inspBody?.querySelectorAll'));
   assert.ok(styles.includes('.omni-module--organ {width:440px'));
   assert.ok(styles.includes('grid-template-columns:repeat(9,minmax(0,1fr))'));
-  assert.ok(page.includes('omni.css?v=20261119-front-panel-r17'));
-  assert.ok(worker.includes('omni.js?v=20261119-front-panel-r17'));
+  assert.ok(page.includes('omni.css?v=20261223-panel-r1'));
+  assert.ok(worker.includes('omni.js?v=20261223-panel-r1'));
 });
 
 test('Experiments sliders use OMNI styling with green accents in both themes', async () => {
@@ -1140,11 +1139,11 @@ test('OMNI organ starter templates expand their layout and preview to fit the dr
   assert.ok(templates.includes('drawbar${index + 1}'));
   assert.ok(templates.includes("T('Nord Rotary Registration'"));
   assert.ok(templates.includes("T('Organ & Mellotron Layers'"));
-  assert.ok(app.includes('templates.js?v=20261119-front-panel-r2'));
-  assert.ok(launcher.includes('omni.js?v=20261119-front-panel-r17'));
-  assert.ok(page.includes('omni-launcher.js?v=20261119-front-panel-r18'));
+  assert.ok(app.includes('templates.js?v=20261223-panel-r1'));
+  assert.ok(launcher.includes('omni.js?v=20261223-panel-r1'));
+  assert.ok(page.includes('omni-launcher.js?v=20261223-panel-r1'));
   assert.match(worker, /overture-shell-v\d+/);
-  assert.ok(worker.includes('templates.js?v=20261119-front-panel-r2'));
+  assert.ok(worker.includes('templates.js?v=20261223-panel-r1'));
 });
 
 
@@ -1226,5 +1225,5 @@ test('Sequential Pro 3 modulation matrix matches the faceplate and remains respo
   const asset = '/css/sequential-pro-3.css?v=20261216-pro3-mod-matrix-r1';
   assert.ok(page.includes(asset));
   assert.ok(worker.includes(asset));
-  assert.match(worker, /overture-shell-v193/);
+  assert.match(worker, /overture-shell-v\d+/);
 });

@@ -1,6 +1,7 @@
 import { supabaseConfigured, configureSupabase } from './supabaseClient.js';
 
 let accountMenuSequence = 0;
+let accountClient = null;
 
 const initials = (value) => String(value || 'OI').trim().split(/[\\s._-]+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase() || 'OI';
 
@@ -26,7 +27,7 @@ function closeAccountMenu(wrapper, toggle) {
   toggle.setAttribute('aria-expanded', 'false');
 }
 
-function ensureAccountMenu(anchor, supabase) {
+function ensureAccountMenu(anchor) {
   let wrapper = anchor.parentElement?.classList.contains('header-account-wrap')
     ? anchor.parentElement
     : null;
@@ -123,6 +124,7 @@ function ensureAccountMenu(anchor, supabase) {
       logout.textContent = 'Signing out…';
       status.textContent = '';
       try {
+        const supabase = accountClient;
         const { error } = await supabase.auth.signOut();
         if (error) throw error;
         closeAccountMenu(wrapper, toggle);
@@ -138,15 +140,21 @@ function ensureAccountMenu(anchor, supabase) {
   return { wrapper, toggle, menu, logout, status };
 }
 
-function setHeaderAccount(anchor, user, profile, supabase) {
+function setHeaderAccount(anchor, user, profile) {
   if (!anchor) return;
-  const { wrapper, toggle, menu, logout, status } = ensureAccountMenu(anchor, supabase);
+  const { wrapper, toggle, menu, logout, status } = ensureAccountMenu(anchor);
   anchor.replaceChildren();
+  // Site headers keep the dropdown when signed out so the light/dark option
+  // stays reachable. The OMNI app bar has its own theme button.
+  const siteMenu = Boolean(anchor.closest('.site-header'));
+  wrapper.classList.toggle('has-menu', siteMenu);
+  wrapper.querySelectorAll('.header-account-menu__link, .header-account-logout')
+    .forEach(item => { item.hidden = !user; });
 
   if (!user) {
     wrapper.classList.remove('is-signed-in', 'is-menu-open');
-    toggle.hidden = true;
-    menu.hidden = true;
+    toggle.hidden = !siteMenu;
+    menu.hidden = !siteMenu;
     toggle.setAttribute('aria-expanded', 'false');
     const currentPath = window.location.pathname;
     const returnTo = currentPath === '/login' || currentPath === '/login/'
@@ -220,7 +228,19 @@ async function loadProfile(supabase, user) {
   return data;
 }
 
+// Draw the signed-out control straight away: the theme option must not depend on
+// the Supabase SDK loading. Headers injected later are picked up too.
+function mountSiteMenus() {
+  document.querySelectorAll('.site-header .header-account').forEach(anchor => {
+    if (anchor.parentElement?.classList.contains('header-account-wrap')) return;
+    setHeaderAccount(anchor, null, null);
+  });
+}
+
 async function init() {
+  mountSiteMenus();
+  const earlyObserver = new MutationObserver(mountSiteMenus);
+  earlyObserver.observe(document.body, { childList: true, subtree: true });
   if (!supabaseConfigured) return;
   let supabase;
   try {
@@ -231,6 +251,8 @@ async function init() {
   }
   if (!supabase) return;
   window.__overtureSupabase = supabase;
+  accountClient = supabase;
+  earlyObserver.disconnect();
 
   let generation = 0;
   let currentSession = (await supabase.auth.getSession()).data?.session || null;
@@ -241,7 +263,7 @@ async function init() {
     const profile = user ? await loadProfile(supabase, user) : null;
     if (current !== generation) return;
     document.querySelectorAll('.header-account').forEach(anchor => {
-      setHeaderAccount(anchor, user, profile, supabase);
+      setHeaderAccount(anchor, user, profile);
     });
   };
 

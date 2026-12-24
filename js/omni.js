@@ -5,7 +5,7 @@ const boot = window.__overtureOmniBoot;
 const bootStartedAt = performance.now();
 const dependencyGroups = [
   // Keep this order aligned with the first four module bindings below.
-  ['./omni/modules.js?v=20261118-organ-drawbar-r1', './omni/moduleInfo.js?v=20261117-omni-module-expansion-r3', './omni/graph.js?v=20261119-front-panel-r2', './omni/templates.js?v=20261119-front-panel-r2'],
+  ['./omni/modules.js?v=20261118-organ-drawbar-r1', './omni/moduleInfo.js?v=20261117-omni-module-expansion-r3', './omni/graph.js?v=20261223-panel-r1', './omni/templates.js?v=20261223-panel-r1'],
   ['./shared/presetStore.js', './shared/audioRecorder.js', './shared/midiRecorder.js'],
   ['../ui/Keyboard.js', '../ui/Wheel.js', './engine/MidiManager.js'],
   ['./shared/panel.js', './shared/midiMap.js']
@@ -131,6 +131,7 @@ class OmniApp {
     this.voiceMode = keyboardModule ? (Number(keyboardModule.params?.mode) === 1 ? 'mono' : 'poly') : (savedWorkspace?.voiceMode === 'mono' ? 'mono' : 'poly');
     this.octaveShift = Number.isFinite(Number(savedWorkspace?.octaveShift)) ? Math.min(3, Math.max(-3, Number(savedWorkspace.octaveShift))) : 0;
     this.keyboardPointerNotes = new Map();
+    this.performanceListeners = new Set();
     this.pitchBend = 0; this.modWheelValue = 0; this._modKeyDirection = 0; this._modRampRAF = null;
     this._wireResizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(() => this.renderWires()) : null;
     this.ctx = null; this.live = null; this.selected = null; this.selectedWire = null; this.pending = null;
@@ -644,7 +645,7 @@ class OmniApp {
   ensureFrontPanelEditor() {
     if (this.frontPanelEditor) return Promise.resolve(this.frontPanelEditor);
     if (!this.frontPanelEditorPromise) {
-      this.frontPanelEditorPromise = import('./omni/front-panel.js?v=20261119-front-panel-r15')
+      this.frontPanelEditorPromise = import('./omni/front-panel.js?v=20261223-panel-r1')
         .then(({ FrontPanelEditor }) => {
           if (typeof FrontPanelEditor !== 'function') throw new Error('The front-panel editor module did not export its editor.');
           const root = document.getElementById('omni-root');
@@ -677,8 +678,11 @@ class OmniApp {
     this.persistWorkspace();
 
     if (view === 'engine') {
+      // Show parameter changes made from the front panel.
       requestAnimationFrame(() => {
         if (this.workspaceView !== 'engine') return;
+        this.renderCards();
+        this.renderInspector();
         this.applyView();
         this.renderWires();
       });
@@ -1029,7 +1033,16 @@ class OmniApp {
       catch (err) { this.msg(`Graph error: ${err.message}`, true); }
     }, 60);
   }
+  /** Lets the front panel follow notes from any source. Returns unsubscribe. */
+  onPerformance(listener) {
+    this.performanceListeners.add(listener);
+    return () => this.performanceListeners.delete(listener);
+  }
+
+  _notifyPerformance(event) { this.performanceListeners?.forEach((listener) => listener(event)); }
+
   _recordGraphNote(event) {
+    if (event && Number.isFinite(event.note)) this._notifyPerformance({ on: Boolean(event.on), note: event.note, velocity: event.velocity, channel: event.channel || 1 });
     if (!this.midiRecorder.recording || !event || !Number.isFinite(event.note)) return;
     const options = { time: Number.isFinite(event.time) ? event.time : this.ctx?.currentTime, channel: event.channel || 1 };
     if (event.on) this.midiRecorder.noteOn(event.note, event.velocity ?? 0.8, options);
@@ -1039,13 +1052,15 @@ class OmniApp {
   noteOn(midi, vel, channel = 1, visualNote = null) {
     this.keyboard.setKeyActive(visualNote || midiNoteName(midi), true);
     this.live?.noteOn(midi, vel, channel);
+    this._notifyPerformance({ on: true, note: midi, velocity: vel, channel });
   }
 
   noteOff(midi, channel = 1, visualNote = null) {
     this.keyboard.setKeyActive(visualNote || midiNoteName(midi), false);
     this.live?.noteOff(midi, channel);
+    this._notifyPerformance({ on: false, note: midi, velocity: 0, channel });
   }
-  allOff() { this.live?.allOff(); this.keyboardPointerNotes.clear(); this._stopModWheelRamp(); this.keyboard.el.querySelectorAll('.lp-key.active').forEach((k) => k.classList.remove('active')); }
+  allOff() { this.live?.allOff(); this.keyboardPointerNotes.clear(); this._stopModWheelRamp(); this.keyboard.el.querySelectorAll('.lp-key.active').forEach((k) => k.classList.remove('active')); this._notifyPerformance({ type: 'alloff' }); }
 
   _bindMidi() {
     this.midi = new MidiManager({
