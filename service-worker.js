@@ -1,6 +1,8 @@
-const CACHE = 'overture-shell-v205';
+const CACHE = 'overture-shell-v206';
 const APP_SHELL = [
-  '/css/pages-rehaul.css?v=20261223-r1',
+  '/css/omni-ocean.css?v=20261224-r1',
+  '/js/omni-ocean.js?v=20261224-r1',
+  '/css/pages-rehaul.css?v=20261224-r2',
   '/css/home-rehaul.css?v=20261224-r3',
   '/js/home-rehaul.js?v=20261223-r1',
   '/ui/Logos/marquee/korg.png',

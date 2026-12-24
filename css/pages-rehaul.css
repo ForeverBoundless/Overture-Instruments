@@ -5,7 +5,7 @@ html[data-theme="light"] :is(.community-shell, .account-shell, .ex-page--site) {
 /* ---------- Community + Contributions (violet) ---------- */
 .community-shell { --pr-accent: #c493ff; width: min(1180px, calc(100% - 40px)); margin-inline: auto; padding: 118px 0 80px; background: none; }
 html[data-theme="light"] .community-shell { --pr-accent: #743bb8; }
-body .community-shell::before { content: ''; position: absolute; z-index: -1; inset: 0 0 auto; height: 440px; background: radial-gradient(ellipse 62% 100% at 50% 0%, color-mix(in srgb, var(--pr-accent) 17%, transparent), transparent 72%); }
+body .community-shell::before { content: '' !important; display: block !important; position: absolute; z-index: -1; inset: 0 0 auto; height: 440px; background: radial-gradient(ellipse 62% 100% at 50% 0%, color-mix(in srgb, var(--pr-accent) 17%, transparent), transparent 72%) !important; opacity: 1 !important; }
 #community-root .community-hero { display: block; min-height: 0; margin: 0; padding: 26px 0 34px; text-align: center; }
 #community-root .community-hero__copy { max-width: 720px; margin-inline: auto; }
 #community-root .community-hero h1 { margin: 10px 0 14px; font-size: clamp(38px, 6vw, 66px); font-weight: 600; letter-spacing: -.05em; line-height: 1.02; }
