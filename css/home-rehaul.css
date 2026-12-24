@@ -16,6 +16,8 @@ html[data-theme="light"] {
 .hx-layout { display: grid; width: min(100%, 1260px); grid-template-columns: minmax(0, 290px) 1px minmax(0, 1fr); align-items: center; gap: clamp(24px, 3.4vw, 52px); }
 .hx-brand { display: flex; flex-direction: column; align-items: center; gap: 22px; min-width: 0; }
 .hx-brand .hero-wordmark { margin: 0; text-align: center; white-space: nowrap; font-size: 14px; letter-spacing: .26em; }
+.hx-brand__copy { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.hx-brand .hero-attribution { margin: 0; color: color-mix(in srgb, var(--hx-ink) 58%, transparent); font-size: 9px; font-weight: 500; letter-spacing: .12em; line-height: 1.4; text-align: center; }
 .hx-logo { width: min(100%, 280px); aspect-ratio: 720 / 729; filter: drop-shadow(0 0 14px rgba(125,228,255,.26)) drop-shadow(0 0 42px rgba(130,230,168,.16)); }
 .hx-logo__ink {
   display: block; width: 100%; height: 100%;
