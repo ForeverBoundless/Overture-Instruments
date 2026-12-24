@@ -679,9 +679,13 @@ class Prophet10App {
   _buildInfoBar(parent) {
     const bar = el('div', 'p10-info', parent);
     const left = el('div', 'p10-info-left', bar);
-    const mark = el('img', 'p10-info-logo', left);
+    const home = el('a', 'oi-emulator-topbar__home', left);
+    home.href = '/library';
+    home.setAttribute('aria-label', 'Back to the Overture Instruments Library');
+    const mark = el('img', 'p10-info-logo', home);
     mark.src = '/ui/Logos/OvertureLogo.png';
-    mark.alt = 'Overture';
+    mark.alt = '';
+    el('span', 'oi-emulator-topbar__wordmark', home, 'OVERTURE');
     this.infoProgram = el('div', 'p10-info-program', left);
     const mid = el('div', 'p10-info-mid', bar);
     this.infoMidi = el('div', 'p10-info-midi', mid, 'MIDI: searching…');

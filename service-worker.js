@@ -1,6 +1,9 @@
-const CACHE = 'overture-shell-v203';
+const CACHE = 'overture-shell-v206';
 const APP_SHELL = [
-  '/css/home-rehaul.css?v=20261223-r1',
+  '/css/omni-ocean.css?v=20261224-r1',
+  '/js/omni-ocean.js?v=20261224-r1',
+  '/css/pages-rehaul.css?v=20261224-r2',
+  '/css/home-rehaul.css?v=20261224-r3',
   '/js/home-rehaul.js?v=20261223-r1',
   '/ui/Logos/marquee/korg.png',
   '/ui/Logos/marquee/moog.png',
@@ -35,7 +38,7 @@ const APP_SHELL = [
   '/css/contributions.css?v=20261116-community-purple',
   '/js/contributions.js?v=20261102-profile-3',
   '/js/contributions.js?v=20261112-community-edit-r1',
-  '/css/emulator-topbar.css?v=20261116-r3',
+  '/css/emulator-topbar.css?v=20261223-r4',
   '/js/shared/supabase-config.js',
   '/js/shared/account-shell.js?v=20261102-contributions-menu',
   '/js/shared/supabaseClient.js',

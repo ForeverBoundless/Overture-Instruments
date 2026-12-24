@@ -356,3 +356,15 @@ html[data-theme="light"] .fp-part > i.fp-bars b { background: #1f8a4c; }
 /* The soft background glows sit partly off screen; never let them widen the page (phones zoomed out to fit them). */
 html:has(.hero--split), html:has(.hero--split) body { overflow-x: clip; }
 body:has(.hero--split) { position: relative; }
+
+/* Hero wordart: hot-centred gradient faces inside a layered bloom. */
+.hx-stop--amber { --tone: var(--hx-amber); } .hx-stop--cyan { --tone: var(--hx-cyan); } .hx-stop--green { --tone: var(--hx-green); }
+.hx-stop-hot { stop-color: color-mix(in srgb, var(--tone) 42%, #fff); }
+.hx-stop-tone { stop-color: var(--tone); }
+.hx-stop-base { stop-color: color-mix(in srgb, var(--tone) 72%, #fff); }
+.hx-lockup .limits-letter { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--tone) 55%, #fff)) drop-shadow(0 0 11px var(--tone)) drop-shadow(0 0 32px var(--tone)); }
+.hx-lockup .limits-letter--amber .limits-face { fill: url(#hx-g-amber); }
+.hx-lockup .limits-letter--cyan .limits-face { fill: url(#hx-g-cyan); }
+.hx-lockup .limits-letter--green .limits-face { fill: url(#hx-g-green); }
+html[data-theme="light"] .hx-stop-hot { stop-color: color-mix(in srgb, var(--tone) 70%, #fff); }
+html[data-theme="light"] .hx-lockup .limits-letter { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--tone) 60%, transparent)) drop-shadow(0 0 14px color-mix(in srgb, var(--tone) 45%, transparent)); }
