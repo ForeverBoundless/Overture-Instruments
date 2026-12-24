@@ -279,18 +279,31 @@
           <ul>
             <li><strong>Component library:</strong> search and browse visual controls. Click an item to insert it, or drag it onto the faceplate.</li>
             <li><strong>Faceplate canvas:</strong> position and resize controls, arrange layers and use layout guides.</li>
-            <li><strong>Inspector and layers:</strong> edit a component's Layout, Appearance and Behaviour settings; control visibility, locking and stacking order in the layer list.</li>
+            <li><strong>Inspector and layers:</strong> edit a component's Layout, Style, Behaviour and Binding settings; control visibility, locking and stacking order in the layer list.</li>
           </ul>
         </div>
         <div class="omni-doc-subsection">
           <h3>Available components</h3>
-          <p>The palette includes knobs, rotary encoders, sliders, dropdowns, buttons, switches, drawbars, keyboards, pitch and modulation wheels, performance pads, meters, LEDs, LCD/OLED displays, module bays, text labels and section dividers. Knobs and rotary encoders are separate control types; the duplicate Dial option is not used.</p>
+          <p>The palette includes knobs, rotary encoders, sliders, dropdowns, buttons, switches, drawbars, keyboards, pitch and modulation wheels, performance pads, meters, LEDs, LCD/OLED displays, module bays, text labels, section dividers and calibrated dials.</p>
+        </div>
+        <div class="omni-doc-subsection">
+          <h3>Component behaviour</h3>
+          <p>Each component type shows only its own settings, under <strong>Behaviour</strong> and <strong>Style</strong>.</p>
+          <ul>
+            <li><strong>Knobs, dials and sliders:</strong> range, default, response curve, units, detents, direction and sensitivity. Drag, use the mouse wheel or arrow keys, and double-click to restore the default. Hold Shift for fine dragging.</li>
+            <li><strong>Encoders:</strong> turn relatively, with steps, acceleration, wrap and a push action.</li>
+            <li><strong>Buttons, switches and selectors:</strong> momentary or latching actions, two or three positions, and dropdown, segmented or stepper selection.</li>
+            <li><strong>Meters, indicators and displays:</strong> follow audio, a parameter, notes or another control. Signal readings need audio powered on. Display text accepts tokens such as <code>{patch}</code>, <code>{note}</code> and <code>{value}</code>.</li>
+            <li><strong>Keyboard and pads:</strong> velocity, MIDI channel, destination, hold, latch, note repeat and chords.</li>
+            <li><strong>Module bays:</strong> show a module name, a live parameter strip or the Step Sequencer editor.</li>
+          </ul>
+          <p>Under <strong>Layout → Reuse and reset</strong> you can copy and paste settings, reset a component or save presets. Presets stay in this browser.</p>
         </div>
         <div class="omni-doc-subsection">
           <h3>Bind a control to the engine</h3>
           <ol>
             <li>Select a component on the faceplate.</li>
-            <li>Open the <strong>Behaviour</strong> area of the inspector.</li>
+            <li>Open the <strong>Binding</strong> area of the inspector.</li>
             <li>Choose an OMNI module first, then choose one of that module's compatible parameters.</li>
             <li>Check the parameter range and LIVE state, then move the control while audio is running to confirm that the engine responds.</li>
           </ol>
@@ -298,7 +311,7 @@
         </div>
         <div class="omni-doc-subsection">
           <h3>Layout &amp; appearance</h3>
-          <p><strong>Layout</strong> controls position and dimensions. <strong>Appearance</strong> controls surface and accent colours, legends, borders, materials, spacing, padding, corner radius, border thickness and shadow. Panel-level settings define the faceplate dimensions, finish, frame and global colours. Hardware palettes provide coordinated starting combinations, and individual colours remain editable.</p>
+          <p><strong>Layout</strong> controls position, dimensions and labels. <strong>Style</strong> controls surface and accent colours, legends, borders, materials, spacing, padding, corner radius, border thickness and shadow. Panel-level settings define the faceplate dimensions, finish, frame and global colours. Hardware palettes provide coordinated starting combinations, and individual colours remain editable.</p>
         </div>
         <div class="omni-doc-subsection">
           <h3>Arrange the faceplate</h3>

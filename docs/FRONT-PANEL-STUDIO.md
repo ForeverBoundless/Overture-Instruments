@@ -10,7 +10,7 @@ The editor has three working areas:
 
 - **Component library:** searchable, collapsible categories with small visual previews. Select a part to add it or drag it onto the faceplate.
 - **Faceplate canvas:** move and resize parts, use rulers and guides, and test live controls without changing the layout.
-- **Inspector and layers:** the inspector separates Layout, Appearance, and Behaviour. The layer list controls selection, visibility, locking, and stacking order. The Component library has no separate Dial item: rotary knobs and rotary encoders are distinct controls.
+- **Inspector and layers:** the inspector separates Layout, Style, Behaviour, and Binding. The layer list controls selection, visibility, locking, and stacking order. Knobs, calibrated dials and rotary encoders are distinct controls.
 
 The global theme control sits immediately beside the account control. The Engine View / Front-end View selector stays centred in the top bar.
 
@@ -18,12 +18,40 @@ The global theme control sits immediately beside the account control. The Engine
 
 1. Build a patch in Engine View and add the modules that will produce sound.
 2. Open Front-end View. Insert controls from the visual library or drag them onto the faceplate.
-3. Select a component and use **Layout** for position and size, **Appearance** for materials and colours, and **Behaviour** to choose an **OMNI module** followed by one of its compatible **module parameters**. Unbound components do not change the sound engine. After binding, the inspector shows the parameter range and a LIVE status.
+3. Select a component and use **Layout** for position, size and label, **Style** for materials and type-specific looks, **Behaviour** for how it works, and **Binding** to choose an **OMNI module** (or macro) followed by a compatible **parameter**, signal source or note destination. Unbound controls keep their own value and do not change the sound engine. After binding, the inspector shows the parameter range and a LIVE status.
 4. Use multi-selection and the Arrange menu for alignment, distribution, and matched dimensions. Use the layer stack to hide, lock, or reorder overlapping elements.
 5. Use rulers, grid snapping, guides, and measurements to refine placement. These are editing aids and are not included in exports.
 6. Run **Design Check** to find out-of-bounds controls, very small controls, empty labels, unbound engine controls, and likely overlaps.
 7. Use **Test Panel** to interact with the live keyboard, wheels, pads, and bound controls while temporarily disabling layout edits. Choose the **Pan tool** in the View group to drag the canvas even when the pointer starts over a control. Otherwise, drag blank canvas space, use Space+drag or middle-button drag, and use Ctrl/⌘+wheel or the zoom controls to zoom. The preview renders the generated SVG inline rather than loading a separate image URL. Exit test mode to continue editing.
 8. Preview the artwork, then export it in the format needed.
+
+## Component settings
+
+Every type shows only the settings it supports. All have a label (on/off, top/bottom) and tooltip.
+
+| Component | Behaviour and settings |
+| --- | --- |
+| Knob, dial | Range, step, default, linear/log/exponential curve, value format and units, drag direction, sensitivity, detents, centre detent, reverse, wheel and double-click reset, bipolar arc, modulation indicator, scale marks or calibrated labels |
+| Rotary encoder | Relative turning, detents per turn, change per detent, acceleration, wrap, push action, position ring |
+| Slider | Orientation, track click (jump or relative), handle shape, fill origin, scale marks, snapping |
+| Drawbars | Nine independent positions, pull direction, 0-8 snapping, footage and number legends, organ or panel colours, saved registrations (`Name 888000000`, one per line) |
+| Switch | Two or three positions with a value and label each; rocker, toggle or slide style; momentary option |
+| Button | Latching or momentary; lamp; drives a parameter, plays a note, resets a module, or stops all notes |
+| Selector | Dropdown, segmented or stepper; custom choice names (`0 = Name`); wrap |
+| Meter | Measures the master output, a module output, a parameter or note velocity; dB or percent; bar, segmented or needle; attack, release, peak hold, warning regions. Power on audio for signal readings |
+| Indicator | Follows power, notes, a signal, a parameter or another panel control; threshold condition, extra colour states, blink, pulse, hold time |
+| LCD / OLED | Text with tokens, parameter readout, parameter list, level bar, instrument status; OLED also oscilloscope and spectrum. Rows, columns, alignment, scrolling, refresh rate, colours, brightness, contrast, inactive text |
+| Pad | Momentary, latch, note repeat or chord; fixed or strike-height velocity; choke groups; MIDI channel and destination |
+| Keyboard | Range, transpose, fixed or position velocity, glissando, hold, key labels, MIDI channel and destination |
+| Pitch / mod wheel | Spring return, bend range, return time, reverse; the mod wheel can drive a parameter |
+| Module bay | Module name, live parameter strip, or step editor for the Step Sequencer |
+| Label, divider | Tokens, typography; line, double or box style and orientation |
+
+Display and label tokens: `{patch}`, `{note}`, `{velocity}`, `{power}`, `{value}`, `{name}`, `{c:CONTROL LABEL}` and `{moduleId.param}`.
+
+**Reuse:** under Layout → Reuse and reset, copy and paste settings (also Ctrl/⌘+C and V), reset a component, set its value to the default, or save named presets per component type. Presets are kept in this browser only and do not travel with the patch. Pasting between different types copies appearance only.
+
+Components added by the editor live in `js/omni/panel/`: `schema.js` declares each type's properties (also used to validate saved patches), `views/` renders and drives them, `runtime.js` connects them to the engine, and `inspector.js` builds the forms. A new type needs a schema entry and a view.
 
 ## Appearance and materials
 
@@ -58,7 +86,7 @@ After making changes to the editor, run the automated checks and then verify the
 
 - Open a new patch and confirm the faceplate is empty. Open an unmodified legacy demo panel and confirm it migrates to the empty design; customized saved panels must remain intact.
 - Switch between Engine View and Front-end View. Confirm the selector remains centred and the theme toggle is immediately to the left of the account control.
-- Search the component library, expand and collapse categories, add a rotary knob, rotary encoder and keyboard, and drag a slider onto the faceplate. Confirm there is no duplicate Dial palette entry.
+- Search the component library, expand and collapse categories, add a knob, calibrated dial, rotary encoder and keyboard, and drag a slider onto the faceplate.
 - Change each inspector tab. Change the knob finish and colours, alter the keyboard octave count, select an OMNI module and a compatible parameter, and confirm both the patch parameter and live sound change as the control moves. Try a discrete dropdown parameter and a button configured to toggle a bound parameter.
 - Move, resize, duplicate, hide, lock, reorder, align, and distribute components. Verify grid, snapping, guides and measurements. Pan from blank canvas, pan with Space+drag and middle-button drag, then zoom with Ctrl/⌘+wheel and the zoom controls.
 - Enter Test Panel mode. Play and release keyboard keys and pads; move pitch/modulation wheels and bound controls. Confirm components cannot be moved while test mode is enabled, then exit.

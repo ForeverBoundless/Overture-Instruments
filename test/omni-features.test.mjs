@@ -4,6 +4,12 @@ import { readFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
+// The panel editor and its component registry, runtime, views and inspector.
+const readPanelSources = async () => (await Promise.all([
+  'front-panel.js', 'panel/schema.js', 'panel/values.js', 'panel/runtime.js', 'panel/inspector.js',
+  'panel/views/common.js', 'panel/views/controls.js', 'panel/views/displays.js', 'panel/views/performance.js',
+].map((file) => readFile(new URL('../js/omni/' + file, import.meta.url), 'utf8')))).join('\n');
+
 test('OMNI chord interval sliders expose the complete ±32-semitone range', async () => {
   const [modules, source, css, page, worker] = await Promise.all([
     readFile(new URL('../js/omni/modules.js', import.meta.url), 'utf8'),
@@ -22,15 +28,15 @@ test('OMNI chord interval sliders expose the complete ±32-semitone range', asyn
   assert.ok(source.includes("el('div', 'omni-param__bounds', row)"));
   assert.ok(css.includes('.omni-param__bounds'));
   assert.ok(source.includes(`'./omni/modules.js?v=20261118-organ-drawbar-r1'`));
-  assert.ok(source.includes(`'./omni/graph.js?v=20261119-front-panel-r2'`));
+  assert.ok(source.includes(`'./omni/graph.js?v=20261223-panel-r1'`));
   assert.ok((await readFile(new URL('../js/omni/graph.js', import.meta.url), 'utf8')).includes(`from './modules.js?v=20261118-organ-drawbar-r1'`));
-  assert.ok(worker.includes(`/js/omni/graph.js?v=20261119-front-panel-r2`));
+  assert.ok(worker.includes(`/js/omni/graph.js?v=20261223-panel-r1`));
   assert.ok(worker.includes(`/js/omni/modules.js?v=20261118-organ-drawbar-r1`));
-  assert.ok(page.includes('omni.css?v=20261119-front-panel-r17'));
-  assert.ok(page.includes('omni-launcher.js?v=20261119-front-panel-r18'));
+  assert.ok(page.includes('omni.css?v=20261223-panel-r1'));
+  assert.ok(page.includes('omni-launcher.js?v=20261223-panel-r1'));
   assert.match(worker, /overture-shell-v\d+/);
-  assert.ok(worker.includes('/css/omni.css?v=20261119-front-panel-r17'));
-  assert.ok(worker.includes('/js/omni-launcher.js?v=20261119-front-panel-r18'));
+  assert.ok(worker.includes('/css/omni.css?v=20261223-panel-r1'));
+  assert.ok(worker.includes('/js/omni-launcher.js?v=20261223-panel-r1'));
 });
 
 test('OMNI exposes recording, searchable modules and editing shortcuts', async () => {
@@ -101,11 +107,11 @@ test('OMNI performance deck keeps octave controls in the keyboard header and giv
   assert.match(css, /grid-template-columns:88px minmax\(0,1fr\)/);
   assert.match(css, /\.omni-keys \.lp-keyboard[^}]*width:100%/);
   assert.match(css, /\.omni-keys \.lp-keyboard[^}]*min-width:520px/);
-  assert.match(page, /omni\.css\?v=20261119-front-panel-r17/);
-  assert.match(page, /omni-launcher\.js\?v=20261119-front-panel-r18/);
+  assert.match(page, /omni\.css\?v=20261223-panel-r1/);
+  assert.match(page, /omni-launcher\.js\?v=20261223-panel-r1/);
   assert.match(worker, /overture-shell-v\d+/);
-  assert.match(worker, /omni\.css\?v=20261119-front-panel-r17/);
-  assert.ok(worker.includes('/js/omni-launcher.js?v=20261119-front-panel-r18'));
+  assert.match(worker, /omni\.css\?v=20261223-panel-r1/);
+  assert.ok(worker.includes('/js/omni-launcher.js?v=20261223-panel-r1'));
 });
 
 
@@ -122,7 +128,7 @@ test('OMNI keyboard spans five octaves and status text avoids the centered theme
   assert.match(keyboard, /const whiteKeyWidthPct = 100 \/ whiteKeys\.length;/);
   assert.match(css, /\.omni-commandbar > \.omni-status[\s\S]*text-align:right/);
   assert.match(source, /commandbar\.appendChild\(this\.status\)/);
-  assert.match(page, /omni-launcher\.js\?v=20261119-front-panel-r18/);
+  assert.match(page, /omni-launcher\.js\?v=20261223-panel-r1/);
   assert.match(worker, /overture-shell-v\d+/);
 });
 
@@ -237,7 +243,7 @@ test('OMNI wordmark explicitly uses Inter Variable', async () => {
   const page = await readFile(new URL('../omni.html', import.meta.url), 'utf8');
   const worker = await readFile(new URL('../service-worker.js', import.meta.url), 'utf8');
   assert.match(css, /\.omni-logo-wording strong\s*\{[^}]*font-family:\s*'Inter Variable'/s);
-  assert.match(page, /omni\.css\?v=20261119-front-panel-r17/);
+  assert.match(page, /omni\.css\?v=20261223-panel-r1/);
   assert.match(worker, /overture-shell-v\d+/);
 });
 
@@ -254,7 +260,7 @@ test('OMNI performance pane can be shown/hidden from View and remembers its stat
   assert.match(source, /localStorage\.setItem\('overture\.omni\.performance-visible'/);
   assert.match(source, /this\.performanceToggleBtn\.setAttribute\('aria-pressed'/);
   assert.match(css, /#omni-root > \.omni-perf\[hidden\]\s*\{\s*display:none !important/);
-  assert.match(page, /omni-launcher\.js\?v=20261119-front-panel-r18/);
+  assert.match(page, /omni-launcher\.js\?v=20261223-panel-r1/);
   assert.match(worker, /overture-shell-v\d+/);
 });
 
@@ -317,11 +323,11 @@ test('OMNI exposes native SEM and Mellotron instrument modules and refreshes off
   assert.match(graph, /20261118-organ-drawbar-r1/);
   assert.match(templates, /SEM Warm Ensemble/);
   assert.match(templates, /Mellotron Choir/);
-  assert.match(page, /omni-launcher\.js\?v=20261119-front-panel-r18/);
+  assert.match(page, /omni-launcher\.js\?v=20261223-panel-r1/);
   assert.match(worker, /overture-shell-v\d+/);
   assert.match(worker, /OberheimEightVoiceProcessor\.js/);
   assert.match(worker, /MellotronProcessor\.js/);
-  assert.ok(worker.includes('/js/omni-launcher.js?v=20261119-front-panel-r18'));
+  assert.ok(worker.includes('/js/omni-launcher.js?v=20261223-panel-r1'));
 });
 
 
@@ -353,7 +359,7 @@ test('every OMNI module has a complete technical reference and the inspector can
   assert.match(styles, /html\[data-theme="light"\] \.omni-info-dialog/);
   assert.match(styles, /\.omni-info-dialog\s*\{/);
   assert.match(page, /omni-info\.css\?v=20261114-info-type/);
-  assert.match(page, /omni-launcher\.js\?v=20261119-front-panel-r18/);
+  assert.match(page, /omni-launcher\.js\?v=20261223-panel-r1/);
   assert.match(worker, /overture-shell-v\d+/);
   assert.match(worker, /omni-info\.css\?v=20261114-info-type/);
   assert.match(worker, /moduleInfo\.js\?v=20261117-omni-module-expansion-r3/);
@@ -439,7 +445,7 @@ test('OMNI theme control is stable and front-panel code stays outside the engine
   ]);
   const initialDependencies = source.slice(0, source.indexOf('const ['));
   assert.equal(initialDependencies.includes('front-panel.js'), false);
-  assert.ok(source.includes("import('./omni/front-panel.js?v=20261119-front-panel-r15')"));
+  assert.ok(source.includes("import('./omni/front-panel.js?v=20261223-panel-r1')"));
   assert.ok(theme.includes("toggle.addEventListener('click', () => setTheme(getTheme() === 'light' ? 'dark' : 'light', true));"));
   assert.ok(theme.includes('toggle.nextSibling !== accountSlot'));
   assert.ok(theme.includes('parent.insertBefore(toggle, accountSlot);'));
@@ -462,15 +468,15 @@ test('OMNI theme control is stable and front-panel code stays outside the engine
 
 test('OMNI front-panel preview runs real controls without editor handles', async () => {
   const [editor, css] = await Promise.all([
-    readFile(new URL('../js/omni/front-panel.js', import.meta.url), 'utf8'),
+    readPanelSources(),
     readFile(new URL('../css/omni.css', import.meta.url), 'utf8'),
   ]);
   assert.match(editor, /this\.state\.components\.forEach\(\(component\) => this\.renderComponent\(component, faceplate, true\)\)/);
   assert.match(editor, /if \(!preview\) \{[\s\S]*this\.bindComponentDrag\(node, component\)[\s\S]*this\.bindResize\(resize, node, component\)/);
   assert.match(editor, /\[this\.faceplate, this\.previewFaceplate\]/);
-  assert.match(editor, /refreshValues\(\)[\s\S]*const nodes = this\.componentNodes\(component\)/);
+  assert.match(editor, /refreshValues\(\)[\s\S]*this\.updateViews\(\)/);
   assert.match(editor, /this\.app\.noteOn\(note/);
-  assert.match(editor, /this\.app\.setParam\(bound\.module\.id/);
+  assert.match(editor, /this\.app\.setParam\(moduleId, key, value, commit\)/);
   assert.match(editor, /new ResizeObserver\(\(\) => this\.scalePreviewFaceplate\(\)\)/);
   assert.match(css, /\.ofp-preview-faceplate \.ofp-component__resize \{display:none!important\}/);
   assert.match(css, /\.ofp-preview-dialog__state-dot/);
@@ -482,7 +488,7 @@ test('OMNI front-panel preview runs real controls without editor handles', async
 test('OMNI front-panel workspaces and precision design tools are integrated', async () => {
   const [source, editor, graph, css, page, launcher, worker, readme, architecture, theme] = await Promise.all([
     readFile(new URL('../js/omni.js', import.meta.url), 'utf8'),
-    readFile(new URL('../js/omni/front-panel.js', import.meta.url), 'utf8'),
+    readPanelSources(),
     readFile(new URL('../js/omni/graph.js', import.meta.url), 'utf8'),
     readFile(new URL('../css/omni.css', import.meta.url), 'utf8'),
     readFile(new URL('../omni.html', import.meta.url), 'utf8'),
@@ -525,7 +531,7 @@ test('OMNI front-panel workspaces and precision design tools are integrated', as
   assert.match(editor, /bindViewportNavigation/);
   assert.match(editor, /Pan tool/);
   assert.match(editor, /this\.panMode/);
-  assert.match(editor, /getRawValue/);
+  assert.match(editor, /control\(component, drawbar = null\)/);
   assert.match(editor, /parametersFor/);
   assert.match(editor, /Choose an OMNI module/);
   assert.match(editor, /Choose an OMNI module, then choose one of its parameters/);
@@ -571,11 +577,11 @@ test('OMNI front-panel workspaces and precision design tools are integrated', as
   assert.match(css, /\.ofp-measurements/);
   assert.match(css, /\.ofp-layers-panel/);
   assert.match(css, /html\[data-theme="light"\].*ofp-library/);
-  assert.match(page, /omni\.css\?v=20261119-front-panel-r17/);
-  assert.match(launcher, /omni\.js\?v=20261119-front-panel-r17/);
+  assert.match(page, /omni\.css\?v=20261223-panel-r1/);
+  assert.match(launcher, /omni\.js\?v=20261223-panel-r1/);
   assert.match(worker, /overture-shell-v\d+/);
-  assert.match(worker, /front-panel\.js\?v=20261119-front-panel-r15/);
-  assert.match(worker, /graph\.js\?v=20261119-front-panel-r2/);
+  assert.match(worker, /front-panel\.js\?v=20261223-panel-r1/);
+  assert.match(worker, /graph\.js\?v=20261223-panel-r1/);
   assert.match(readme, /Front-end View/);
   assert.match(architecture, /OMNI front-panel studio/);
   assert.match(readme, /Front-Panel Studio guide/);
