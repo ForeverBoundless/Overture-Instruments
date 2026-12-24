@@ -17,7 +17,7 @@
     const target = theme === 'light' ? 'dark' : 'light';
     const icon = theme === 'light' ? ICON_MOON : ICON_SUN;
     const inMenu = toggle.classList.contains('site-theme-toggle--menu');
-    toggle.innerHTML = inMenu ? `${icon}<span>${target.toUpperCase()} MODE</span>` : icon;
+    toggle.innerHTML = inMenu ? `${icon}<span>${target.toUpperCase()} MODE${target === 'light' ? ' (BETA)' : ''}</span>` : icon;
     toggle.setAttribute('aria-label', `Switch to ${target} mode`);
     toggle.title = `Switch to ${target} mode`;
     toggle.setAttribute('aria-pressed', String(theme === 'light'));
