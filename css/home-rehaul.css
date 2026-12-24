@@ -53,7 +53,7 @@ html[data-theme="light"] {
 .limits-letter--cyan { --tone: var(--hx-cyan); animation-duration: 5.1s; }
 .limits-letter--green { --tone: var(--hx-green); animation-duration: 3.7s; }
 .limits-depth { fill: color-mix(in srgb, var(--tone) 30%, var(--hx-cut)); stroke: var(--tone); stroke-width: 3; stroke-linejoin: miter; }
-.limits-face { fill: var(--tone); stroke: var(--hx-cut); stroke-width: 9; paint-order: stroke fill; stroke-linejoin: miter; }
+.limits-face { stroke: var(--hx-cut); stroke-width: 9; paint-order: stroke fill; stroke-linejoin: miter; }
 .limits-inline { fill: none; stroke: #fff; stroke-width: 2.5; stroke-opacity: .7; stroke-dasharray: 70 46 14 120; }
 html[data-theme="light"] .limits-letter { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--tone) 55%, transparent)); }
 @keyframes limits-flicker {
@@ -423,14 +423,5 @@ html:has(.hero--split), html:has(.hero--split) body { overflow-x: clip; }
 body:has(.hero--split) { position: relative; }
 
 /* Hero wordart: hot-centred gradient faces inside a layered bloom. */
-.hx-stop--amber { --tone: var(--hx-amber); } .hx-stop--cyan { --tone: var(--hx-cyan); } .hx-stop--green { --tone: var(--hx-green); }
-.hx-stop-hot { stop-color: color-mix(in srgb, var(--tone) 42%, #fff); }
-.hx-stop-tone { stop-color: var(--tone); }
-.hx-stop-base { stop-color: color-mix(in srgb, var(--tone) 72%, #fff); }
 .hx-lockup .limits-letter { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--tone) 55%, #fff)) drop-shadow(0 0 11px var(--tone)) drop-shadow(0 0 32px var(--tone)); }
-.hx-lockup .limits-letter--amber .limits-face { fill: url(#hx-g-amber); }
-.hx-lockup .limits-letter--cyan .limits-face { fill: url(#hx-g-cyan); }
-.hx-lockup .limits-letter--green .limits-face { fill: url(#hx-g-green); }
-.hx-lockup .limits-texture { fill: url(#hx-brushed-texture); opacity: .42; pointer-events: none; }
-html[data-theme="light"] .hx-stop-hot { stop-color: color-mix(in srgb, var(--tone) 70%, #fff); }
 html[data-theme="light"] .hx-lockup .limits-letter { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--tone) 60%, transparent)) drop-shadow(0 0 14px color-mix(in srgb, var(--tone) 45%, transparent)); }
