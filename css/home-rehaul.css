@@ -48,11 +48,7 @@ html[data-theme="light"] {
 .hx-title { margin: 0; line-height: 0; }
 /* One drawing holds both halves so the wordart stays beside the words, to scale, at every width. */
 .hx-lockup { display: block; width: 100%; height: auto; overflow: visible; }
-.hx-words path { fill: none; stroke-width: 15; stroke-linejoin: miter; stroke-linecap: butt; }
-.hx-words__face path { stroke: var(--hx-ink); }
-.hx-words__depth path { stroke: color-mix(in srgb, var(--hx-ink) 24%, var(--hx-cut)); }
-.hx-words__face { filter: drop-shadow(0 0 7px rgba(255,255,255,.28)); }
-html[data-theme="light"] .hx-words__face { filter: none; }
+.hx-words text { fill: var(--hx-ink); font-family: var(--font-display, 'Inter Variable', sans-serif); font-size: 95.5px; font-weight: 200; letter-spacing: -.04em; font-kerning: normal; }
 .limits-letter { --tone: var(--hx-amber); animation: limits-flicker 4.3s linear infinite; animation-delay: calc(var(--n) * -1.37s); filter: drop-shadow(0 0 6px var(--tone)) drop-shadow(0 0 20px color-mix(in srgb, var(--tone) 55%, transparent)); }
 .limits-letter--cyan { --tone: var(--hx-cyan); animation-duration: 5.1s; }
 .limits-letter--green { --tone: var(--hx-green); animation-duration: 3.7s; }
