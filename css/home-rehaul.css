@@ -86,6 +86,42 @@ html[data-theme="light"] .vp-white { fill: #fdfeff; stroke: rgba(43,59,78,.28); 
 .brand-group { margin: 0; padding: 0; list-style: none; }
 .brand-card { display: grid; height: 106px; margin: 0 0 14px; place-items: center; border: 1px solid var(--hx-line); border-radius: 15px; background: color-mix(in srgb, var(--hx-tile) 82%, transparent); }
 .brand-mark { display: block; width: min(var(--w), 84%); height: var(--h); background: var(--hx-ink); opacity: .84; -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; }
+/* Each maker's tile is a little slab of its own hardware, the same in both themes. */
+.library-deck .brand-rail .brand-card { position: relative; overflow: hidden; border-color: var(--edge); background: var(--face); box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 -10px 18px rgba(0,0,0,.14); }
+.library-deck .brand-card::before, .library-deck .brand-card::after { content: ''; position: absolute; pointer-events: none; }
+.library-deck .brand-card .brand-mark { position: relative; z-index: 1; background: var(--print); opacity: .96; }
+/* Moog (Sub 37, Little Phatty): black panel between walnut cheeks, cream legends. */
+.brand-card--moog { --face: linear-gradient(180deg, #232220, #121211); --print: #f3e9d2; --edge: #5a3a20; }
+.library-deck .brand-card--moog::before { inset: 0; background: repeating-linear-gradient(92deg, #7a4a25 0 2px, #5c3419 2px 5px, #8a582e 5px 6px); -webkit-mask: linear-gradient(90deg, #000 0 9px, transparent 9px calc(100% - 9px), #000 calc(100% - 9px)); mask: linear-gradient(90deg, #000 0 9px, transparent 9px calc(100% - 9px), #000 calc(100% - 9px)); }
+/* Roland (TR-808, Juno-106): charcoal with the 808 step-key colours. */
+.brand-card--roland { --face: linear-gradient(180deg, #3a3b3f, #232427); --print: #f4f2ea; --edge: #55575d; }
+.library-deck .brand-card--roland::after { left: 12px; right: 12px; bottom: 10px; height: 9px; background: linear-gradient(90deg, #e8432c 0 23%, transparent 23% 25.66%, #f5901f 25.66% 48.66%, transparent 48.66% 51.33%, #f4ce33 51.33% 74.33%, transparent 74.33% 77%, #f2efe4 77%); border-radius: 2px; }
+/* Sequential (Prophet-10, Pro 3): black, red lamp, wooden front rail. */
+.brand-card--sequential { --face: linear-gradient(180deg, #1c1e21, #0b0c0d); --print: #eceeef; --edge: #3a4046; }
+.library-deck .brand-card--sequential::before { left: 0; right: 0; bottom: 0; height: 13px; background: linear-gradient(180deg, #a56a37, #5a3218); border-top: 1px solid #c58a52; }
+.library-deck .brand-card--sequential::after { top: 11px; right: 12px; width: 7px; height: 7px; border-radius: 50%; background: #ff3326; box-shadow: 0 0 9px 2px rgba(255,51,38,.75); }
+/* Korg (MS-20): matte black with a row of patch jacks. */
+.brand-card--korg { --face: linear-gradient(180deg, #2a2b2e, #101011); --print: #f1ece0; --edge: #55575c; }
+.library-deck .brand-card--korg::after { left: 50%; bottom: 9px; width: 90px; height: 14px; transform: translateX(-50%); background: radial-gradient(circle, #050505 0 2.5px, #c9ccd1 3px 5px, transparent 5.5px) 0 0 / 18px 14px; }
+/* Nord (C2D): the red organ, with a black key rail. */
+.brand-card--nord { --face: linear-gradient(180deg, #d8262c, #a5141b); --print: #fff; --edge: #e6555a; }
+.library-deck .brand-card--nord::after { left: 0; right: 0; bottom: 0; height: 12px; background: repeating-linear-gradient(90deg, #f4f1e8 0 9px, #17181a 9px 10px); border-top: 3px solid #17181a; }
+/* Yamaha (DX7): deep brown with teal and violet membrane switches. */
+.brand-card--yamaha { --face: linear-gradient(180deg, #34261f, #1d1411); --print: #f1ede1; --edge: #5b463a; }
+.library-deck .brand-card--yamaha::after { left: 16px; right: 16px; bottom: 10px; height: 10px; background: repeating-linear-gradient(90deg, #5fd3c4 0 14px, transparent 14px 19px, #8d6bb5 19px 33px, transparent 33px 38px); border-radius: 2px; }
+/* Oberheim (OB-Xa, Eight Voice): black with blue pinstripes. */
+.brand-card--oberheim { --face: linear-gradient(180deg, #101923, #070b10); --print: #e9eef1; --edge: #44627a; }
+.library-deck .brand-card--oberheim::after { left: 0; right: 0; bottom: 9px; height: 14px; background: repeating-linear-gradient(180deg, #5fb4e8 0 2px, transparent 2px 6px); }
+/* UDO (Super 8): pale panel, red controls. */
+.brand-card--udo { --face: linear-gradient(180deg, #f8f7f2, #dcdad4); --print: #1c1e21; --edge: #c8232c; }
+.library-deck .brand-card--udo::after { left: 0; right: 0; bottom: 0; height: 11px; background: #c8232c; }
+/* Novation, after the Bass Station II: light blue and white. */
+.brand-card--novation { --face: linear-gradient(180deg, #8fd0ee, #5fb0da); --print: #fff; --edge: #bfe6f8; }
+.library-deck .brand-card--novation::after { left: 0; right: 0; bottom: 9px; height: 6px; background: #fff; }
+/* Streetly (Mellotron M400): cream cabinet over its keys. */
+.brand-card--streetly { --face: linear-gradient(180deg, #f6efdc, #e2d5b8); --print: #211518; --edge: #c9b791; }
+.library-deck .brand-card--streetly .brand-mark { background: none; color: var(--print); }
+.library-deck .brand-card--streetly::after { left: 14px; right: 14px; bottom: 9px; height: 13px; border: 1px solid #5a4a35; background: repeating-linear-gradient(90deg, transparent 0 9px, #5a4a35 9px 10px), #fffaf0; }
 @keyframes brand-rise { from { transform: translateY(0); } to { transform: translateY(-50%); } }
 @media (max-width: 900px) {
   .feature-section--library .feature-copy { max-width: none; }
@@ -109,9 +145,11 @@ html[data-theme="light"] .vp-white { fill: #fdfeff; stroke: rgba(43,59,78,.28); 
 .rig-wire path { fill: none; stroke: var(--c); stroke-linecap: round; stroke-linejoin: round; }
 .rig-cable { stroke-width: 7; opacity: .2; }
 .rig-flow { stroke-width: 2; opacity: .55; stroke-dasharray: 3 11; animation: rig-flow .7s linear infinite; }
-.rig-bolt { stroke-width: 2.6; stroke-dasharray: 26 200; stroke-dashoffset: 26; filter: drop-shadow(0 0 4px var(--c)) drop-shadow(0 0 9px var(--c)); animation: rig-bolt 3.2s linear infinite; animation-delay: calc(var(--s) * .42s); }
-.rig-bolt--b { stroke-width: 1.2; animation-delay: calc(var(--s) * .42s + .09s); }
+.rig-bolt { stroke-width: 2.6; stroke-dasharray: 22 200; stroke-dashoffset: 26; filter: drop-shadow(0 0 4px var(--c)) drop-shadow(0 0 9px var(--c)); animation: rig-bolt 3.2s linear infinite; animation-delay: calc(var(--s) * .42s); }
+/* A swelling centre on the same run of light, so it travels as one pulse. */
+.rig-bolt--b { stroke-width: 5; stroke-dasharray: 8 200; stroke-dashoffset: 19; animation-name: rig-pulse-core; }
 @keyframes rig-flow { to { stroke-dashoffset: -14; } }
+@keyframes rig-pulse-core { 0% { stroke-dashoffset: 19; } 32%, 100% { stroke-dashoffset: -107; } }
 @keyframes rig-bolt { 0% { stroke-dashoffset: 26; } 32%, 100% { stroke-dashoffset: -100; } }
 .rig-box { fill: var(--hx-tile); stroke: var(--c); stroke-width: 2; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--c) 32%, transparent)); }
 .rig-port { fill: var(--hx-frame); stroke: var(--c); stroke-width: 2.5; }
@@ -142,6 +180,13 @@ html[data-theme="light"] .rig-bolt { filter: drop-shadow(0 0 3px var(--c)); }
 @keyframes ico-drift { from { transform: translateX(-4px); } to { transform: translateX(4px); } }
 .ico-wave-out { animation: ico-pulse 1.4s ease-in-out infinite; }
 .ico-wave-out--b { animation-delay: .3s; }
+
+/* The OMNI launcher's pixel sea, as a tide along the foot of this section. */
+.feature-section--omni { position: relative; padding-bottom: clamp(150px, 17vw, 230px); }
+.omni-tide { position: absolute; z-index: 0; right: 0; bottom: 0; left: 0; height: clamp(190px, 22vw, 300px); -webkit-mask-image: linear-gradient(transparent, #000 45%); mask-image: linear-gradient(transparent, #000 45%); }
+.omni-tide canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.feature-section--omni > .feature-shell { position: relative; z-index: 1; }
+html[data-theme="light"] .omni-tide { opacity: .7; filter: brightness(1.3) saturate(1.05); }
 
 /* Front-panel board: 8 x 7 square cells */
 .fp-board { position: absolute; inset: 0; container-type: inline-size; }
@@ -343,6 +388,26 @@ html[data-theme="light"] .fp-fader::before,
 html[data-theme="light"] .fp-toggle::before { background: #cbd4de; }
 html[data-theme="light"] .fp-toggle b { background: #fff; box-shadow: 0 1px 4px rgba(20,30,45,.4); }
 html[data-theme="light"] .fp-wheel::before { background: repeating-linear-gradient(#8d99a8 0 .5cqw, #d5dde6 .5cqw 1.6cqw); }
+/* Hardware finish for the front-panel parts: light from above. Surfaces only, so nothing moves or resizes. */
+.fp-board { --lit: rgba(255,255,255,.09); --shade: rgba(0,0,0,.26); --cast: rgba(0,0,0,.45); }
+html[data-theme="light"] .fp-board { --lit: rgba(255,255,255,.85); --shade: rgba(43,59,78,.09); --cast: rgba(45,60,81,.24); }
+.fp-inner .fp-part > i:not(.fp-knob, .fp-dial) { background-image: linear-gradient(180deg, var(--lit), transparent 42%, var(--shade)); box-shadow: inset 0 1px 0 var(--lit), inset 0 -.35cqw .5cqw var(--shade), 0 .5cqw .9cqw var(--cast); }
+.fp-inner .fp-part.is-held > i:not(.fp-knob, .fp-dial) { box-shadow: inset 0 1px 0 var(--lit), 0 1.8cqw 3.4cqw rgba(0,0,0,.42), 0 0 2.4cqw color-mix(in srgb, var(--hx-cyan) 50%, transparent); }
+.fp-part > i:is(.fp-knob, .fp-dial) { filter: drop-shadow(0 .7cqw .6cqw var(--cast)); }
+.fp-knob b, .fp-dial b { box-shadow: inset 0 0 0 .35cqw var(--shade); }
+.fp-part > i:is(.fp-knob, .fp-dial)::after { content: ''; position: absolute; top: 50%; left: 50%; height: 88%; max-width: 100%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 36% 26%, var(--lit), transparent 46%), linear-gradient(160deg, transparent 52%, var(--shade)); }
+.fp-fader::before, .fp-toggle::before { box-shadow: inset 0 .35cqw .6cqw rgba(0,0,0,.6), 0 1px 0 var(--lit); }
+.fp-fader b { box-shadow: 0 .6cqw .8cqw var(--cast), inset 0 .25cqw 0 rgba(255,255,255,.45), inset 0 -.3cqw 0 rgba(0,0,0,.25); }
+.fp-fader--v b { background-image: linear-gradient(180deg, rgba(255,255,255,.3), transparent 40%, rgba(0,0,0,.5) 45% 55%, transparent 60%, rgba(0,0,0,.18)); }
+.fp-fader--h b { background-image: linear-gradient(90deg, rgba(255,255,255,.3), transparent 40%, rgba(0,0,0,.5) 45% 55%, transparent 60%, rgba(0,0,0,.18)); }
+.fp-inner .fp-toggle b { background-image: radial-gradient(circle at 36% 28%, rgba(255,255,255,.95), transparent 38%), linear-gradient(160deg, transparent 40%, rgba(0,0,0,.38)); box-shadow: 0 .6cqw .8cqw var(--cast); }
+.fp-rocker b { box-shadow: 0 .5cqw .7cqw var(--cast), inset 0 .3cqw 0 rgba(255,255,255,.28), inset 0 -.4cqw .2cqw rgba(0,0,0,.3); }
+.fp-pads b { box-shadow: inset 0 .3cqw 0 rgba(255,255,255,.2), inset 0 -.45cqw .3cqw rgba(0,0,0,.32), 0 .35cqw .5cqw var(--cast); }
+.fp-bars b { box-shadow: 0 0 .9cqw rgba(130,230,168,.4); }
+.fp-leds b { background-image: radial-gradient(circle at 36% 30%, rgba(255,255,255,.85), transparent 45%); box-shadow: 0 0 0 .3cqw rgba(0,0,0,.45), 0 0 1.4cqw var(--hx-green); }
+.fp-inner .fp-part > i.fp-screen { background-image: linear-gradient(157deg, var(--lit), transparent 46%); box-shadow: inset 0 .5cqw 1.3cqw var(--cast), 0 1px 0 var(--lit); }
+.fp-wheel::before { box-shadow: inset 0 1.6cqw 1.2cqw -.4cqw rgba(0,0,0,.65), inset 0 -1.6cqw 1.2cqw -.4cqw rgba(0,0,0,.65), 0 .4cqw .7cqw var(--cast); }
+.fp-wheel b { box-shadow: 0 .4cqw .5cqw rgba(0,0,0,.55), inset 0 .2cqw 0 rgba(255,255,255,.5); }
 html[data-theme="light"] .xp-screen { fill: #f1f7f4; stroke: rgba(31,138,76,.3); }
 html[data-theme="light"] .xp-grid path { stroke: rgba(31,138,76,.14); }
 html[data-theme="light"] .xp-trace { stroke: #1f8a4c; filter: none; }

@@ -1,5 +1,5 @@
-// Pixel-art ocean behind the OMNI launcher wordmark. Self-contained: it attaches
-// itself whenever the launcher renders its hero, and stops when that hero goes away.
+// Pixel-art ocean behind the OMNI launcher wordmark and along the foot of the
+// homepage OMNI section. On the launcher it attaches whenever the hero renders.
 const CELL = 5; // on-screen size of one "pixel"
 const root = document.getElementById('omni-root');
 const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -14,7 +14,7 @@ const LAYERS = [
 ];
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
-function attach(hero) {
+function attach(hero, touch = hero) {
   const canvas = document.createElement('canvas');
   canvas.className = 'omni-ocean';
   canvas.setAttribute('aria-hidden', 'true');
@@ -93,8 +93,8 @@ function attach(hero) {
   resize();
   resizer.observe(hero);
   watcher.observe(hero);
-  hero.addEventListener('pointermove', (event) => { pointer = (event.clientX - hero.getBoundingClientRect().left) / CELL; });
-  hero.addEventListener('pointerleave', () => { pointer = null; });
+  touch.addEventListener('pointermove', (event) => { pointer = (event.clientX - hero.getBoundingClientRect().left) / CELL; });
+  touch.addEventListener('pointerleave', () => { pointer = null; });
   if (still) draw(2400); else window.requestAnimationFrame(frame);
 }
 
@@ -106,3 +106,6 @@ if (root) {
   new MutationObserver(mount).observe(root, { childList: true, subtree: true });
   mount();
 }
+
+// Static hosts on ordinary pages; the pointer is read from the surrounding section.
+for (const host of document.querySelectorAll('[data-ocean]')) attach(host, host.parentElement);

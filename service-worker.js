@@ -1,9 +1,9 @@
-const CACHE = 'overture-shell-v207';
+const CACHE = 'overture-shell-v208';
 const APP_SHELL = [
   '/css/omni-ocean.css?v=20261224-r1',
-  '/js/omni-ocean.js?v=20261224-r1',
+  '/js/omni-ocean.js?v=20261224-r2',
   '/css/pages-rehaul.css?v=20261224-r2',
-  '/css/home-rehaul.css?v=20261224-r3',
+  '/css/home-rehaul.css?v=20261224-r4',
   '/js/home-rehaul.js?v=20261223-r1',
   '/ui/Logos/marquee/korg.png',
   '/ui/Logos/marquee/moog.png',
@@ -64,7 +64,7 @@ const APP_SHELL = [
   '/css/brand.css',
   '/css/experiments.css',
   '/css/experiments.css?v=20261118-green-sliders-r1',
-  '/css/home.css?v=20261221-geometric-lockups-r3',
+  '/css/home.css?v=20261224-r4',
   '/css/keyboard.css',
   '/css/hohner-d6.css?v=20261106-audio-r1',
   '/css/hardware-panel.css',
