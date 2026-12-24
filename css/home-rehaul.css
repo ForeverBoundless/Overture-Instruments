@@ -83,6 +83,8 @@ html[data-theme="light"] .vp-white { fill: #fdfeff; stroke: rgba(43,59,78,.28); 
 .brand-rail { display: grid; width: clamp(270px, 28vw, 430px); height: 100%; grid-template-columns: 1fr 1fr; gap: 14px; overflow: hidden; -webkit-mask-image: linear-gradient(transparent 0, #000 20%, #000 80%, transparent 100%); mask-image: linear-gradient(transparent 0, #000 20%, #000 80%, transparent 100%); }
 .brand-column { min-width: 0; overflow: hidden; }
 .brand-track { animation: brand-rise 36s linear infinite; will-change: transform; }
+.brand-column--a .brand-track { animation-duration: 32s; }
+.brand-column--b .brand-track { animation-duration: 44s; }
 .brand-group { margin: 0; padding: 0; list-style: none; }
 .brand-card { display: grid; height: 106px; margin: 0 0 14px; place-items: center; border: 1px solid var(--hx-line); border-radius: 15px; background: color-mix(in srgb, var(--hx-tile) 82%, transparent); }
 .brand-mark { display: block; width: min(var(--w), 84%); height: var(--h); background: var(--hx-ink); opacity: .84; -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; }
