@@ -74,7 +74,25 @@
           
           <h1 id="hero-title" class="hx-title reveal" aria-label="Sound without limits">
           <svg class="hx-lockup" viewBox="-4 538 1132 354" aria-hidden="true" focusable="false">
-            <defs><linearGradient id="hx-g-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="hx-stop-hot hx-stop--amber"/><stop offset=".52" class="hx-stop-tone hx-stop--amber"/><stop offset="1" class="hx-stop-base hx-stop--amber"/></linearGradient><linearGradient id="hx-g-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="hx-stop-hot hx-stop--cyan"/><stop offset=".52" class="hx-stop-tone hx-stop--cyan"/><stop offset="1" class="hx-stop-base hx-stop--cyan"/></linearGradient><linearGradient id="hx-g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="hx-stop-hot hx-stop--green"/><stop offset=".52" class="hx-stop-tone hx-stop--green"/><stop offset="1" class="hx-stop-base hx-stop--green"/></linearGradient></defs>
+            <defs><linearGradient id="hx-g-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="hx-stop-hot hx-stop--amber"/><stop offset=".52" class="hx-stop-tone hx-stop--amber"/><stop offset="1" class="hx-stop-base hx-stop--amber"/></linearGradient><linearGradient id="hx-g-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="hx-stop-hot hx-stop--cyan"/><stop offset=".52" class="hx-stop-tone hx-stop--cyan"/><stop offset="1" class="hx-stop-base hx-stop--cyan"/></linearGradient><linearGradient id="hx-g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="hx-stop-hot hx-stop--green"/><stop offset=".52" class="hx-stop-tone hx-stop--green"/><stop offset="1" class="hx-stop-base hx-stop--green"/></linearGradient>
+              <filter id="hx-surface-texture" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+                <feTurbulence type="fractalNoise" baseFrequency="0.018 0.24" numOctaves="2" seed="17" stitchTiles="stitch" result="brush-noise"/>
+                <feColorMatrix in="brush-noise" type="saturate" values="0" result="brush-mono"/>
+                <feComponentTransfer in="brush-mono" result="brush-contrast">
+                  <feFuncR type="table" tableValues="0.18 0.86"/>
+                  <feFuncG type="table" tableValues="0.18 0.86"/>
+                  <feFuncB type="table" tableValues="0.18 0.86"/>
+                  <feFuncA type="table" tableValues="0 0.19"/>
+                </feComponentTransfer>
+                <feBlend in="SourceGraphic" in2="brush-contrast" mode="soft-light" result="brushed-face"/>
+                <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="2" seed="9" result="fine-noise"/>
+                <feColorMatrix in="fine-noise" type="saturate" values="0" result="fine-mono"/>
+                <feComponentTransfer in="fine-mono" result="fine-grain">
+                  <feFuncA type="table" tableValues="0 0.07"/>
+                </feComponentTransfer>
+                <feBlend in="brushed-face" in2="fine-grain" mode="soft-light"/>
+              </filter>
+            </defs>
             <g class="hx-words">
               <text x="-5" y="629.4">Sound</text>
               <text x="-3" y="729.7">with-</text>
