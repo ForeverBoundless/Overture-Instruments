@@ -28,11 +28,12 @@ Overture is a work in progress. Its models are independently implemented in soft
 
 | Area | What it does |
 | --- | --- |
-| **Instrument library** | A searchable catalogue of twelve browser-based instruments, each with its own interface and sound engine. |
+| **Instrument library** | A searchable catalogue of fourteen browser-based instruments, each with its own interface and sound engine. |
 | **OMNI** | A modular workspace for assembling an instrument from sound sources, processors, modulation, and performance modules. Patches can be played, saved locally, and exported as JSON or SVG schematics. |
-| **Experiments** | Eight interactive laboratories for learning about waveforms, filters, envelopes, FM, harmonics, beats, time-based effects, and modulation. |
+| **Experiments** | Ten interactive laboratories for learning about waveforms, filters, envelopes, FM, harmonics, beats, time-based effects, modulation, wavefolding, and granular synthesis. |
 | **Community** | A searchable library of public OMNI patches and supported instrument presets, with in-browser auditioning, downloads, sharing, and owner publishing tools. |
 | **Overture Accounts** | Optional email/password or Google sign-in, with profile settings for usernames, display names, and profile pictures. An account is only needed to publish or manage Community items. |
+| **Homepage and navigation** | A section-based landing page introduces the instrument library, OMNI, Experiments, and Community; shared responsive navigation links the main areas and account controls. |
 | **Site appearance** | A persistent light/dark theme switcher on pages using the shared site theme. |
 | **Performance input** | On-screen keyboards and computer-keyboard controls where implemented, plus Web MIDI input for compatible controllers. MIDI features differ by instrument. |
 | **Sound design** | Oscillators, filters, envelopes, LFOs, modulation, instrument-specific processing, and preset or pattern management where supported. |
@@ -125,14 +126,14 @@ OMNI can record the live master output to a browser-supported audio file and rec
 
 Patches can be saved in the browser, imported or exported as JSON, and exported as SVG schematics. The launcher combines local patches with private account saves and published Community patches. Front-end View includes a searchable component library, Layout / Style / Behaviour / Binding inspectors, per-component settings with copy, reset and presets, layer visibility and ordering, guides, rulers, snapping, alignment, distribution, live Test mode and a large inline SVG preview. Faceplates can be exported as SVG, PNG, JPEG, editable panel JSON or a browser print sheet that can be saved as PDF. **Native CAD/B-rep export is not currently supported.**
 
-For setup instructions and a complete section-by-section walkthrough, see the **[OMNI documentation](https://overture-instruments.vercel.app/omni/documentation)**. The [Front-Panel Studio guide](docs/FRONT-PANEL-STUDIO.md) describes the editor's design workflow and verification checks. Additions or changes to OMNI must update the user-facing documentation in the same pull request; see [CONTRIBUTING.md](CONTRIBUTING.md).
+The Help menu in both Engine View and Front-End View opens the **[OMNI documentation](https://overture-instruments.vercel.app/omni/documentation)**, which provides setup instructions and a section-by-section walkthrough. The workspace toolbar also provides a fullscreen control. The [Front-Panel Studio guide](docs/FRONT-PANEL-STUDIO.md) describes the editor's design workflow and verification checks. Additions or changes to OMNI must update the user-facing documentation in the same pull request; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 [Open OMNI](https://overture-instruments.vercel.app/omni)
 
 ---
 ## Overture Experiments
 
-Overture Experiments is a collection of eight small, hands-on sound laboratories in the spirit of interactive science simulations. Each lab encourages you to change a small number of parameters, hear what happens, and connect the result to a visual representation of the signal. No musical background or MIDI controller is required.
+Overture Experiments is a collection of ten small, hands-on sound laboratories in the spirit of interactive science simulations. Each lab encourages you to change a small number of parameters, hear what happens, and connect the result to a visual representation of the signal. No musical background or MIDI controller is required.
 
 | Experiment | Concepts explored |
 | --- | --- |
@@ -144,6 +145,8 @@ Overture Experiments is a collection of eight small, hands-on sound laboratories
 | **Beats and Tuning Lab** | Beating between close frequencies, detuning, tuning by ear, and roughness. |
 | **Echo and Reverb Lab** | Delay time, feedback, wet/dry mix, and the decay of a simulated acoustic space. |
 | **Modulation (LFO) Lab** | Using a low-frequency oscillator for vibrato, tremolo, and filter movement. |
+| **Wavefolding Lab** | Nonlinear waveshaping: fold threshold, bias, and the harmonics created when a waveform folds back across a boundary. |
+| **Granular Synthesis Lab** | Grain position, size, density, playback speed, and direction, and how overlapping short fragments form a continuous texture. |
 
 The labs run directly in the browser. Audio starts in response to a user action such as pressing Play or playing a key. Visualisations are based on measured audio where marked as measured; theoretical plots are calculated from the relevant parameters.
 
@@ -153,7 +156,7 @@ The labs run directly in the browser. Audio starts in response to a user action 
 
 ## Community patch library
 
-The Community page is a shared catalogue for OMNI patches and instrument presets from every emulator in the Overture library. Anyone can browse public submissions without signing in. The page supports search across titles, descriptions and tags; filtering by OMNI patches or instrument presets; sorting by newest or download count; author profiles; optional audio previews; and public or unlisted sharing.
+The Community page is a shared catalogue for OMNI patches and instrument presets from all fourteen emulators in the Overture library. Anyone can browse public submissions without signing in. The page supports search across titles, descriptions and tags; filtering by OMNI patches or instrument presets; sorting by newest or download count; author profiles; optional audio previews; and public or unlisted sharing.
 
 Each emulator's **COMMUNITY** control captures its current validated patch or performance and opens the Community publishing form with the correct instrument selected. The exchange preserves instrument-native data, including dual-layer and multi-voice programs, organ registrations, sequencer patterns, and multi-part performances. Imported presets are passed through the destination emulator's own validator before being applied.
 
@@ -284,7 +287,7 @@ The MS-20's microphone function is opt-in and requests access only when enabled.
 
 ## Current limitations and future work
 
-Overture is an evolving project, and its instruments do not all have identical feature sets. Sound engines are approximations, MIDI messages and preset controls differ by page, and browser behaviour affects latency and device access. Community preset importing is currently limited to the five formats listed above. Overture is a browser application, not a native desktop instrument or a VST/AU plug-in.
+Overture is an evolving project, and its instruments do not all have identical feature sets. Sound engines are approximations, MIDI messages and preset controls differ by page, and browser behaviour affects latency and device access. Community preset imports use instrument-specific JSON structures and validation; the publisher does not convert arbitrary third-party preset formats. Overture is a browser application, not a native desktop instrument or a VST/AU plug-in.
 
 Areas for continued development include refining the sound and response of existing emulators, expanding the instrument library, and extending OMNI's module catalogue and patching workflow. Native CAD export for OMNI is a longer-term goal; current exports are JSON patches and SVG schematics.
 
