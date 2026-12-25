@@ -3,20 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>(function(){try{var t=localStorage.getItem('overture-theme')==='light'?'light':'dark';document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;}catch(e){document.documentElement.dataset.theme='dark';document.documentElement.style.colorScheme='dark';}})();</script>
-  <meta name="theme-color" content="#0b0e13">
+<script>(function(){try{var t=localStorage.getItem('overture-theme')==='dark'?'dark':'light';document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;}catch(e){document.documentElement.dataset.theme='dark';document.documentElement.style.colorScheme='dark';}})();</script>
+  <meta name="theme-color" content="#f6f6f5">
   <meta name="description" content="Overture Instruments makes expressive electronic instruments and legendary sounds more accessible, with free, open-source emulators for everyone.">
   <link rel="manifest" href="/manifest.webmanifest">
   <title>Overture Instruments</title>
   <link rel="icon" type="image/png" href="/ui/Logos/OvertureLogo.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Figtree:wght@400;500;600;650;700;750;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/home.css?v=20261221-geometric-lockups-r3">
   <link rel="stylesheet" href="/css/brand.css">
   <link rel="stylesheet" href="/css/site-footer.css">
-  <script src="/js/home.js?v=20261221-no-rainbow-sequence" defer></script>
-  <script src="/js/omni-launch.js?v=20261105-single-loader" defer></script>
+  <script src="/js/home.js?v=studio-1" defer></script>
+  <script src="/js/omni-launch.js?v=studio-1" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@5/dist/email.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js" defer></script>
 <script src="/js/shared/contact.js?v=20261029-modalfix" defer></script>
@@ -31,18 +27,16 @@
 <script src="/js/shared/pwa.js" defer></script>
   <script src="/js/shared/supabase-config.js"></script>
   <script type="module" src="/js/shared/account-shell.js?v=20261102-contributions-menu"></script>
-  <link rel="stylesheet" href="/css/visual-refresh.css?v=20261221-r3">
+  <link rel="stylesheet" href="/css/studio.css">
+  <link rel="stylesheet" href="/css/home.css?v=studio-1">
 </head>
-<body>
-  <div class="site-noise" aria-hidden="true"></div>
-  <div class="ambient ambient--amber" aria-hidden="true"></div>
-  <div class="ambient ambient--cyan" aria-hidden="true"></div>
+<body class="home">
   <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress-bar"></span></div>
 
   <header class="site-header" id="top">
     <a class="site-brand" href="#top" aria-label="Overture Instruments home">
       <span class="site-brand__mark"><img src="/ui/Logos/OvertureLogo.png" alt="" width="24" height="24"></span>
-      <span class="site-brand__wordmark">OVERTURE INSTRUMENTS</span>
+      <span class="site-brand__wordmark">Overture Instruments</span>
     </a>
     <nav class="main-nav" id="main-nav" aria-label="Main navigation">
       <a href="#mission">About</a>
@@ -58,630 +52,124 @@
   </header>
 
   <main>
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-grid" aria-hidden="true"></div>
-      <div class="hero-fish-scale-art" aria-hidden="true"></div>
-
+    <section class="hero" aria-labelledby="hero-title" aria-roledescription="carousel">
       <div class="hero-content">
-        <div class="hero-kicker reveal"><span class="live-signal" aria-hidden="true"><i></i></span><span>MICHAEL CARPIANO</span><span class="kicker-index">PRESENTS</span></div>
-        <div class="hero-mark-wrap reveal" data-parallax="0.035">
-          <div class="hero-mark-orbit hero-mark-orbit--one" aria-hidden="true"></div>
-          <div class="hero-mark-orbit hero-mark-orbit--two" aria-hidden="true"></div>
-          <div class="hero-mark-halo" aria-hidden="true"></div>
-          <img class="hero-logo" src="/ui/Logos/OvertureLogo.png" alt="Overture Instruments logo" width="220" height="220" fetchpriority="high">
-          <span class="hero-mark-cross hero-mark-cross--one" aria-hidden="true"></span>
-          <span class="hero-mark-cross hero-mark-cross--two" aria-hidden="true"></span>
-        </div>
-        <p class="hero-wordmark reveal">OVERTURE <span>INSTRUMENTS</span></p>
-        <h1 id="hero-title" class="hero-title reveal">Sound <em>without limits.</em></h1>
-        <p class="hero-copy reveal">Legendary instruments in amazing detail. Completely free and open to everyone.</p>
-        <div class="hero-actions reveal">
-          <a class="button button--primary magnetic-button" href="/library"><span>Explore the instruments</span><span class="button-arrow" aria-hidden="true">↓</span></a>
-          <a class="text-link" href="#mission">Why Overture exists <span aria-hidden="true">↓</span></a>
-        </div>
-        <div class="hero-baseline reveal" aria-label="Project principles">
-          <span><i></i> FREE TO USE</span><b></b><span><i></i> OPEN SOURCE</span><b></b><span><i></i> PERFORMANCE-DRIVEN</span>
+        <h1 id="hero-title">Sound without limits<span>.</span></h1>
+        <p class="hero-summary">Legendary instruments in amazing detail. Completely free and open to everyone.</p>
+        <div class="hero-actions">
+          <a class="studio-action" href="/library">Explore the instruments <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+          <a class="story-link" href="#mission">Why Overture exists <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></a>
         </div>
       </div>
-      <a class="hero-scroll" href="#mission" aria-label="Scroll to learn about Overture"><span> </span></a>
-      <div class="hero-coordinate" aria-hidden="true"> </div>
+      <div class="hero-product">
+        <a class="hero-art" href="/html/roland-juno-106" aria-label="Open Roland Juno-106">
+          <img src="/ui/Art/roland-juno-106.webp" fetchpriority="high" class="is-current" alt="Roland Juno-106 emulator">
+          <img src="/ui/Art/prophet10.webp" fetchpriority="low" alt="Sequential Prophet-10 emulator">
+          <img src="/ui/Art/little-phatty.webp" fetchpriority="low" alt="Moog Little Phatty emulator">
+        </a>
+        <div class="instrument-switcher">
+          <a href="/html/roland-juno-106" aria-live="polite"><span>Roland Juno-106</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+          <button type="button" aria-label="Previous instrument"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+          <button type="button" aria-label="Next instrument"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+      </div>
     </section>
 
-    <section class="mission-section section-shell" id="mission" aria-labelledby="mission-title">
-      <canvas class="idea-fluid" aria-hidden="true"></canvas>
-      <div class="idea-fluid__glow" aria-hidden="true"></div>
+    <section id="mission" class="mission-section" aria-labelledby="mission-title">
+      <div class="principles" aria-label="Project principles">
+          <span>FREE TO USE</span>
+          <span>OPEN SOURCE</span>
+          <span>PERFORMANCE-DRIVEN</span>
+        </div>
       <div class="mission-layout">
-        <div class="mission-heading reveal">
-          <p class="eyebrow">OVERTURE'S MISSION</p>
-          <div class="section-index"><span class="index-rule"></span></div>
-            <h2 id="mission-title">
-            In a perfect world, great music will be <span class="resource-highlight"><span class="resource-highlight__text"> a shared resource.</span></span>
-          </h2>
+        <div class="reveal">
+          <p class="credit">Overture’s mission</p>
+          <h2 id="mission-title">In a perfect world, great music will be a shared resource.</h2>
         </div>
         <div class="mission-copy reveal">
           <p><strong>Instruments can change the way you think, play, and create. Access to them shouldn't depend on what you can afford.</strong></p>
           <p>Overture Instruments is an independent project building detailed, MIDI-playable emulators and creative tools for curious musicians everywhere. The software is free, the code is public, and the point is simple: <strong>to make music more open to everyone.</strong></p>
-          <a class="button button--outline" href="/about"><span>More about Overture</span><span class="button-arrow" aria-hidden="true">↗</span></a>
-          <span class="placeholder-note"> </span>
+          <a class="chapter-link" href="/about">More about Overture <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
         </div>
       </div>
-      
     </section>
 
     <section class="feature-section feature-section--library" id="library" aria-labelledby="library-title">
-    <div class="home-signal-field home-signal-field--library" aria-hidden="true">
-      <svg viewBox="0 0 1000 420" preserveAspectRatio="none">
-        <defs>
-          <pattern id="library-spectrum-pattern" width="200" height="420" patternUnits="userSpaceOnUse">
-            <path d="M0 210 H200" fill="none" stroke="#ffb75e" stroke-opacity=".08" stroke-width="1"/>
-            <path d="M8 210v-10 M26 210v-24 M44 210v-38 M62 210v-19 M80 210v-48 M98 210v-64 M116 210v-30 M134 210v-15 M152 210v-34 M170 210v-22 M188 210v-9 M8 210v8 M26 210v18 M44 210v29 M62 210v15 M80 210v37 M98 210v48 M116 210v23 M134 210v12 M152 210v28 M170 210v17 M188 210v7" fill="none" stroke="#ffb75e" stroke-opacity=".26" stroke-width="1.4" stroke-linecap="round"/>
-            <path d="M0 210 L12 210 L20 198 L28 222 L36 176 L44 244 L52 202 L60 210 H74 L82 192 L90 228 L98 165 L106 252 L114 203 L122 210 H138 L146 198 L154 222 L162 184 L170 237 L178 205 L186 210 H200" fill="none" stroke="#ffb75e" stroke-opacity=".23" stroke-width="1.1" stroke-linejoin="round"/>
-            <circle cx="98" cy="210" r="2" fill="#ffb75e" fill-opacity=".42"/>
-          </pattern>
-        </defs>
-        <rect width="1000" height="420" fill="url(#library-spectrum-pattern)"/>
-      </svg>
-    </div>
-      <div class="feature-shell">
-        <div class="feature-layout feature-layout--library">
-          <div class="feature-copy reveal">
-            <div class="section-index"><span class="index-rule"></span></div>
-            <h2 id="library-title">Explore the OI <em>Library</em></h2>
-            <p class="feature-description">Explore a growing collection of keyboard, synthesizer and other emulators, designed with careful attention to the details that make each instrument feel like itself. Each emulator is MIDI-controllable, but powered by its own unique audio engine designed to deliver the most lifelike sound quality. Try all your favourite sounds from Moog, Sequential, Roland, Nord, and more today!<br><br>Follow these simple steps to get set up.</p>
-            <div class="feature-points">
-              <span><i>1</i> Connect any standard MIDI controller</span>
-              <span><i>2</i> Assign knobs/sliders to control parameters</span>
-              <span><i>3</i> Explore preset banks and shape your own sound</span>
-            </div>
-            
-          </div>
-          <div class="library-showcase reveal" data-tilt>
-            <div class="showcase-topline"><span><i class="status-dot" aria-hidden="true"></i></span><span></span></div>
-            <div class="instrument-stack" aria-hidden="true">
-              <div class="stack-orbit stack-orbit--outer"></div><div class="stack-orbit stack-orbit--inner"></div>
-              <div class="stack-card stack-card--back"><span class="stack-card__brand">SEQUENTIAL</span><span class="stack-card__lines"></span><span class="stack-card__display"></span></div>
-              <div class="stack-card stack-card--mid"><span class="stack-card__brand">MOOG</span><span class="stack-card__lines"></span><span class="stack-card__display"></span></div>
-              <div class="stack-card stack-card--front"><span class="stack-card__brand">OVERTURE / INSTRUMENT 1</span><div class="stack-keys piano-keyboard" aria-hidden="true">
-      <i class="piano-white"></i>
-      <i class="piano-white"></i>
-      <i class="piano-white"></i>
-      <i class="piano-white"></i>
-      <i class="piano-white"></i>
-      <i class="piano-white"></i>
-      <i class="piano-white"></i>
-      <i class="piano-white"></i>
-      <i class="piano-white"></i>
-      <i class="piano-white"></i>
-      <i class="piano-white"></i>
-      <i class="piano-white"></i>
-      <i class="piano-white"></i>
-      <i class="piano-white"></i>
-      <i class="piano-white"></i>
-
-      <i class="piano-black piano-black--1"></i>
-      <i class="piano-black piano-black--2"></i>
-      <i class="piano-black piano-black--3"></i>
-      <i class="piano-black piano-black--4"></i>
-      <i class="piano-black piano-black--5"></i>
-      <i class="piano-black piano-black--6"></i>
-      <i class="piano-black piano-black--7"></i>
-      <i class="piano-black piano-black--8"></i>
-      <i class="piano-black piano-black--9"></i>
-      <i class="piano-black piano-black--10"></i>
-    </div><span class="stack-meter"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
-              <div class="floating-readout floating-readout--one"><span>VOICE MODE</span><b>POLYPHONIC</b><i class="readout-spark"></i></div>
-              <div class="floating-readout floating-readout--two"><span>PRESET BANK</span><b>128</b><i class="readout-spark"></i></div>
-              <div class="showcase-crosshair showcase-crosshair--one"></div><div class="showcase-crosshair showcase-crosshair--two"></div>
-            </div>
-            <div class="showcase-bottomline"><span> </span><span class="showcase-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
-            <a class="showcase-cta" href="/library"><span class="showcase-cta__icon" aria-hidden="true"><img src="/ui/Logos/OvertureLogo.png" alt="" width="20" height="20"></span><span><small> </small><strong>Open the library</strong></span><span class="showcase-cta__arrow" aria-hidden="true">→</span></a>
-          </div>
+      <div class="feature-layout">
+        <a class="library-photo reveal" href="/library" aria-label="Browse instruments">
+          <img src="/ui/Art/hohner-d6.webp" loading="lazy" alt="Hohner Clavinet D6 emulator">
+          <span class="instrument-specs"><strong>Hohner Clavinet D6</strong>60 keys · 8 registrations</span>
+        </a>
+        <div class="feature-copy reveal">
+          <h2 id="library-title">Explore the OI <em>Library</em></h2>
+          <p>Explore a growing collection of keyboard, synthesizer and other emulators, designed with careful attention to the details that make each instrument feel like itself. Each emulator is MIDI-controllable, but powered by its own unique audio engine designed to deliver the most lifelike sound quality. Try all your favourite sounds from Moog, Sequential, Roland, Nord, and more today!<br><br>Follow these simple steps to get set up.</p>
+          <ol class="steps">
+            <li>Connect any standard MIDI controller</li>
+            <li>Assign knobs/sliders to control parameters</li>
+            <li>Explore preset banks and shape your own sound</li>
+          </ol>
+          <a class="chapter-link showcase-cta" href="/library"><span class="showcase-cta__icon"><img src="/ui/Logos/OvertureLogo.png" width="18" height="18" alt=""></span> Open the library <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
         </div>
       </div>
     </section>
 
     <section class="feature-section feature-section--omni" id="omni" aria-labelledby="omni-title">
-      <div class="feature-shell">
-        <div class="feature-layout feature-layout--omni">
-          <div class="feature-copy reveal">
-            <div class="section-index"><span class="index-rule"></span></div>
-            <h2 id="omni-title" aria-label="Introducing OMNI">
-              Introducing<br>
-              <em class="omni-title-word"><img
-                src="/ui/Logos/OvertureLogo.png"
-                alt=""
-                width="55"
-                height="55"
-              >MNI</em>
-            </h2>
-            
-            <p class="feature-description">What if a keyboard could be built around the way you want to make music? With Overture OMNI, you can do just that.<br><br>Overture's <strong>Open-Source Modular Network Instrument</strong> allows you to synthesize sound from its core components: oscillators, noise, filters, envelopes, LFOs, amplifiers, sequencers and instrument-derived blocks such as the Moog ladder filter or the Roland Juno chorus. Connect real audio and control signals, map your MIDI conroller, play the result, then save it, export it as JSON, or draw it as an SVG schematic.<br><br>Down the line, I have plans to support native CAD export; the schematics are my first step in that direction.</p>
-            <div class="omni-chips"><span>DRAG & DROP</span><span>MODULAR</span><span>CUSTOMIZABLE</span></div>
-            
-          </div>
-          <div class="omni-showcase omni-patch-showcase reveal" data-tilt role="button" tabindex="0" aria-label="Launch the OMNI modular synthesis workspace">
-  <div class="omni-patch-heading">
-    <span class="omni-patch-heading__name"><i class="omni-patch-heading__signal" aria-hidden="true"></i></span>
-    <span class="omni-patch-heading__brand"><img src="/ui/Logos/OvertureLogo.png" alt="Overture Logo" width="20" height="20"></span>
-  </div>
-
-  <div
-    class="omni-patch-canvas"
-    role="img"
-    aria-label="Illustrative modular patch: a keyboard sends notes to an oscillator and envelope, the oscillator passes audio through a filter to the output, and the envelope controls the filter."
-  >
-    <svg
-      class="omni-patch-wires"
-      viewBox="0 0 600 250"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      <!-- Note events: keyboard to oscillator -->
-      <path
-        class="omni-patch-wire omni-patch-wire--notes"
-        d="M144 128 H150 V52 H156"
-      />
-
-      <!-- Note events: keyboard to envelope -->
-      <path
-        class="omni-patch-wire omni-patch-wire--notes"
-        d="M144 128 H150 V183 H156"
-      />
-
-      <!-- Audio: oscillator to filter -->
-      <path
-        class="omni-patch-wire omni-patch-wire--audio"
-        d="M288 52 H300"
-      />
-
-      <!-- Audio: filter to output -->
-      <path
-        class="omni-patch-wire omni-patch-wire--audio"
-        d="M432 52 H444"
-      />
-
-      <!-- Control voltage: envelope to filter -->
-      <path
-        class="omni-patch-wire omni-patch-wire--control"
-        d="M288 212 H294 V64 H300"
-      />
-    </svg>
-
-    <!-- Keyboard -->
-    <div class="omni-patch-node omni-patch-node--keyboard">
-      <span class="omni-patch-node__title">Keyboard</span>
-
-      <div class="omni-patch-keyboard piano-keyboard" aria-hidden="true">
-        <i class="piano-white"></i>
-        <i class="piano-white"></i>
-        <i class="piano-white"></i>
-        <i class="piano-white"></i>
-        <i class="piano-white"></i>
-        <i class="piano-white"></i>
-        <i class="piano-white"></i>
-        <i class="piano-white"></i>
-        <i class="piano-white"></i>
-        <i class="piano-white"></i>
-        <i class="piano-white"></i>
-        <i class="piano-white"></i>
-        <i class="piano-white"></i>
-        <i class="piano-white"></i>
-        <i class="piano-white"></i>
-
-        <i class="piano-black piano-black--1"></i>
-        <i class="piano-black piano-black--2"></i>
-        <i class="piano-black piano-black--3"></i>
-        <i class="piano-black piano-black--4"></i>
-        <i class="piano-black piano-black--5"></i>
-        <i class="piano-black piano-black--6"></i>
-        <i class="piano-black piano-black--7"></i>
-        <i class="piano-black piano-black--8"></i>
-        <i class="piano-black piano-black--9"></i>
-        <i class="piano-black piano-black--10"></i>
-      </div>
-
-      <i
-        class="omni-patch-port omni-patch-port--out omni-patch-port--notes"
-        aria-hidden="true"
-      ></i>
-    </div>
-
-    <!-- Oscillator -->
-    <div class="omni-patch-node omni-patch-node--oscillator">
-      <span class="omni-patch-node__title">Oscillator</span>
-
-      <svg
-        class="omni-patch-node__graphic"
-        viewBox="0 0 100 22"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <path
-          d="M0 11 C8 -1 17 -1 25 11 S42 23 50 11 S67 -1 75 11 S92 23 100 11"
-        />
-      </svg>
-
-      <i
-        class="omni-patch-port omni-patch-port--in omni-patch-port--notes"
-        aria-hidden="true"
-      ></i>
-      <i
-        class="omni-patch-port omni-patch-port--out omni-patch-port--audio"
-        aria-hidden="true"
-      ></i>
-    </div>
-
-    <!-- Filter -->
-    <div class="omni-patch-node omni-patch-node--filter">
-      <span class="omni-patch-node__title">Filter</span>
-
-      <svg
-        class="omni-patch-node__graphic"
-        viewBox="0 0 100 22"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <path
-          d="M0 19 C23 19 37 18 48 16 S64 2 73 2 S86 19 100 19"
-        />
-      </svg>
-
-      <i
-        class="omni-patch-port omni-patch-port--in omni-patch-port--audio"
-        aria-hidden="true"
-      ></i>
-      <i
-        class="omni-patch-port omni-patch-port--out omni-patch-port--audio"
-        aria-hidden="true"
-      ></i>
-      <i
-        class="omni-patch-port omni-patch-port--in omni-patch-port--control omni-patch-port--control-in"
-        aria-hidden="true"
-      ></i>
-    </div>
-
-    <!-- Envelope -->
-    <div class="omni-patch-node omni-patch-node--envelope">
-      <span class="omni-patch-node__title">Envelope</span>
-
-      <svg
-        class="omni-patch-node__graphic"
-        viewBox="0 0 100 22"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <path d="M0 20 L17 2 L38 13 L66 18 L100 18" />
-      </svg>
-
-      <i
-        class="omni-patch-port omni-patch-port--in omni-patch-port--notes omni-patch-port--note-in"
-        aria-hidden="true"
-      ></i>
-      <i
-        class="omni-patch-port omni-patch-port--out omni-patch-port--control omni-patch-port--control-out"
-        aria-hidden="true"
-      ></i>
-    </div>
-
-    <!-- Output -->
-    <div class="omni-patch-node omni-patch-node--output">
-      <span class="omni-patch-node__title">Output</span>
-
-      <svg
-        class="omni-patch-node__graphic"
-        viewBox="0 0 100 22"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <path d="M0 11 H72" />
-        <circle cx="83" cy="11" r="5" />
-        <circle class="omni-patch-output-core" cx="83" cy="11" r="1.5" />
-      </svg>
-
-      <i
-        class="omni-patch-port omni-patch-port--in omni-patch-port--audio"
-        aria-hidden="true"
-      ></i>
-    </div>
-  </div>
-
-  <!-- Three information panels, styled like the Experiments controls -->
-  <div class="omni-patch-controls">
-    <div class="omni-patch-control">
-      <span>-/-/</span>
-      <b class="omni-patch-control__audio">--</b>
-    </div>
-
-    <div class="omni-patch-control">
-      <span>--/-</span>
-      <b class="omni-patch-control__midi">-_--</b>
-    </div>
-
-    <div class="omni-patch-control">
-      <span>//--</span>
-      <b class="omni-patch-control__export">_--/</b>
-    </div>
-  </div>
-
-  <div class="omni-patch-footer">
-    <span class="omni-patch-footer__route">
-      PATCH <i>·</i> PLAY <i>·</i> EXPORT
-    </span>
-
-    <span class="omni-patch-link">
-      Open OMNI <span aria-hidden="true">↗</span>
-    </span>
-  </div>
-
-  <!-- Subtle circular accents to echo the Experiments showcase -->
-  <div class="omni-patch-signal omni-patch-signal--one" aria-hidden="true"></div>
-  <div class="omni-patch-signal omni-patch-signal--two" aria-hidden="true"></div>
-</div>
+      <div class="feature-layout">
+        <div class="feature-copy reveal">
+          <h2 id="omni-title" aria-label="Introducing OMNI">Introducing <span><img src="/ui/Logos/OvertureLogo.png" alt="">MNI</span></h2>
+          <p>What if a keyboard could be built around the way you want to make music? With Overture OMNI, you can do just that.<br><br>Overture's <strong>Open-Source Modular Network Instrument</strong> allows you to synthesize sound from its core components: oscillators, noise, filters, envelopes, LFOs, amplifiers, sequencers and instrument-derived blocks such as the Moog ladder filter or the Roland Juno chorus. Connect real audio and control signals, map your MIDI controller, play the result, then save it, export it as JSON, or draw it as an SVG schematic.<br><br>Down the line, I have plans to support native CAD export; the schematics are my first step in that direction.</p>
+          <div class="patch-types">DRAG & DROP &nbsp; MODULAR &nbsp; CUSTOMIZABLE</div>
+          <a class="chapter-link" href="/omni">Open OMNI <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+        </div>
+        <div class="omni-patch-showcase reveal" role="button" tabindex="0" aria-label="Launch the OMNI modular synthesis workspace">
+          <img src="/ui/Art/omni-engine.webp" width="1344" height="690" loading="lazy" alt="OMNI engine view with a keyboard, oscillator, envelope, filter, amplifier and audio output">
         </div>
       </div>
     </section>
 
     <section class="feature-section feature-section--experiments" id="experiments" aria-labelledby="experiments-title">
-      <div class="feature-shell">
-        <div class="feature-layout feature-layout--experiments">
-          <div class="feature-copy reveal">
-            <div class="section-index"><span class="index-rule"></span></div>
-            <h2 id="experiments-title">Understand sound<br>with <em>Experiments</em></h2>
-            <p class="feature-description">Overture Experiments are small, hands-on simulations for the curious, allowing you to explore oscillators, filters, envelopes, modulation, and the building blocks of synthesis by changing things and hearing what happens. These PhET-style mini-programs demonstrate the exact same principles that power the Overture emulators, and they are ideal for both classroom-style education and for self-directed learning.<br><br></p>
-            <p class="experiments-note">No musical experience required.</p>
-            <span class="placeholder-note"></span>
-          </div>
-                    <a
-            class="experiments-showcase reveal"
-            href="/experiments"
-            data-tilt
-            aria-label="Open Overture Experiments"
-          >
-            <div class="experiments-panel-head">
-              <div class="experiments-panel-brand">
-                <span class="experiments-panel-monogram"><img src="/ui/Logos/OvertureLogo.png" alt="Overture Experiments" width="10" height="10"></span>
-                <span> </span>
-              </div>
-
-              
-            </div>
-
-            <div class="experiments-lab-heading">
-              <div class="experiments-lab-title">
-                <span class="experiments-lab-index">//-/</span>
-                <h3>--/-/-</h3>
-              </div>
-              <span class="experiments-lab-tag">-//-/-</span>
-            </div>
-
-            <div class="scope-grid" aria-hidden="true">
-              <svg
-                class="scope-svg"
-                viewBox="0 0 600 250"
-                preserveAspectRatio="none"
-              >
-                <defs>
-                  <linearGradient
-                    id="experiments-scope-gradient"
-                    x1="0"
-                    y1="0"
-                    x2="1"
-                    y2="0"
-                  >
-                    <stop offset="0" stop-color="#82e6a8" />
-                    <stop offset=".55" stop-color="#91f0c9" />
-                    <stop offset="1" stop-color="#7de4ff" />
-                  </linearGradient>
-                </defs>
-
-                <path
-                  class="scope-wave scope-wave--ghost"
-                  d="M0 125
-                    C25 125 25 42 50 42
-                    S75 125 100 125
-                    S125 208 150 208
-                    S175 125 200 125
-                    S225 42 250 42
-                    S275 125 300 125
-                    S325 208 350 208
-                    S375 125 400 125
-                    S425 42 450 42
-                    S475 125 500 125
-                    S525 208 550 208
-                    S575 125 600 125"
-                />
-
-                <path
-                  class="scope-wave"
-                  d="M0 125
-                    C25 125 25 42 50 42
-                    S75 125 100 125
-                    S125 208 150 208
-                    S175 125 200 125
-                    S225 42 250 42
-                    S275 125 300 125
-                    S325 208 350 208
-                    S375 125 400 125
-                    S425 42 450 42
-                    S475 125 500 125
-                    S525 208 550 208
-                    S575 125 600 125"
-                />
-              </svg>
-
-              <div class="scope-axis scope-axis--x"></div>
-              <div class="scope-axis scope-axis--y"></div>
-
-              <span class="scope-axis-label scope-axis-label--y">
-                
-              </span>
-
-              <span class="scope-axis-label scope-axis-label--x">
-                
-              </span>
-
-              <span class="scope-scanline"></span>
-            </div>
-
-            <div class="experiment-controls" aria-hidden="true">
-              <div class="experiment-control experiment-control--waveform">
-                <span class="experiment-control__label">--//-</span>
-
-                <div class="experiment-waveform">
-                  <svg viewBox="0 0 48 20" fill="none">
-                    <path
-                      d="M0 10 C4 -0.67 12 -0.67 16 10 S28 20.67 32 10 S44 -0.67 48 10"
-                      stroke="currentColor"
-                      stroke-width="1.7"
-                      stroke-linecap="round"
-                    />
-                  </svg>
-
-                  <b>/--</b>
-                </div>
-
-                <div class="experiment-control__scale">
-                  <span> </span>
-                </div>
-              </div>
-
-              <div class="experiment-control">
-                <div class="experiment-control__top">
-                  <span>--/-</span>
-                  <b>--/<small></small></b>
-                </div>
-
-                <div class="fake-slider">
-                  <i></i>
-                </div>
-
-                <div class="experiment-control__scale">
-                  <span> </span>
-                  <span> </span>
-                </div>
-              </div>
-
-              <div class="experiment-control">
-                <div class="experiment-control__top">
-                  <span>--/</span>
-                  <b>//-/--</b>
-                </div>
-
-                <div class="fake-slider fake-slider--green">
-                  <i></i>
-                </div>
-
-                <div class="experiment-control__scale">
-                  <span> </span>
-                  <span> </span>
-                </div>
-              </div>
-            </div>
-
-            
+      <div class="feature-layout">
+        <div class="scope-demo reveal">
+          <a href="/experiments" aria-label="Open Overture Experiments">
+            <svg viewBox="0 0 600 210" class="scope-board" aria-hidden="true">
+              <path d="M0 105h600M300 0v210" stroke="currentColor" opacity=".22"/>
+              <path class="scope-line" d="M0 105q50-170 100 0t100 0t100 0t100 0t100 0t100 0"/>
+            </svg>
           </a>
+          <div class="scope-options">
+            <label>Waveform<select id="waveform"><option>Sine</option><option>Triangle</option><option>Square</option><option>Sawtooth</option></select></label>
+            <label>Frequency<input type="range" min="1" max="8" value="3" step=".1" id="frequency"></label>
+            <label>Amplitude<input type="range" min="0" max="1" value=".8" step=".01" id="amplitude"></label>
+          </div>
+        </div>
+        <div class="feature-copy reveal">
+          <h2 id="experiments-title">Understand sound with <em>Experiments</em></h2>
+          <p>Overture Experiments are small, hands-on simulations for the curious, allowing you to explore oscillators, filters, envelopes, modulation, and the building blocks of synthesis by changing things and hearing what happens. These PhET-style mini-programs demonstrate the exact same principles that power the Overture emulators, and they are ideal for both classroom-style education and for self-directed learning.</p>
+          <p class="experiments-note">No musical experience required.</p>
+          <a class="chapter-link" href="/experiments">Open Experiments <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
         </div>
       </div>
     </section>
 
     <div class="community-feature-region">
     <section class="feature-section feature-section--community" id="community-feature" aria-labelledby="community-feature-title">
-      <div class="feature-shell">
-        <div class="feature-layout feature-layout--community">
-          <div class="feature-copy reveal">
-            <div class="section-index"><span class="index-rule"></span></div>
-            <h2 id="community-feature-title">A home for<br><em>shared sounds.</em></h2>
-            <p class="feature-description">Browse patches and presets made by other musicians, try them in your browser, and share sounds of your own.</p>
-            
-          </div>
-
-          <a class="community-feature-showcase reveal" href="/community" data-tilt aria-label="Explore the Overture Community patch library">
-            <div class="community-feature-head">
-              <span class="community-feature-brand">
-                <span class="community-feature-mark"><img src="/ui/Logos/OvertureLogo.png" alt="" width="13" height="13"></span>
-                <span><b></b></span>
-              </span>
-              <span class="community-feature-state"><i aria-hidden="true"></i></span>
-            </div>
-
-            <div class="community-feature-content">
-              <div class="community-feature-caption">
-                <span></span>
-                <i aria-hidden="true"></i>
-                <span></span>
-              </div>
-
-              <div class="community-feature-list">
-                <div class="community-feature-item">
-                  <span class="community-feature-item__symbol community-feature-item__symbol--omni" aria-hidden="true">
-                    <svg viewBox="0 0 68 24" fill="none">
-                      <path d="M2 12 C9 12 9 4 16 4 S23 20 30 20 S37 4 44 4 S51 12 58 12 H66" />
-                    </svg>
-                  </span>
-                  <span class="community-feature-item__copy">
-                    <b>OMNI PATCHES</b>
-                    <small>Modular sounds to explore</small>
-                  </span>
-                  <span class="community-feature-item__arrow" aria-hidden="true">↗</span>
-                </div>
-
-                <div class="community-feature-item">
-                  <span class="community-feature-item__symbol community-feature-item__symbol--presets" aria-hidden="true">
-                    <svg viewBox="0 0 68 24" fill="none">
-                      <path d="M2 18 H10 L16 6 L22 18 H30 L36 3 L42 18 H50 L56 9 L62 18 H66" />
-                    </svg>
-                  </span>
-                  <span class="community-feature-item__copy">
-                    <b>INSTRUMENT PRESETS</b>
-                    <small>Sounds for Overture emulators</small>
-                  </span>
-                  <span class="community-feature-item__arrow" aria-hidden="true">↗</span>
-                </div>
-
-                <div class="community-feature-item community-feature-item--share">
-                  <span class="community-feature-item__symbol community-feature-item__symbol--share" aria-hidden="true"><i></i></span>
-                  <span class="community-feature-item__copy">
-                    <b>SHARE YOUR OWN</b>
-                    <small>Publish a sound you've made</small>
-                  </span>
-                  <span class="community-feature-item__arrow" aria-hidden="true">↗</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="community-feature-footer">
-              <span></span>
-              <span><b aria-hidden="true"></b></span>
-            </div>
-          </a>
+      <div class="feature-layout feature-layout--community">
+        <div class="feature-copy reveal">
+          <h2 id="community-feature-title">A home for<br>shared <em>sounds.</em></h2>
+          <p>Browse patches and presets made by other musicians, try them in your browser, and share sounds of your own.</p>
+          <a class="chapter-link" href="/community">Browse community patches <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
         </div>
+        <nav class="community-feature-showcase reveal" aria-label="Explore the Overture Community patch library">
+          <a href="/community?type=omni_patch"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 10v4M7 6v12M12 2v20M17 6v12M22 10v4"/></svg><span>OMNI patches<small>Modular sounds to explore</small></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+          <a href="/community?type=instrument_preset"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M0 12Q3-4 6 12t6 0t6 0t6 0"/></svg><span>Instrument presets<small>Sounds for Overture emulators</small></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+          <a href="/community?publish=1"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h3m3-5v10m4-15v20m4-15v10m3-5h3"/></svg><span>Share your own<small>Publish a sound you've made</small></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+        </nav>
       </div>
     </section>
-    <!-- Homepage-specific coming-soon banner -->
     <aside class="home-coming-soon" aria-label="More from Overture Instruments">
-      <span class="home-coming-soon__signal" aria-hidden="true"></span>
-
-      <div class="home-coming-soon__copy">
-        <span class="home-coming-soon__eyebrow"> </span>
-
-        <strong>M<img
-          class="home-coming-soon__o-icon"
-          src="/ui/Logos/OvertureLogo.png"
-          alt=""
-        >re is coming to Overture!</strong>
-
-        <span class="home-coming-soon__subline">
-          This is all just the beginning. More new features and ways to make music are already on the way.<br>We welcome your feedback and contributions, so get in touch below!
-        </span>
-      </div>
-
-      <a
-        class="home-coming-soon__arrow"
-        href="https://github.com/ForeverBoundless/Overture-Instruments"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Visit the Overture Instruments GitHub repository"
-      >↗</a>
+      <strong>More is coming to Overture!</strong>
+      <p>This is all just the beginning. More new features and ways to make music are already on the way.<br>We welcome your feedback and contributions, so get in touch below!</p>
+      <a class="chapter-link" href="https://github.com/ForeverBoundless/Overture-Instruments" target="_blank" rel="noopener noreferrer">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
     </aside>
     </div>
   </main>
@@ -696,6 +184,7 @@
       <a class="footer-github" href="https://github.com/ForeverBoundless/Overture-Instruments" target="_blank" rel="noopener noreferrer"><span>Explore the open-source codebase</span><b aria-hidden="true">↗</b></a>
     </div>
     <div class="footer-bottom">
+      <span>Michael Carpiano presents Overture Instruments</span>
       <span>© <span id="copyright-year">2026</span> Overture Instruments</span>
       <span class="footer-disclaimer">Independent, unofficial project. Not affiliated with, endorsed by, or sponsored by any manufacturer represented here. All trademarks and brand names belong to their respective owners.</span>
       <a href="#top" class="back-to-top">BACK TO TOP ↑</a>

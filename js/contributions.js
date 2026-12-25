@@ -144,7 +144,7 @@ function openItem(item) {
         communityItemId: state.user?.id === item.owner_id ? item.id : null,
         previewPath: state.user?.id === item.owner_id ? item.preview_path || null : null,
       }));
-      window.location.assign('/omni');
+      window.location.assign('/omni?editor=1');
     }
   } catch (error) {
     setStatus(`Could not prepare this item: ${error.message}`, true);
