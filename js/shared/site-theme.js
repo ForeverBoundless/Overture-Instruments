@@ -81,42 +81,21 @@
     if (!toggle) return;
     const appBar = document.querySelector('.omni-topbar');
     const siteHeader = document.querySelector('.site-header');
-    if (!appBar && siteHeader) {
-      // Site pages: the control lives in the account dropdown, above Log Out.
-      // account-shell.js builds that menu; until it exists, stay out of the page.
-      const logout = siteHeader.querySelector('.header-account-menu__panel .header-account-logout');
+    const menuHost = appBar || siteHeader;
+    if (menuHost) {
+      // Site pages and the OMNI editor use the same account-menu placement.
+      // account-shell.js builds the menu; until it exists, leave the control in place.
+      const logout = menuHost.querySelector('.header-account-menu__panel .header-account-logout');
       if (!logout) return;
       toggle.classList.remove('site-theme-toggle--floating', 'site-theme-toggle--omni');
       setMenuStyle(true);
       if (toggle.nextSibling !== logout) logout.parentElement.insertBefore(toggle, logout);
       return;
     }
-    const parent = appBar;
     setMenuStyle(false);
-    if (!parent) {
-      if (toggle.parentElement !== document.body) document.body.appendChild(toggle);
-      toggle.classList.add('site-theme-toggle--floating');
-      toggle.classList.remove('site-theme-toggle--omni');
-      return;
-    }
-    const account = appBar?.querySelector('.omni-account');
-    // account-shell.js wraps the account anchor after this script creates it.
-    // Insert before the direct-child wrapper rather than trying to insert before
-    // a nested anchor (which throws NotFoundError and used to hide the theme toggle).
-    const accountSlot = account
-      ? (account.parentElement === parent ? account : account.closest('.header-account-wrap'))
-      : null;
-    if (accountSlot?.parentElement === parent) {
-      // Do not move an already-correct toggle. The observer below watches
-      // subtree mutations, so needless insertions would schedule itself again.
-      if (toggle.parentElement !== parent || toggle.nextSibling !== accountSlot) {
-        parent.insertBefore(toggle, accountSlot);
-      }
-    } else if (toggle.parentElement !== parent || toggle.nextSibling !== null) {
-      parent.appendChild(toggle);
-    }
-    toggle.classList.toggle('site-theme-toggle--omni', Boolean(appBar));
-    toggle.classList.remove('site-theme-toggle--floating');
+    if (toggle.parentElement !== document.body) document.body.appendChild(toggle);
+    toggle.classList.add('site-theme-toggle--floating');
+    toggle.classList.remove('site-theme-toggle--omni');
   };
 
   const init = () => {

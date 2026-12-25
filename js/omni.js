@@ -170,6 +170,39 @@ class OmniApp {
     this.engineViewButton.addEventListener('click', () => this.setWorkspaceView('engine'));
     this.frontViewButton.addEventListener('click', () => this.setWorkspaceView('front'));
     this.status = el('div', 'omni-status', topbar, 'Ready. Power on the audio to hear the instrument.');
+
+    this.fullscreenBtn = el('button', 'omni-fullscreen-toggle', topbar);
+    this.fullscreenBtn.type = 'button';
+    this.fullscreenBtn.setAttribute('aria-pressed', 'false');
+    const fullscreenIcon = (active) => active
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v6H3M15 3v6h6M21 15h-6v6M3 15h6v6"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/></svg>';
+    const syncFullscreenButton = () => {
+      const active = Boolean(document.fullscreenElement);
+      this.fullscreenBtn.innerHTML = fullscreenIcon(active);
+      this.fullscreenBtn.setAttribute('aria-label', active ? 'Exit fullscreen' : 'Enter fullscreen');
+      this.fullscreenBtn.title = active ? 'Exit fullscreen' : 'Enter fullscreen';
+      this.fullscreenBtn.setAttribute('aria-pressed', String(active));
+    };
+    this.fullscreenBtn.addEventListener('click', async () => {
+      try {
+        if (document.fullscreenElement) {
+          await document.exitFullscreen();
+          return;
+        }
+        const editor = document.getElementById('omni-root');
+        if (!editor?.requestFullscreen) {
+          this.msg('Fullscreen is not supported by this browser.', true);
+          return;
+        }
+        await editor.requestFullscreen();
+      } catch (_error) {
+        this.msg('Could not change fullscreen mode. Check your browser permissions.', true);
+      }
+    });
+    document.addEventListener('fullscreenchange', syncFullscreenButton);
+    syncFullscreenButton();
+
     const account = el('a', 'header-account omni-account', topbar);
     account.href = '/account'; account.setAttribute('aria-label', 'Log in to your Overture account');
     const accountLabel = el('span', 'header-account__label', account, 'LOG IN');
@@ -313,7 +346,7 @@ class OmniApp {
     }), 'Connect a MIDI controller');
 
     const helpMenu = group('Help');
-    action(helpMenu, 'OMNI guide…', () => this.guide(), 'Open the OMNI guide');
+    action(helpMenu, 'OMNI Documentation', () => { window.location.assign('/omni/documentation'); }, 'Open OMNI documentation');
     action(helpMenu, 'Keyboard shortcuts', () => this.showShortcuts(), 'View performance and editing shortcuts');
     const panelGuide = action(helpMenu, 'Front-panel studio guide…', () => this.frontPanelEditor?.openGuide(), 'Learn the layout, styling, preview and export workflow');
     panelGuide.classList.add('omni-front-only-command');

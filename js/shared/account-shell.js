@@ -146,7 +146,7 @@ function setHeaderAccount(anchor, user, profile) {
   anchor.replaceChildren();
   // Site headers keep the dropdown when signed out so the light/dark option
   // stays reachable. The OMNI app bar has its own theme button.
-  const siteMenu = Boolean(anchor.closest('.site-header'));
+  const siteMenu = Boolean(anchor.closest('.site-header, .omni-topbar'));
   wrapper.classList.toggle('has-menu', siteMenu);
   wrapper.querySelectorAll('.header-account-menu__link, .header-account-logout')
     .forEach(item => { item.hidden = !user; });
@@ -231,7 +231,7 @@ async function loadProfile(supabase, user) {
 // Draw the signed-out control straight away: the theme option must not depend on
 // the Supabase SDK loading. Headers injected later are picked up too.
 function mountSiteMenus() {
-  document.querySelectorAll('.site-header .header-account').forEach(anchor => {
+  document.querySelectorAll('.site-header .header-account, .omni-topbar .header-account').forEach(anchor => {
     if (anchor.parentElement?.classList.contains('header-account-wrap')) return;
     setHeaderAccount(anchor, null, null);
   });
