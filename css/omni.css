@@ -2188,7 +2188,6 @@ html[data-theme="light"] #omni-root dialog.ofp-guide-dialog .ofp-guide-content__
 #omni-root .omni-topbar .omni-fullscreen-toggle:hover {color:#fff;border-color:rgba(125,228,255,.55);background:rgba(125,228,255,.06);box-shadow:0 6px 24px rgba(0,0,0,.2),0 0 18px rgba(125,228,255,.11),inset 0 1px rgba(255,255,255,.1)}
 #omni-root .omni-topbar .omni-fullscreen-toggle:active {transform:scale(.95)!important}
 #omni-root .omni-topbar .omni-fullscreen-toggle:focus-visible {outline:2px solid var(--cyan);outline-offset:3px}
-#omni-root .omni-topbar .omni-fullscreen-toggle:active {transform:scale(.95)!important}
 #omni-root .omni-account {position:relative;flex:0 0 auto;grid-column:auto;margin:0;white-space:nowrap;z-index:3}
 #omni-root .omni-status--command {
   display:flex;flex:1 1 180px;align-items:center;justify-content:flex-end;min-width:120px;max-width:none;

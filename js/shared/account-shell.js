@@ -144,8 +144,8 @@ function setHeaderAccount(anchor, user, profile) {
   if (!anchor) return;
   const { wrapper, toggle, menu, logout, status } = ensureAccountMenu(anchor);
   anchor.replaceChildren();
-  // Site headers keep the dropdown when signed out so the light/dark option
-  // stays reachable. The OMNI app bar has its own theme button.
+  // Site headers and the OMNI app bar keep the dropdown when signed out
+  // so the light/dark option stays reachable in either navigation layout.
   const siteMenu = Boolean(anchor.closest('.site-header, .omni-topbar'));
   wrapper.classList.toggle('has-menu', siteMenu);
   wrapper.querySelectorAll('.header-account-menu__link, .header-account-logout')
