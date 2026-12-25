@@ -346,10 +346,9 @@ class OmniApp {
     }), 'Connect a MIDI controller');
 
     const helpMenu = group('Help');
-    this.omniGuideBtn = action(helpMenu, 'OMNI guide…', () => {
-      if (this.workspaceView === 'front') window.location.assign('/omni/documentation');
-      else this.guide();
-    }, 'Open the OMNI guide');
+    this.omniGuideBtn = action(helpMenu, 'OMNI Documentation', () => {
+      window.location.assign('/omni/documentation');
+    }, 'Open OMNI documentation');
     action(helpMenu, 'Keyboard shortcuts', () => this.showShortcuts(), 'View performance and editing shortcuts');
     const panelGuide = action(helpMenu, 'Front-panel studio guide…', () => this.frontPanelEditor?.openGuide(), 'Learn the layout, styling, preview and export workflow');
     panelGuide.classList.add('omni-front-only-command');
@@ -701,10 +700,6 @@ class OmniApp {
   setWorkspaceView(view, announce = true) {
     if (!['engine','front'].includes(view)) return;
     this.workspaceView = view;
-    if (this.omniGuideBtn) {
-      this.omniGuideBtn.textContent = view === 'front' ? 'OMNI Documentation' : 'OMNI guide…';
-      this.omniGuideBtn.title = view === 'front' ? 'Open OMNI documentation' : 'Open the OMNI guide';
-    }
     this.appHeader?.classList.toggle('is-front-view', view === 'front');
     if (view !== 'front') this.frontPanelEditor?.el.querySelectorAll('details[open]').forEach(menu => { menu.open = false; });
     this.main.hidden = view === 'front';
