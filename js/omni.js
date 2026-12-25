@@ -732,7 +732,7 @@ class OmniApp {
         return;
       }
       editor.el.hidden = false;
-      requestAnimationFrame(() => editor.scaleFaceplate());
+      editor.scheduleFaceplateScale();
       if (announce) this.msg('Front-end design workspace.');
     }).catch((error) => {
       if (this.workspaceView !== 'front') return;

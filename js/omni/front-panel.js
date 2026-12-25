@@ -69,11 +69,13 @@ export class FrontPanelEditor {
     app.patch.frontPanel = this.state;
     this.mounted = [];
     this.commitTimers = new Map();
+    this.faceplateScaleFrame = 0;
+    this.rulerRenderSignature = '';
     this.runtime = new PanelRuntime(this);
     this.build(root);
     this.render();
     if (typeof ResizeObserver === 'function') {
-      this.resizeObserver = new ResizeObserver(() => this.scaleFaceplate());
+      this.resizeObserver = new ResizeObserver(() => this.scheduleFaceplateScale());
       this.resizeObserver.observe(this.viewport);
     }
   }
@@ -811,9 +813,12 @@ export class FrontPanelEditor {
     this.horizontalRuler.hidden = !this.state.showRulers;
     this.verticalRuler.hidden = !this.state.showRulers;
     if (!this.state.showRulers) return;
+    const scale = this.currentScale || 1;
+    const signature = [this.state.width, this.state.height, this.state.unit || 'mm', scale].join(':');
+    if (signature === this.rulerRenderSignature) return;
+    this.rulerRenderSignature = signature;
     this.horizontalRuler.replaceChildren();
     this.verticalRuler.replaceChildren();
-    const scale = this.currentScale || 1;
     const rulerWidth = this.state.width * scale;
     const rulerHeight = this.state.height * scale;
     this.horizontalRuler.style.width = rulerWidth + 'px';
@@ -1041,7 +1046,7 @@ export class FrontPanelEditor {
     this.renderInspector();
     this.faceplate.classList.toggle('is-test-mode', Boolean(this.testMode));
     this.lastRenderMs = Math.max(0, performance.now() - renderStartedAt);
-    requestAnimationFrame(() => this.scaleFaceplate());
+    this.scheduleFaceplateScale();
   }
 
   renderComponent(component, parent = this.faceplate, preview = false) {
@@ -1690,12 +1695,20 @@ export class FrontPanelEditor {
     this.renderInspector();
   }
 
+  scheduleFaceplateScale() {
+    if (this.faceplateScaleFrame || !this.el || this.el.hidden) return;
+    this.faceplateScaleFrame = requestAnimationFrame(() => {
+      this.faceplateScaleFrame = 0;
+      if (!this.el.hidden) this.scaleFaceplate();
+    });
+  }
+
   scaleFaceplate() {
-    if (!this.viewport || !this.faceplate || !this.stage) return;
+    if (!this.viewport || !this.faceplate || !this.stage || this.el.hidden) return;
     const availableWidth = Math.max(100, this.viewport.clientWidth - 48);
     const availableHeight = Math.max(100, this.viewport.clientHeight - 48);
     const fitScale = Math.min(1, availableWidth / this.state.width, availableHeight / this.state.height);
-    this.currentScale = clamp(fitScale * clamp(this.state.zoom ?? 1, .25, 4), 0.18, 4);
+    this.currentScale = Math.round(clamp(fitScale * clamp(this.state.zoom ?? 1, .25, 4), 0.18, 4) * 10000) / 10000;
     const scaledWidth = this.state.width * this.currentScale;
     const scaledHeight = this.state.height * this.currentScale;
     this.faceplate.style.transform = 'scale(' + this.currentScale + ')';

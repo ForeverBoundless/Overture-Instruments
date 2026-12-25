@@ -2245,7 +2245,7 @@ html[data-theme="light"] #omni-root .ofp-binding-range strong {color:#087f9f}
 #omni-root .ofp-viewport {
   display:block;min-width:0;min-height:0;flex:1;overflow:auto;
   padding:12px;background-color:rgba(5,9,14,.24);
-  cursor:grab;overscroll-behavior:contain;scrollbar-width:thin;
+  cursor:grab;overscroll-behavior:contain;overflow-anchor:none;scrollbar-width:thin;
   scrollbar-color:rgba(125,228,255,.24) transparent;touch-action:pan-x pan-y;
 }
 #omni-root .ofp-viewport.is-pan-ready {cursor:grab}
