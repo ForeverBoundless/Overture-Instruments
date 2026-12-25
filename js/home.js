@@ -35,23 +35,6 @@
     revealItems.forEach((item) => item.classList.add('is-visible'));
   }
 
-  // Pause CSS animations only while decorative sections are off-screen.
-  if ('IntersectionObserver' in window) {
-    const motionTargets = document.querySelectorAll(
-      '.hero, .mission-section, .feature-section, .home-coming-soon'
-    );
-    const motionObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        entry.target.classList.toggle('motion-paused', !entry.isIntersecting);
-      });
-    }, { rootMargin: '120px 0px' });
-
-    motionTargets.forEach((target) => {
-      target.classList.add('motion-paused');
-      motionObserver.observe(target);
-    });
-  }
-
   // Deep links (#omni etc.): the browser scrolls before fonts/images settle, so
   // re-align to the target once layout is final. Instant on load, smooth after.
   const scrollToHash = (smooth) => {
@@ -59,12 +42,11 @@
     if (!id) return;
     const target = document.getElementById(id);
     if (!target) return;
-    const offset = (id === 'omni' || id === 'library') ? 80 : 0;
     const top = id === 'top'
       ? 0
-      : target.getBoundingClientRect().top + window.scrollY + offset;
+      : target.getBoundingClientRect().top + window.scrollY;
 
-    window.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+    window.scrollTo({ top, behavior: smooth && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
   };
 
   if (window.location.hash) {
@@ -82,55 +64,85 @@
 
   window.addEventListener('hashchange', () => scrollToHash(true));
 
-  // Hero responds gently to pointer movement without shifting page layout.
+  // Manual rotation keeps the panel, caption and instrument destination in sync.
+  const instruments = [
+    ['Roland Juno-106', '/html/roland-juno-106'],
+    ['Sequential Prophet-10', '/html/prophet10'],
+    ['Moog Little Phatty', '/html/little-phatty'],
+  ];
+  const photos = document.querySelectorAll('.hero-art img');
+  const current = document.querySelector('.instrument-switcher a');
+  let slide = 0;
+  function rotate(direction) {
+    photos[slide].classList.remove('is-current');
+    slide = (slide + direction + instruments.length) % instruments.length;
+    photos[slide].classList.add('is-current');
+    const [name, href] = instruments[slide];
+    current.href = art.href = href;
+    art.setAttribute('aria-label', 'Open ' + name);
+    current.querySelector('span').textContent = name;
+  }
+  document.querySelectorAll('.instrument-switcher button').forEach((button, i) => {
+    button.addEventListener('click', () => rotate(i ? 1 : -1));
+  });
   const hero = document.querySelector('.hero');
-  const heroMark = document.querySelector('.hero-mark-wrap');
-  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-  if (hero && heroMark && finePointer.matches && !reduceMotion.matches) {
-    hero.addEventListener('pointermove', (event) => {
-      const bounds = hero.getBoundingClientRect();
-
-      const x = (event.clientX - bounds.left) / bounds.width - 0.5;
-      const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-
-      heroMark.style.setProperty('--mx', `${(x * 13).toFixed(2)}px`);
-      heroMark.style.setProperty('--my', `${(y * 10).toFixed(2)}px`);
-
-      hero.style.setProperty('--pointer-x', `${(x + 0.5) * 100}%`);
-      hero.style.setProperty('--pointer-y', `${(y + 0.5) * 100}%`);
-    }, { passive: true });
-
-    hero.addEventListener('pointerleave', () => {
-      heroMark.style.setProperty('--mx', '0px');
-      heroMark.style.setProperty('--my', '0px');
-    });
+  const art = hero.querySelector('.hero-art');
+  const product = hero.querySelector('.hero-product');
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const waves = document.createElementNS(svgNS, 'svg');
+  waves.classList.add('hero-waves');
+  waves.setAttribute('aria-hidden', 'true');
+  waves.setAttribute('viewBox', '0 0 1440 300');
+  waves.setAttribute('preserveAspectRatio', 'none');
+  for (let i = 0; i < 14; i++) {
+    const line = document.createElementNS(svgNS, 'path');
+    line.setAttribute('d', [
+      'M -20', 95 + i * 10, 'C 120', 295 - i * 13, '164', -22 + i * 12, '370 151',
+      'S 630 196 740 136 S 958 24 1090 152',
+      'S 1330', 5 + i * 12, '1460', 172 + i * 6
+    ].join(' '));
+    line.style.setProperty('--delay', (-i * .16) + 's');
+    waves.append(line);
+  }
+  product.prepend(waves);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      product.classList.toggle('is-away', !entry.isIntersecting);
+    }).observe(product);
   }
 
-  // Lightweight 3D tilt for feature panels. It is intentionally subtle.
-  const tiltPanels = document.querySelectorAll('[data-tilt]');
+  let touch;
+  hero.addEventListener('touchstart', event => { touch = event.touches[0]; }, { passive: true });
+  hero.addEventListener('touchend', event => {
+    if (!touch) return;
+    const dx = event.changedTouches[0].clientX - touch.clientX;
+    const dy = event.changedTouches[0].clientY - touch.clientY;
+    if (Math.abs(dx) > Math.max(55, 2 * Math.abs(dy))) rotate(dx < 0 ? 1 : -1);
+    touch = null;
+  });
 
-  if (finePointer.matches && !reduceMotion.matches) {
-    tiltPanels.forEach((panel) => {
-      panel.addEventListener('pointermove', (event) => {
-        const rect = panel.getBoundingClientRect();
-
-        const x = (event.clientX - rect.left) / rect.width;
-        const y = (event.clientY - rect.top) / rect.height;
-
-        const rotateY = (x - 0.5) * 2.3;
-        const rotateX = (0.5 - y) * 2.1;
-
-        panel.style.transform =
-          `perspective(1100px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
-      }, { passive: true });
-
-      panel.addEventListener('pointerleave', () => {
-        panel.style.transform = '';
-      });
-    });
+  // A visual preview only. Actual audio stays in the full labs.
+  const waveform = document.querySelector('#waveform');
+  const frequency = document.querySelector('#frequency');
+  const amplitude = document.querySelector('#amplitude');
+  const scope = document.querySelector('.scope-line');
+  function plot() {
+    const wave = waveform.value;
+    const cycles = frequency.valueAsNumber;
+    const gain = amplitude.valueAsNumber * 100;
+    let d = '';
+    for (let x = 0; x <= 600; x++) {
+      const t = (x * cycles / 600) % 1;
+      let value = Math.sin(t * Math.PI * 2);
+      if (wave === 'Triangle') value = 1 - 4 * Math.abs(t - .5);
+      if (wave === 'Square') value = t < .5 ? 1 : -1;
+      if (wave === 'Sawtooth') value = 2 * t - 1;
+      d += (x ? 'L' : 'M') + x + ' ' + (105 - value * gain).toFixed(1);
+    }
+    scope.setAttribute('d', d);
   }
+  document.querySelector('.scope-options').addEventListener('input', plot);
+  plot();
 
   // Mobile navigation toggle.
   const nav = document.getElementById('main-nav');
@@ -176,35 +188,6 @@
     });
   }
 
-  // The About destination is a future page, while OMNI and Experiments are in development.
-  // Temporary buttons show an inline status instead of navigating nowhere.
-  const toast = document.getElementById('site-toast');
-  let toastTimer = 0;
-
-  const showToast = (message) => {
-    if (!toast) return;
-
-    toast.textContent = message;
-    toast.classList.add('is-visible');
-
-    window.clearTimeout(toastTimer);
-
-    toastTimer = window.setTimeout(() => {
-      toast.classList.remove('is-visible');
-    }, 3400);
-  };
-
-  document.querySelectorAll('[data-coming-soon]').forEach((link) => {
-    link.addEventListener('click', (event) => {
-      event.preventDefault();
-
-      showToast(
-        link.getAttribute('data-coming-soon') ||
-        'This section is coming soon.'
-      );
-    });
-  });
-
   // Smoothly update the small progress line at the very top of the page.
   const progressBar = document.getElementById('scroll-progress-bar');
   let progressScheduled = false;
@@ -236,159 +219,4 @@
 
   updateProgress();
 
-  // THE IDEA: a tiny, self-contained liquid particle field. It comes in from
-  // the left, settles into a slow current, and accepts stone-drop ripples.
-  const mission = document.getElementById('mission');
-  const fluidCanvas = mission?.querySelector('.idea-fluid');
-
-  if (mission && fluidCanvas && !reduceMotion.matches) {
-    const context = fluidCanvas.getContext('2d', { alpha: true });
-    const palettes = {
-      dark: ['255,183,94', '125,228,255', '130,230,168'],
-      // Deeper, more saturated amber / cyan / green for the pearlescent surface.
-      light: ['173,95,0', '8,127,159', '22,119,71']
-    };
-    let colors = palettes.dark;
-    const syncParticlePalette = () => {
-      colors = document.documentElement.dataset.theme === 'light' ? palettes.light : palettes.dark;
-    };
-    syncParticlePalette();
-    window.addEventListener('overture:themechange', syncParticlePalette);
-    const particles = [];
-    const ripples = [];
-    let width = 0;
-    let height = 0;
-    let active = false;
-    let frame = 0;
-    let start = performance.now();
-    let lastDraw = 0;
-    let hasStarted = false;
-
-    const resizeFluid = () => {
-      const bounds = mission.getBoundingClientRect();
-      const scale = Math.min(window.devicePixelRatio || 1, 1.5);
-      const nextWidth = Math.max(1, Math.floor(bounds.width));
-      const nextHeight = Math.max(1, Math.floor(bounds.height));
-      if (nextWidth === width && nextHeight === height) return;
-      width = nextWidth;
-      height = nextHeight;
-      fluidCanvas.width = Math.floor(width * scale);
-      fluidCanvas.height = Math.floor(height * scale);
-      context.setTransform(scale, 0, 0, scale, 0, 0);
-      // Cap the field deliberately: additive color creates the dense look much
-      // more cheaply than hundreds of blurred canvas paint operations.
-      const mobile = window.matchMedia('(max-width: 760px)').matches;
-      const count = Math.round(Math.min(mobile ? 280 : 520, Math.max(mobile ? 190 : 310, width * height / 1150)));
-      particles.length = 0;
-      for (let i = 0; i < count; i += 1) {
-        const angle = Math.random() * Math.PI * 2;
-        const spread = Math.sqrt(Math.random());
-        particles.push({
-          x: -width * (.35 + Math.random() * .9),
-          y: height * (.18 + Math.random() * .67),
-          targetX: width * (.66 + Math.cos(angle) * spread * .43),
-          targetY: height * (.54 + Math.sin(angle) * spread * .31),
-          phase: Math.random() * Math.PI * 2,
-          speed: .35 + Math.random() * .65,
-          size: .55 + Math.random() * 1.45,
-          color: Math.floor(Math.random() * colors.length)
-        });
-      }
-    };
-
-    const dropRipple = (event) => {
-      if (event.target.closest('a, button')) return;
-      const bounds = mission.getBoundingClientRect();
-      ripples.push({ x: event.clientX - bounds.left, y: event.clientY - bounds.top, born: performance.now() });
-      if (ripples.length > 5) ripples.shift();
-    };
-
-    const drawFluid = (now) => {
-      if (!active) return;
-      // This ambient layer does not need a 60 FPS budget. Limiting it to ~30 FPS
-      // prevents its entrance from competing with the page's scroll/reveal work.
-      if (now - lastDraw < 32) {
-        frame = requestAnimationFrame(drawFluid);
-        return;
-      }
-      lastDraw = now;
-      const elapsed = now - start;
-      context.clearRect(0, 0, width, height);
-      context.globalCompositeOperation = 'lighter';
-
-      particles.forEach((particle, index) => {
-        const enter = Math.min(1, Math.max(0, (elapsed - index * 5) / 1180));
-        const ease = 1 - Math.pow(1 - enter, 3);
-        const orbit = elapsed * .00035 * particle.speed + particle.phase;
-        const swirlX = Math.cos(orbit * 1.8) * (10 + particle.speed * 7);
-        const swirlY = Math.sin(orbit * 2.4) * (8 + particle.speed * 6);
-        let x = particle.x + (particle.targetX - particle.x) * ease + swirlX;
-        let y = particle.y + (particle.targetY - particle.y) * ease + swirlY;
-        let pushX = 0;
-        let pushY = 0;
-        if (ripples.length) {
-          ripples.forEach((ripple) => {
-            const age = (now - ripple.born) / 1000;
-            const dx = x - ripple.x;
-            const dy = y - ripple.y;
-            const distance = Math.hypot(dx, dy) || 1;
-            const wave = Math.sin(distance * .09 - age * 13) * Math.exp(-Math.abs(distance - age * 165) / 48) * Math.max(0, 1 - age / 1.7);
-            pushX += dx / distance * wave * 13;
-            pushY += dy / distance * wave * 13;
-          });
-        }
-        x += pushX;
-        y += pushY;
-        const pulse = .5 + .5 * Math.sin(elapsed * .002 + particle.phase * 2);
-        const alpha = (.32 + pulse * .52) * ease;
-        context.fillStyle = `rgba(${colors[particle.color]},${alpha})`;
-        context.beginPath();
-        context.arc(x, y, particle.size * (.9 + pulse * .45), 0, Math.PI * 2);
-        context.fill();
-      });
-
-      ripples.forEach((ripple) => {
-        const age = (now - ripple.born) / 1000;
-        if (age >= 1.8) return;
-        const rippleRGB = document.documentElement.dataset.theme === 'light' ? '8,127,159' : '125,228,255';
-        context.strokeStyle = `rgba(${rippleRGB},${(1 - age / 1.8) * (document.documentElement.dataset.theme === 'light' ? .42 : .2)})`;
-        context.lineWidth = 1;
-        context.beginPath();
-        context.arc(ripple.x, ripple.y, 10 + age * 102, 0, Math.PI * 2);
-        context.stroke();
-      });
-      while (ripples[0] && now - ripples[0].born > 1800) ripples.shift();
-      context.globalCompositeOperation = 'source-over';
-      frame = requestAnimationFrame(drawFluid);
-    };
-
-    const fluidObserver = new IntersectionObserver((entries) => {
-      active = entries[0].isIntersecting;
-
-      if (active && !frame) {
-        // Start the entrance animation only the first time the
-        // Mission section becomes visible.
-        if (!hasStarted) {
-          start = performance.now();
-          hasStarted = true;
-        }
-
-        lastDraw = 0;
-        mission.classList.add('is-fluid-ready');
-        frame = requestAnimationFrame(drawFluid);
-      }
-
-      if (!active && frame) {
-        // Pause when offscreen, but preserve the particle state,
-        // animation clock, and last rendered canvas image.
-        cancelAnimationFrame(frame);
-        frame = 0;
-      }
-    }, { threshold: .08 });
-
-    resizeFluid();
-    new ResizeObserver(resizeFluid).observe(mission);
-    mission.addEventListener('pointerdown', dropRipple);
-    fluidObserver.observe(mission);
-  }
 })();

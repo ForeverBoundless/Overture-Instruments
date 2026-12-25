@@ -2,6 +2,7 @@
 // Load the engine in observable batches. Static imports would delay all startup
 // code until every dependency had arrived, leaving the progress bar at zero.
 const boot = window.__overtureOmniBoot;
+const MIN_VIEW_SCALE = 0.14;
 const bootStartedAt = performance.now();
 const dependencyGroups = [
   // Keep this order aligned with the first four module bindings below.
@@ -98,7 +99,7 @@ class OmniApp {
           savedWorkspace = candidate;
           this.patch = patch;
           if (candidate.view && ['x', 'y', 'scale'].every((key) => Number.isFinite(Number(candidate.view[key])))) {
-            this.view = { x: Number(candidate.view.x), y: Number(candidate.view.y), scale: Math.min(2.5, Math.max(0.3, Number(candidate.view.scale))) };
+            this.view = { x: Number(candidate.view.x), y: Number(candidate.view.y), scale: Math.min(2.5, Math.max(MIN_VIEW_SCALE, Number(candidate.view.scale))) };
           }
           this.currentId = candidate.currentId || null;
           this.workspaceRestored = true;
@@ -110,7 +111,8 @@ class OmniApp {
       if (communityImport) {
         sessionStorage.removeItem('overture.community.import');
         const payload = JSON.parse(communityImport);
-        const patchData = payload?.data && payload?.communityItemId ? payload.data : payload;
+        // A public import has no owner ID. Only use the ID for editing privileges.
+        const patchData = payload?.data ?? payload;
         this.patch = validatePatch(patchData);
         this.currentId = null;
         this.workspaceRestored = false;
@@ -794,9 +796,10 @@ class OmniApp {
     const maxX = Math.max(...bounds.map((item) => item.x + item.width));
     const maxY = Math.max(...bounds.map((item) => item.y + item.height));
     const width = Math.max(1, maxX - minX), height = Math.max(1, maxY - minY);
-    const availableWidth = Math.max(120, this.canvas.clientWidth - 72);
+    const gutter = this.canvas.clientWidth < 500 ? 16 : 36;
+    const availableWidth = Math.max(120, this.canvas.clientWidth - 2 * gutter);
     const availableHeight = Math.max(100, this.canvas.clientHeight - 72);
-    const scale = Math.min(2.5, Math.max(0.3, Math.min(availableWidth / width, availableHeight / height)));
+    const scale = Math.min(2.5, Math.max(MIN_VIEW_SCALE, Math.min(availableWidth / width, availableHeight / height)));
     this.view = {
       scale,
       x: (this.canvas.clientWidth - width * scale) / 2 - minX * scale,
@@ -1351,7 +1354,7 @@ class OmniApp {
     this.canvas.style.setProperty('--omni-grid-y', `${this.view.y}px`);
     this.canvas.style.setProperty('--omni-grid-size', `${gridSize}px`);
   }
-  zoom(f, cx, cy) { const r = this.canvas.getBoundingClientRect(); const px = cx ?? r.width / 2; const py = cy ?? r.height / 2; const next = Math.min(2.5, Math.max(0.3, this.view.scale * f)); this.view.x = px - (px - this.view.x) * (next / this.view.scale); this.view.y = py - (py - this.view.y) * (next / this.view.scale); this.view.scale = next; this.applyView(); this.persistWorkspace(); }
+  zoom(f, cx, cy) { const r = this.canvas.getBoundingClientRect(); const px = cx ?? r.width / 2; const py = cy ?? r.height / 2; const next = Math.min(2.5, Math.max(MIN_VIEW_SCALE, this.view.scale * f)); this.view.x = px - (px - this.view.x) * (next / this.view.scale); this.view.y = py - (py - this.view.y) * (next / this.view.scale); this.view.scale = next; this.applyView(); this.persistWorkspace(); }
 
   _bindCanvas() {
     let drag = null;

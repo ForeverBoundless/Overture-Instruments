@@ -208,7 +208,8 @@ test('Sub 37 keeps its top controls reachable and uses compact horizontal modula
   assert.match(emulatorStyles, /@media \(max-width: 480px\)/);
   assert.ok(emulatorStyles.includes('.s37-mod-row .s37-section-body {'));
   assert.ok(emulatorStyles.includes('grid-template-columns: minmax(72px, 1fr) minmax(72px, 1fr)'));
-  assert.ok(page.includes('sub37.css?v=20261123-scroll-r1'));
+  const worker = await readFile(new URL('../service-worker.js', import.meta.url), 'utf8');
+  assertPrecachedPageAssets(page, worker, /\/css\/sub37\.css\?v=/);
 });
 
 test('instrument and experiment pages register the shared offline app shell', async () => {
@@ -407,7 +408,8 @@ test('Community instrument patches receive automatic previews and clear upload m
     readFile(new URL('../css/community.css', import.meta.url), 'utf8'),
     readFile(new URL('../service-worker.js', import.meta.url), 'utf8'),
   ]);
-  assert.match(app, /generateInstrumentPreview\(instrumentId, data\)/);
+  assert.match(app, /await generateCommunityInstrumentPreview\(instrumentId, data\)/);
+  assert.match(app, /return generateInstrumentPreview\(instrumentId, patchData\)/);
   assert.match(app, /auto-preview-/);
   assert.match(app, /existingPreviewIsGenerated/);
   assert.match(app, /validateUserAudioFile/);
@@ -422,16 +424,17 @@ test('Community instrument patches receive automatic previews and clear upload m
   assert.match(renderer, /new WorkletEngine\(/);
   assert.doesNotMatch(renderer, /scheduleKeyboardNote|scheduleOrganVoice/);
   assert.match(page, /id="community-audio-warning"/);
-  assert.match(page, /community-guidelines-check" hidden/);
+  assert.match(page, /<label class="community-guidelines-check">\s*<input type="checkbox" id="community-content-confirmation">/);
   assert.doesNotMatch(page, /community-content-confirmation" required/);
   assert.match(app, /checkbox\.required = hasUploadedAudio/);
-  assert.match(app, /label\.hidden = !hasUploadedAudio/);
+  assert.match(app, /if \(!hasUploadedAudio\) checkbox\.checked = false/);
   assert.match(page, /Inappropriate, abusive, hateful, sexual, threatening, or infringing audio will be removed/);
   assert.match(css, /community-warning-tooltip/);
   assert.match(css, /\.community-warning-wrap:focus-within/);
   assert.match(worker, /overture-shell-v\d+/);
   assert.match(worker, /instrumentPreview\.js/);
-  assert.match(worker, /20261112-auto-preview-r1/);
+  assert.match(app, /import\('\.\/shared\/instrumentPreview\.js'\)/);
+  assert.ok(worker.includes("'/js/shared/instrumentPreview.js'"));
 });
 
 
@@ -911,8 +914,11 @@ test('Homepage includes a dedicated, theme-aware Community feature after Experim
   const comingSoon = page.indexOf('class="home-coming-soon"');
   assert.ok(experiments >= 0 && community > experiments && comingSoon > community);
   assert.match(page, /href="\/community"/);
-  assert.match(page, /OMNI PATCHES/);
-  assert.match(page, /INSTRUMENT PRESETS/);
+  assert.match(page, /OMNI patches/);
+  assert.ok(page.includes('href="/community?type=omni_patch"'));
+  assert.ok(page.includes('href="/community?type=instrument_preset"'));
+  assert.ok(page.includes('href="/community?publish=1"'));
+  assert.match(page, /Instrument presets/);
   assert.match(styles, /\.feature-section--community/);
   assert.match(styles, /html\[data-theme="light"\] \.feature-section--community/);
   assert.match(styles, /@media \(max-width: 760px\)[\s\S]*feature-layout--community/);
@@ -1204,7 +1210,7 @@ test('Community preview recording opens from the click gesture and has a direct-
   assert.match(app, /link\.rel = 'opener'/);
   assert.match(page, /community\.js\?v=20261224-recorder-popup-r1/);
   assert.match(page, /community\.css\?v=20261224-recorder-fallback-r1/);
-  assert.match(worker, /overture-shell-v194/);
+  assert.match(worker, /overture-shell-v200/);
   assert.match(worker, /community\.js\?v=20261224-recorder-popup-r1/);
   assert.match(worker, /community\.css\?v=20261224-recorder-fallback-r1/);
   assert.match(styles, /\.community-recorder-fallback/);
@@ -1248,5 +1254,45 @@ test('Sequential Pro 3 modulation matrix matches the faceplate and remains respo
   const asset = '/css/sequential-pro-3.css?v=20261216-pro3-mod-matrix-r1';
   assert.ok(page.includes(asset));
   assert.ok(worker.includes(asset));
-  assert.match(worker, /overture-shell-v194/);
+  assert.match(worker, /overture-shell-v200/);
+});
+
+test('Studio artwork, instrument previews and page styles are available offline', async () => {
+  const [worker, home, library] = await Promise.all(['service-worker.js', 'index.html', 'library.html']
+    .map(file => readFile(new URL('../' + file, import.meta.url), 'utf8')));
+  assertPrecachedPageAssets(home, worker, /\/(css|js)\/(studio|home|omni-launch)\./);
+  assertPrecachedPageAssets(library, worker, /\/(css|js)\/(studio|catalog|launcher-components)\./);
+  const previews = INSTRUMENTS.map(({id}) => '/ui/Panels/' + id + '.webp');
+  const artwork = Array.from(home.matchAll(/src="(\/ui\/Art\/[^"]+\.webp)"/g), match => match[1]);
+  assert.ok(artwork.length >= 3);
+  for (const asset of [...previews, ...artwork]) {
+    assert.ok(worker.includes("'" + asset + "'"), asset);
+    const bytes = await readFile(new URL('..' + asset, import.meta.url));
+    assert.equal(bytes.toString('ascii', 8, 12), 'WEBP', asset);
+  }
+});
+
+test('Community and profile patches open directly in the editor, including public imports', async () => {
+  const [community, profile, editor] = await Promise.all(
+    ['community', 'contributions', 'omni'].map(name => readFile(new URL('../js/' + name + '.js', import.meta.url), 'utf8')),
+  );
+  for (const source of [community, profile]) {
+    assert.ok(source.includes("sessionStorage.setItem('overture.community.import'"));
+    assert.ok(source.includes("window.location.assign('/omni?editor=1')"));
+  }
+  assert.ok(editor.includes('const patchData = payload?.data ?? payload;'));
+  assert.ok(editor.includes('this.communitySource = payload?.communityItemId ?'));
+});
+
+test('Homepage section actions have consistent insets and avoid legacy theme fills', async () => {
+  const [page, home, theme] = await Promise.all(['index.html', 'css/home.css', 'css/site-theme.css']
+    .map(file => readFile(new URL('../' + file, import.meta.url), 'utf8')));
+  for (const destination of ['/library', '/omni', '/experiments', '/community', '/about']) {
+    const action = [...page.matchAll(/<a class="chapter-link[^"]*" href="([^"]+)"/g)]
+      .find(match => match[1] === destination);
+    assert.ok(action, 'Missing section action for ' + destination);
+  }
+  const style = home.match(/\.chapter-link\s*\{([^}]+)\}/)?.[1];
+  assert.match(style, /padding:\s*\d+px\s+(?:1[6-9]|[2-9]\d)px/);
+  assert.doesNotMatch(theme, /\.showcase-cta\s*\{[^}]*background:/);
 });

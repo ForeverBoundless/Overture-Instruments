@@ -448,7 +448,10 @@ async function stopPreview() {
   try { active.graph?.teardown(); } catch { /* best effort */ }
   try { await active.context?.close(); } catch { /* already closed */ }
   document.querySelectorAll('[data-preview-button]').forEach((button) => {
-    if (button.dataset.previewButton === active.patchId) button.textContent = 'LISTEN';
+    if (button.dataset.previewButton === active.patchId) {
+      button.textContent = 'LISTEN';
+      button.removeAttribute('data-playing');
+    }
   });
 }
 
@@ -459,6 +462,7 @@ async function auditionOmniPatch(item, button) {
     await stopPreview();
     return;
   }
+  document.querySelectorAll('#community-grid audio').forEach(audio => audio.pause());
   if (state.activePreview) await stopPreview();
   button.disabled = true;
   button.textContent = 'LOADING…';
@@ -468,6 +472,7 @@ async function auditionOmniPatch(item, button) {
     const patchData = await ensurePatchData(item);
     const { validatePatch, LiveGraph } = await loadOmniGraph();
     const patch = validatePatch(patchData);
+    if (!button.isConnected) return;
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) throw new Error('Web Audio is not supported in this browser.');
     context = new AudioContextClass({ latencyHint: 'interactive' });
@@ -481,6 +486,7 @@ async function auditionOmniPatch(item, button) {
     const active = { patchId: item.id, context, graph, stopped: false };
     state.activePreview = active;
     button.textContent = 'STOP';
+    button.dataset.playing = 'true';
     button.disabled = false;
 
     const hasKeyboard = [...graph.instances.values()].some((instance) => typeof instance.noteOn === 'function');
@@ -537,7 +543,7 @@ async function openItem(item) {
         communityItemId: state.user?.id === item.owner_id ? item.id : null,
         previewPath: state.user?.id === item.owner_id ? item.preview_path || null : null,
       }));
-      window.location.assign('/omni');
+      window.location.assign('/omni?editor=1');
     }
   } catch (error) {
     message('community-result-count', `Could not prepare this item: ${error.message}`, true);
@@ -619,7 +625,7 @@ function renderCard(item) {
   addText(card, 'p', 'community-card__description', item.description || 'No description provided.');
 
   const meta = addText(card, 'div', 'community-card__meta', '');
-  const by = addText(meta, 'span', '', 'BY ');
+  const by = addText(meta, 'span', '', 'By ');
   const authorProfile = state.authorProfiles.get(item.owner_id);
   if (authorProfile?.username) {
     const authorLink = addText(by, 'a', 'community-card__author', item.author_name || authorProfile.display_name || `@${authorProfile.username}`);
@@ -628,11 +634,12 @@ function renderCard(item) {
   } else {
     by.append(document.createTextNode(item.author_name || 'OVERTURE USER'));
   }
-  addText(meta, 'span', '', `${Number(item.downloads || 0).toLocaleString()} DOWNLOADS`);
+  addText(meta, 'span', '', `${Number(item.downloads || 0).toLocaleString()} downloads`);
 
   const tags = addText(card, 'div', 'community-tags', '');
   (Array.isArray(item.tags) ? item.tags : []).slice(0, 8).forEach((tag) => addText(tags, 'span', 'community-tag', tag));
 
+  card.insertBefore(tags, meta);
   const previewUrl = previewPublicUrl(item.preview_path);
   let audio = null;
   if (previewUrl) {
@@ -649,6 +656,21 @@ function renderCard(item) {
   listen.type = 'button';
   listen.dataset.previewButton = item.id;
   if (isInstrument) {
+    const syncPlayback = () => {
+      audio.addEventListener('play', () => {
+        void stopPreview();
+        document.querySelectorAll('#community-grid audio').forEach(other => {
+          if (other !== audio) other.pause();
+        });
+        listen.textContent = 'PAUSE';
+        listen.dataset.playing = 'true';
+      });
+      audio.addEventListener('pause', () => {
+        listen.textContent = 'PLAY PREVIEW';
+        listen.removeAttribute('data-playing');
+      });
+    };
+    if (audio) syncPlayback();
     listen.addEventListener('click', async () => {
       if (audio) {
         try {
@@ -662,7 +684,9 @@ function renderCard(item) {
       try {
         const patchData = await ensurePatchData(item);
         const blob = await generateCommunityInstrumentPreview(item.instrument_id, patchData);
+        if (!card.isConnected) return;
         audio = document.createElement('audio');
+        syncPlayback();
         audio.controls = true;
         audio.preload = 'none';
         audio.src = URL.createObjectURL(blob);
@@ -698,7 +722,8 @@ function renderCard(item) {
       open.textContent = label;
     }
   });
-  const download = addText(actions, 'button', 'community-button', 'DOWNLOAD');
+  const utility = addText(card, 'div', 'community-card__utility', '');
+  const download = addText(utility, 'button', 'community-button', 'Download');
   download.type = 'button';
   download.addEventListener('click', async () => {
     download.disabled = true;
@@ -709,21 +734,21 @@ function renderCard(item) {
       message('community-result-count', error.message || 'Could not download this item.', true);
     } finally {
       download.disabled = false;
-      download.textContent = 'DOWNLOAD';
+      download.textContent = 'Download';
     }
   });
-  const share = addText(actions, 'button', 'community-button', 'SHARE');
+  const share = addText(utility, 'button', 'community-button', 'Share');
   share.type = 'button';
   share.addEventListener('click', () => shareItem(item));
 
   if (item.owner_id !== state.user?.id) {
-    const report = addText(actions, 'button', 'community-button community-button--report', 'REPORT');
+    const report = addText(utility, 'button', 'community-button community-button--report', 'Report');
     report.type = 'button';
     report.addEventListener('click', () => openReport(item));
   }
 
   if (state.user?.id && item.owner_id === state.user.id) {
-    const edit = addText(actions, 'button', 'community-button', 'EDIT');
+    const edit = addText(utility, 'button', 'community-button', 'EDIT');
     edit.type = 'button';
     edit.addEventListener('click', async () => {
       edit.disabled = true;
@@ -737,7 +762,7 @@ function renderCard(item) {
         edit.textContent = 'EDIT';
       }
     });
-    const remove = addText(actions, 'button', 'community-button', 'DELETE');
+    const remove = addText(utility, 'button', 'community-button', 'DELETE');
     remove.type = 'button'; remove.addEventListener('click', () => deleteItem(item));
   }
   return card;
@@ -747,7 +772,10 @@ function renderCardOnce(item, { prepend = false } = {}) {
   const grid = byId('community-grid');
   const itemId = String(item.id).toLowerCase();
   const existing = state.renderedCards.get(itemId);
-  if (existing?.isConnected) return existing;
+  if (existing?.isConnected) {
+    if (prepend && existing !== grid.firstElementChild) grid.prepend(existing);
+    return existing;
+  }
 
   const card = renderCard(item);
   state.renderedCards.set(itemId, card);
@@ -768,6 +796,11 @@ async function loadPatches({ append = false } = {}) {
   if (!append) {
     state.offset = 0;
     state.items = [];
+    void stopPreview();
+    grid.querySelectorAll('audio').forEach(audio => {
+      audio.pause();
+      if (audio.src.startsWith('blob:')) URL.revokeObjectURL(audio.src);
+    });
     state.renderedCards.clear();
     grid.replaceChildren();
   }
@@ -813,7 +846,7 @@ async function loadPatches({ append = false } = {}) {
     const directItemInFeed = state.directItem
       && state.items.some((item) => String(item.id).toLowerCase() === String(state.directItem.id).toLowerCase());
     const visibleCount = state.items.length + (state.directItem && !directItemInFeed ? 1 : 0);
-    byId('community-result-count').textContent = `${visibleCount}${state.hasMore ? '+' : ''} ITEMS`;
+    byId('community-result-count').textContent = `${visibleCount}${state.hasMore ? '+' : ''} items`;
     byId('community-empty').hidden = visibleCount !== 0;
     byId('community-load-more').hidden = !state.hasMore;
   } catch (error) {
@@ -1208,6 +1241,11 @@ async function initialise() {
   }
 
   ensureCommunityInstrumentOptions();
+  const params = new URLSearchParams(window.location.search);
+  const requestedType = params.get('type');
+  if (['omni_patch', 'instrument_preset'].includes(requestedType)) {
+    byId('community-filter-type').value = requestedType;
+  }
   const importedDraft = await readDraft();
   if (importedDraft) {
     setDraft(importedDraft.data, importedDraft.type, importedDraft.instrumentId, importedDraft.title, importedDraft.presetSelection);
@@ -1219,7 +1257,7 @@ async function initialise() {
       message('community-publish-status', 'Editing the existing Community item. Its description, tags, visibility and preview will be retained.');
     }
   }
-  if (new URLSearchParams(window.location.search).get('publish') === '1') setPublishOpen(true);
+
   byId('community-publish-open').addEventListener('click', () => setPublishOpen(true));
   byId('community-publish-close').addEventListener('click', () => setPublishOpen(false));
   byId('community-publish-form').addEventListener('submit', publishItem);
@@ -1272,7 +1310,13 @@ async function initialise() {
     loadPatches();
   });
   byId('community-sort').addEventListener('change', () => loadPatches());
-  byId('community-filter-type').addEventListener('change', () => loadPatches());
+  byId('community-filter-type').addEventListener('change', (event) => {
+    const url = new URL(location.href);
+    if (event.target.value === 'all') url.searchParams.delete('type');
+    else url.searchParams.set('type', event.target.value);
+    history.replaceState(history.state, '', url);
+    loadPatches();
+  });
   byId('community-search').addEventListener('input', () => {
     clearTimeout(state.searchTimer);
     state.searchTimer = setTimeout(() => loadPatches(), 250);
@@ -1290,9 +1334,17 @@ async function initialise() {
   });
 
   await updateAccount();
+  if (params.get('publish') === '1') {
+    if (state.user || importedDraft) setPublishOpen(true);
+    else {
+      const signIn = byId('community-account-link');
+      signIn.href = '/account?returnTo=' + encodeURIComponent('/community?publish=1');
+      signIn.focus();
+      signIn.scrollIntoView({ block:'center' });
+    }
+  }
   await loadPatches();
 
-  const params = new URLSearchParams(window.location.search);
   const requestedPatch = params.get('patch');
   const editRequested = params.get('edit') === '1';
   if (requestedPatch) {
@@ -1309,7 +1361,10 @@ async function initialise() {
     }
     if (item) {
       state.directItem = item;
-      renderCardOnce(item, { prepend: true });
+      const sharedCard = renderCardOnce(item, { prepend: true });
+      sharedCard.classList.add('is-shared');
+      byId('community-empty').hidden = true;
+      if (!editRequested) sharedCard.scrollIntoView({ block:'center' });
     }
     if (item && editRequested) {
       if (state.user?.id && item.owner_id === state.user.id) {

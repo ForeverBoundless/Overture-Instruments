@@ -20,7 +20,7 @@
       meta.name = 'theme-color';
       document.head.appendChild(meta);
     }
-    if (meta) meta.setAttribute('content', next === 'light' ? '#e8edf3' : '#0b0e13');
+    if (meta) meta.setAttribute('content', next === 'light' ? '#f6f6f5' : '#101113');
     if (persist) {
       try { localStorage.setItem(KEY, next); } catch (_err) { /* Keep this session usable if storage is blocked. */ }
     }
@@ -60,7 +60,7 @@
     header.innerHTML = `
       <a class="site-brand" href="/" aria-label="Overture Instruments home">
         <span class="site-brand__mark"><img src="/ui/Logos/OvertureLogo.png" alt="" width="24" height="24"></span>
-        <span class="site-brand__wordmark">OVERTURE INSTRUMENTS</span>
+        <span class="site-brand__wordmark">Overture Instruments</span>
       </a>
       <nav class="main-nav" id="main-nav" aria-label="Main navigation">
         <a href="/about">About</a><a href="/library">Library</a><a href="/omni">OMNI</a><a href="/community">Community</a><a href="/experiments" aria-current="page">Experiments</a>
@@ -119,7 +119,7 @@
   const init = () => {
     // The early <head> bootstrap sets the persisted choice before first paint.
     let saved = 'dark';
-    try { saved = localStorage.getItem(KEY) === 'light' ? 'light' : 'dark'; } catch (_err) { /* Dark is the fallback. */ }
+    try { saved = localStorage.getItem(KEY) === 'dark' ? 'dark' : 'light'; } catch (_err) { /* Dark is the fallback. */ }
     document.documentElement.dataset.theme = saved;
     document.documentElement.style.colorScheme = saved;
 
@@ -133,6 +133,21 @@
     toggle.addEventListener('click', () => setTheme(getTheme() === 'light' ? 'dark' : 'light', true));
     placeToggle();
     setTheme(getTheme(), false);
+
+    // Library and lab headers are created after parsing. Give every menu the
+    // same Escape and outside-click behavior, including those late headers.
+    const dismissMenu = (event) => {
+      const nav = document.querySelector('.site-header .main-nav.is-open');
+      if (!nav || (event.type === 'click' && event.target.closest('.main-nav, .menu-toggle'))) return;
+      if (event.type === 'keydown' && event.key !== 'Escape') return;
+      const button = nav.closest('.site-header').querySelector('.menu-toggle');
+      nav.classList.remove('is-open');
+      button.setAttribute('aria-expanded', 'false');
+      button.setAttribute('aria-label', 'Open navigation');
+      if (event.type === 'keydown') button.focus();
+    };
+    document.addEventListener('keydown', dismissMenu);
+    document.addEventListener('click', dismissMenu);
 
     if (document.body && typeof MutationObserver !== 'undefined') {
       let placementQueued = false;
@@ -149,12 +164,12 @@
     }
     window.addEventListener('pageshow', () => {
       let mode = 'dark';
-      try { mode = localStorage.getItem(KEY) === 'light' ? 'light' : 'dark'; } catch (_err) {}
+      try { mode = localStorage.getItem(KEY) === 'dark' ? 'dark' : 'light'; } catch (_err) {}
       setTheme(mode, false);
       placeToggle();
     });
     window.addEventListener('storage', (event) => {
-      if (event.key === KEY) setTheme(event.newValue === 'light' ? 'light' : 'dark', false);
+      if (event.key === KEY) setTheme(event.newValue === 'dark' ? 'dark' : 'light', false);
     });
   };
 

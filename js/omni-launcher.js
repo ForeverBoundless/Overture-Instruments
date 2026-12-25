@@ -260,12 +260,26 @@ function renderGrid() {
   if (items.length > 0) state.patchTileIntroPlayed = true;
   count.textContent = String(allItems().length);
   empty.hidden = items.length > 0;
+  const starters = empty.querySelector('.starter-templates');
+  const firstVisit = !allItems().length && !state.query.trim() && state.filter === 'all';
+  starters.hidden = !firstVisit;
+  if (firstVisit && !starters.childElementCount) {
+    for (const item of [TEMPLATES[0], TEMPLATES[2], TEMPLATES[3]]) {
+      const button = makeButton('', 'omni-template-card', () => openEditor(item.patch, null, 'template'));
+      const title = document.createElement('b');
+      const summary = document.createElement('small');
+      title.textContent = item.name;
+      summary.textContent = item.desc;
+      button.append(title, summary);
+      starters.append(button);
+    }
+  }
   const emptyTitle = empty.querySelector('h3');
   const emptyCopy = empty.querySelector('p');
-  if (emptyTitle) emptyTitle.textContent = allItems().length ? 'No matching patches' : 'Your patch library is empty';
-  if (emptyCopy) emptyCopy.textContent = allItems().length
+  if (emptyTitle) emptyTitle.textContent = firstVisit ? 'Start from a template' : 'No matching patches';
+  if (emptyCopy) emptyCopy.textContent = !firstVisit
     ? 'Try a different search or change the filter.'
-    : 'Start with a new patch, choose a template, or import a patch you already made.';
+    : 'No saved patches yet. Try one of these sounds or create a new patch.';
 }
 
 function renderStatus() {
@@ -432,7 +446,7 @@ function render() {
     '      <div><h2 id="omni-patches-title">My patches <span id="omni-patch-count">0</span></h2></div>',
     '    </div>',
     '    <div class="community-grid omni-patch-grid" id="omni-patch-grid"></div>',
-    '    <p class="community-empty omni-empty" id="omni-empty" hidden>No patches here yet. Create a new patch or start from a template.</p>',
+    '    <div class="omni-empty" id="omni-empty" hidden><h3></h3><p></p><div class="starter-templates"></div></div>',
     '  </section>',
     '</div>',
   ].join("");

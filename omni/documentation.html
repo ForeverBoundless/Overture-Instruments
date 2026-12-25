@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="OMNI documentation: build modular sound engines, use MIDI and performance controls, design front panels, record, save and export instruments.">
 <meta name="theme-color" content="#0b0e13">
-<script>(function(){try{var t=localStorage.getItem('overture-theme')==='light'?'light':'dark';document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;}catch(e){document.documentElement.dataset.theme='dark';document.documentElement.style.colorScheme='dark';}})();</script>
+<script>(function(){try{var t=localStorage.getItem('overture-theme')==='dark'?'dark':'light';document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;}catch(e){document.documentElement.dataset.theme='dark';document.documentElement.style.colorScheme='dark';}})();</script>
 <title>OMNI Documentation | Overture Instruments</title>
 <link rel="icon" href="/ui/Logos/OvertureLogo.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -27,13 +27,14 @@
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@5/dist/email.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js" defer></script>
 <script src="/js/shared/contact.js?v=20261029-modalfix" defer></script>
+  <link rel="stylesheet" href="/css/studio.css">
 </head>
 <body class="omni-docs-page">
 <div class="site-noise" aria-hidden="true"></div>
 <header class="site-header" id="top">
   <a class="site-brand" href="/" aria-label="Overture Instruments home">
     <span class="site-brand__mark"><img src="/ui/Logos/OvertureLogo.png" alt="" width="24" height="24"></span>
-    <span class="site-brand__wordmark">OVERTURE INSTRUMENTS</span>
+    <span class="site-brand__wordmark">Overture Instruments</span>
   </a>
   <nav class="main-nav" id="main-nav" aria-label="Main navigation">
     <a href="/about">About</a>
@@ -88,7 +89,8 @@
           <strong>One engine, two ways to work.</strong>
           Front-end View does not create a second audio graph. A bound knob, slider, switch or drawbar writes to its selected engine parameter, while keyboards, wheels and pads use OMNI's existing performance APIs.
         </div>
-        <p>OMNI opens in Engine View by default. You can switch workspaces from the centred selector in the editor's top bar. Audio does not start automatically; press <strong>POWER ON</strong> when you are ready to play.</p>
+        <p>OMNI opens in Engine View by default. You can switch workspaces from the centred selector in the editor's top bar. The selected view has a solid background. Use the sun or moon button to switch themes. Overture remembers the setting in this browser.</p>
+        <p>Audio does not start automatically; press <strong>POWER ON</strong> when you are ready to play.</p>
       </section>
 
       <section class="omni-doc-section" id="quick-start" aria-labelledby="quick-start-title">

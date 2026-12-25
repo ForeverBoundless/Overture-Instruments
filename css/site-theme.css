@@ -269,7 +269,7 @@ html[data-theme="light"] .omni-port--cv { background: #087caa !important; }
 html[data-theme="light"] .omni-port--note { background: #18834e !important; }
 
 /* Common content cards, carousels, controls, modal panels and footer. */
-html[data-theme="light"] :is(.library-showcase,.experiments-showcase,.omni-patch-showcase,.about-carousel,.ex-card,.lab-plot,.lab-controls,.lab-explain,.lab-tasks,.lab-diagram,.lab-transport,.omni-guide-card,.omni-tpl,.instrument-tile,.launcher-coming-soon,.contact-modal__panel,.contact-modal__head,.contact-toolbar,.contact-editor__body,.contact-modal__actions) {
+html[data-theme="light"] :is(.library-showcase,.experiments-showcase,.omni-patch-showcase,.about-carousel,.ex-card,.lab-plot,.lab-controls,.lab-explain,.lab-tasks,.lab-diagram,.lab-transport,.omni-guide-card,.omni-tpl,.instrument-tile,.launcher-coming-soon,.contact-modal__panel) {
   border-color: rgba(43,59,78,.15) !important;
   background: linear-gradient(145deg, rgba(250,252,254,.94), rgba(228,234,242,.95)) !important;
   box-shadow: 0 20px 50px rgba(45,60,81,.095), inset 0 1px rgba(255,255,255,.9) !important;
@@ -506,13 +506,6 @@ html[data-theme="light"] .floating-readout {
 }
 html[data-theme="light"] .floating-readout span { color: #627287 !important; }
 html[data-theme="light"] .floating-readout b { color: #333333 !important; }
-html[data-theme="light"] .showcase-cta {
-  color: #333333 !important; border-color: rgba(174,111,19,.24) !important;
-  background: linear-gradient(105deg,rgba(255,224,175,.65),rgba(248,250,252,.96) 46%,rgba(222,232,240,.96)) !important;
-  box-shadow: 0 7px 22px rgba(45,60,81,.07),inset 0 1px #fff !important;
-}
-html[data-theme="light"] .showcase-cta small { color: #69788a !important; }
-html[data-theme="light"] .showcase-cta .showcase-cta__icon { background: rgba(8,124,170,.08) !important; border-color: rgba(8,124,170,.18) !important; }
 html[data-theme="light"] .experiments-note { color: #43566a !important; }
 html[data-theme="light"] .scope-grid {
   border-color: rgba(43,59,78,.15) !important; background-color: #e6edf3 !important;

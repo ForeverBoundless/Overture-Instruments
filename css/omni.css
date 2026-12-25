@@ -1412,6 +1412,27 @@ html[data-theme="light"] .omni-voice-mode__label{color:#627489}
 html[data-theme="light"] .omni-voice-mode__buttons{border-color:rgba(43,59,78,.17);background:rgba(30,55,80,.04)}
 html[data-theme="light"] .omni-voice-mode__button{color:#52667b}
 html[data-theme="light"] .omni-voice-mode__button[aria-pressed="true"]{border-color:rgba(8,127,159,.22);color:#fff;background:linear-gradient(135deg,#159bbb,#087f9f)}
+/* Reserve space for both editing panes instead of floating over the patch. */
+@media (min-width:701px) and (max-width:960px) {
+  .omni-main {
+    grid-template-columns:clamp(154px,21vw,190px) minmax(0,1fr) clamp(214px,27vw,256px);
+  }
+  .omni-main > .omni-inspector {
+    position:relative;
+    inset:auto;
+    width:auto;
+    min-width:0;
+    max-height:none;
+    padding:14px 12px;
+    border:0;
+    border-left:1px solid var(--stroke);
+    border-radius:0;
+    box-shadow:none;
+    backdrop-filter:none;
+  }
+  .omni-main > .omni-library { min-width:0; padding-inline:10px; }
+  .omni-canvas-hud__hint { display:none; }
+}
 .omni-mobile-nav{display:none}
 @media(max-width:700px){
  #omni-root{height:100dvh;min-height:0;max-height:100dvh;overflow:hidden;grid-template-rows:auto minmax(0,1fr) auto}
