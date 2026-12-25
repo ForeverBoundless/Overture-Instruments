@@ -3792,14 +3792,14 @@ html[data-theme="light"] #omni-root .ofp-keyboard__octave-mark {
 #omni-root .ofp-fader__fill {position:absolute;top:50%;height:3px;margin-top:-1.5px;left:calc(10px + (100% - 20px) * var(--ofp-from,0));width:calc((100% - 20px) * var(--ofp-span,0));background:var(--ofp-control-accent);border-radius:2px;pointer-events:none}
 #omni-root .ofp-fader__cap {position:absolute;top:50%;left:calc(10px + (100% - 20px) * var(--ofp-at,0));width:14px;height:22px;transform:translate(-50%,-50%);border:1px solid #d2dce2;border-radius:4px;background:linear-gradient(180deg,#f5f7f8,#aab6bf 48%,#687782);box-shadow:0 2px 4px rgba(0,0,0,.5);pointer-events:none}
 #omni-root .ofp-fader__cap[data-handle="round"],#omni-root .ofp-fader[data-handle="round"] .ofp-fader__cap {width:18px;height:18px;border-radius:50%}
-#omni-root .ofp-fader__cap[data-handle="bar"],#omni-root .ofp-fader[data-handle="bar"] .ofp-fader__cap {width:5px;height:26px;border-radius:2px}
+#omni-root .ofp-fader__cap[data-handle="line"],#omni-root .ofp-fader[data-handle="line"] .ofp-fader__cap {width:5px;height:26px;border-radius:2px}
 #omni-root .ofp-fader__mark {position:absolute;left:calc(10px + (100% - 20px) * var(--ofp-at,0));top:calc(50% - 13px);width:1px;height:6px;background:var(--ofp-control-text);opacity:.6;pointer-events:none}
 #omni-root .ofp-fader.is-vertical {min-height:50px;cursor:ns-resize}
 #omni-root .ofp-fader.is-vertical .ofp-fader__rail {left:50%;right:auto;top:8px;bottom:8px;width:7px;height:auto;margin:0 0 0 -3.5px}
 #omni-root .ofp-fader.is-vertical .ofp-fader__fill {left:50%;width:3px;margin:0 0 0 -1.5px;top:auto;bottom:calc(8px + (100% - 16px) * var(--ofp-from,0));height:calc((100% - 16px) * var(--ofp-span,0))}
 #omni-root .ofp-fader.is-vertical .ofp-fader__cap {left:50%;top:calc(8px + (100% - 16px) * (1 - var(--ofp-at,0)));width:22px;height:13px}
 #omni-root .ofp-fader.is-vertical .ofp-fader__cap[data-handle="round"],#omni-root .ofp-fader.is-vertical[data-handle="round"] .ofp-fader__cap {width:18px;height:18px}
-#omni-root .ofp-fader.is-vertical[data-handle="bar"] .ofp-fader__cap {width:26px;height:5px}
+#omni-root .ofp-fader.is-vertical[data-handle="line"] .ofp-fader__cap {width:26px;height:5px}
 #omni-root .ofp-fader.is-vertical .ofp-fader__mark {left:calc(50% - 14px);top:calc(8px + (100% - 16px) * (1 - var(--ofp-at,0)));width:6px;height:1px}
 #omni-root .ofp-fader:focus-visible,#omni-root .ofp-switch:focus-visible,#omni-root .ofp-segment:focus-visible {outline:2px solid #7de4ff;outline-offset:1px}
 #omni-root .ofp-component--slider .ofp-slider {display:flex;min-height:22px}
@@ -3824,10 +3824,10 @@ html[data-theme="light"] #omni-root .ofp-keyboard__octave-mark {
 #omni-root .ofp-switch[data-orientation="vertical"] .ofp-switch__track::after {transform:translateY(calc(22px * (1 - var(--ofp-position,0))))}
 #omni-root .ofp-switch[data-style="rocker"] .ofp-switch__track {border-radius:4px}
 #omni-root .ofp-switch[data-style="rocker"] .ofp-switch__track::after {border-radius:3px}
-#omni-root .ofp-switch[data-style="toggle"] .ofp-switch__track {height:12px;border-radius:99px}
-#omni-root .ofp-switch[data-style="toggle"] .ofp-switch__track::after {top:-5px}
-#omni-root .ofp-switch[data-style="toggle"][data-orientation="vertical"] .ofp-switch__track {width:12px;height:46px}
-#omni-root .ofp-switch[data-style="toggle"][data-orientation="vertical"] .ofp-switch__track::after {left:-5px}
+#omni-root .ofp-switch[data-style="lever"] .ofp-switch__track {height:12px;border-radius:99px}
+#omni-root .ofp-switch[data-style="lever"] .ofp-switch__track::after {top:-5px}
+#omni-root .ofp-switch[data-style="lever"][data-orientation="vertical"] .ofp-switch__track {width:12px;height:46px}
+#omni-root .ofp-switch[data-style="lever"][data-orientation="vertical"] .ofp-switch__track::after {left:-5px}
 #omni-root .ofp-switch.is-on .ofp-switch__track {border-color:var(--ofp-control-accent)}
 #omni-root .ofp-hardware-button {position:relative;display:flex;align-items:center;justify-content:center;gap:6px}
 #omni-root .ofp-button__lamp {width:7px;height:7px;flex:0 0 auto;border-radius:50%;background:#141b21;box-shadow:inset 0 1px 2px #000}

@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="/css/site-footer.css">
 <link rel="stylesheet" href="/css/site-theme.css?v=20261222-site-nav-r2">
 <link rel="stylesheet" href="/css/site-theme-polish.css?v=20261117-inter-type-r1">
-<link rel="stylesheet" href="/css/omni-documentation.css?v=20261120-omni-docs-r6">
+<link rel="stylesheet" href="/css/omni-documentation.css?v=20261225-omni-docs-r7">
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
 <script src="/js/shared/site-theme.js" defer></script>
@@ -86,7 +86,7 @@
         <p>The instrument has two linked workspaces. <strong>Engine View</strong> is where sound is created: modules live on a patch canvas and connections define how audio, control signals and note events move through the instrument. <strong>Front-end View</strong> is where you design the control panel that a player will use. Its controls can be bound to the same modules and parameters in the engine.</p>
         <div class="omni-doc-callout">
           <strong>One engine, two ways to work.</strong>
-          Front-end View does not create a second audio graph. A bound knob, slider, switch or drawbar writes to its selected engine parameter, while keyboards, wheels and pads use OMNI's existing performance APIs.
+          Front-end View does not create a second audio graph. A bound knob, slider, switch or drawbar writes to its selected engine parameter, meters and screens can follow live signals, and keyboards, wheels and pads use OMNI's existing performance APIs.
         </div>
         <p>OMNI opens in Engine View by default. You can switch workspaces from the centred selector in the editor's top bar. Audio does not start automatically; press <strong>POWER ON</strong> when you are ready to play.</p>
       </section>
@@ -279,35 +279,110 @@
           <ul>
             <li><strong>Component library:</strong> search and browse visual controls. Click an item to insert it, or drag it onto the faceplate.</li>
             <li><strong>Faceplate canvas:</strong> position and resize controls, arrange layers and use layout guides.</li>
-            <li><strong>Inspector and layers:</strong> edit a component's Layout, Style, Behaviour and Binding settings; control visibility, locking and stacking order in the layer list.</li>
+            <li><strong>Inspector and layers:</strong> edit the selected component, and control visibility, locking and stacking order in the layer list.</li>
           </ul>
+        </div>
+        <div class="omni-doc-subsection">
+          <h3>The inspector</h3>
+          <p>Each component type shows only the settings it supports, so the groups you see change with your selection. Some settings appear only when another one needs them.</p>
+          <div class="omni-doc-table-wrap">
+            <table class="omni-doc-table omni-doc-table--stack">
+              <thead><tr><th>Tab</th><th>What you set there</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Layout</strong></td><td>Position and size, label visibility and position, tooltip, clearance, visibility, lock, duplicate, delete, and <em>Reuse and reset</em>.</td></tr>
+                <tr><td><strong>Style</strong></td><td>Colours, materials, borders, spacing and shadow, plus the looks particular to that component, such as pointer shape or meter style.</td></tr>
+                <tr><td><strong>Behaviour</strong></td><td>How the component works: ranges, interaction, modes, positions, content and timing.</td></tr>
+                <tr><td><strong>Binding</strong></td><td>The OMNI module, parameter or macro it controls, the signal or notes it follows, and where its notes are sent.</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
         <div class="omni-doc-subsection">
           <h3>Available components</h3>
-          <p>The palette includes knobs, rotary encoders, sliders, dropdowns, buttons, switches, drawbars, keyboards, pitch and modulation wheels, performance pads, meters, LEDs, LCD/OLED displays, module bays, text labels, section dividers and calibrated dials.</p>
+          <p>A panel can hold up to 100 components.</p>
+          <div class="omni-doc-table-wrap">
+            <table class="omni-doc-table omni-doc-table--stack">
+              <thead><tr><th>Component</th><th>What it does and what you can set</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Knob</strong></td><td>Turns a value. Set range, step, default, response curve, value readout, drag direction (up/down, left/right or circular), sensitivity, detents, centre detent and reverse. Style the pointer, value arc, rotation sweep and scale marks, and choose unipolar or bipolar indication.</td></tr>
+                <tr><td><strong>Dial</strong></td><td>A knob with a calibrated scale. Choose numbered divisions, marks between them, sweep and your own comma-separated scale labels.</td></tr>
+                <tr><td><strong>Rotary encoder</strong></td><td>Turns relatively, with no end stops on the cap. Set detents per turn, change per detent, acceleration, wrap, a push action (restore default, or jump between minimum and maximum) and the position ring.</td></tr>
+                <tr><td><strong>Slider</strong></td><td>Horizontal or vertical fader. Choose whether pressing the track jumps or moves relatively, spring-back, detents, cap style, track fill and scale marks.</td></tr>
+                <tr><td><strong>Nine drawbars</strong></td><td>Nine independent bars with optional snapping to stops 0-8. Set pull direction, default registration, organ or accent cap colours, footage and position numbers.</td></tr>
+                <tr><td><strong>Toggle switch</strong></td><td>Two or three positions, each with its own label and value. Slide, rocker or lever style, either orientation, with an optional spring-back to position 1.</td></tr>
+                <tr><td><strong>Button</strong></td><td>Changes a parameter, plays a note, restores a module’s defaults, stops all notes, or only lights a lamp. Momentary, latching, pulse, select-one-value or step-through behaviour, with separate on and off labels.</td></tr>
+                <tr><td><strong>Dropdown</strong></td><td>Chooses from a list, shown as a drop-down menu, a button row or previous/next buttons.</td></tr>
+                <tr><td><strong>Level meter</strong></td><td>Shows the master output, a module output, a parameter or the last note velocity as a bar, LED segments or a needle. Set decibel or linear scale, rise and fall times, peak hold and warning zones.</td></tr>
+                <tr><td><strong>LED indicator</strong></td><td>Lights for audio power, playing notes, a module output, a parameter or another panel control, or stays on or off. Set the condition, colours, steady, blinking or breathing light, shape and size.</td></tr>
+                <tr><td><strong>LCD and OLED screens</strong></td><td>Show custom text, a parameter readout, a parameter list, a level bar or instrument status. OLED screens can also show an oscilloscope or spectrum. Set rows, characters per row, alignment, scrolling, refresh rate and screen colours.</td></tr>
+                <tr><td><strong>Performance pad</strong></td><td>Plays while held, latches, repeats a note or plays a chord. Set velocity, note, MIDI channel, destination and choke group.</td></tr>
+                <tr><td><strong>Keyboard</strong></td><td>One to five octaves with transpose, fixed or position-based velocity, glissando, hold and key labels. It lights keys played elsewhere.</td></tr>
+                <tr><td><strong>Pitch wheel</strong></td><td>Bends up to ±2 semitones and can spring back to centre.</td></tr>
+                <tr><td><strong>Mod wheel</strong></td><td>Sends modulation, or drives a bound parameter.</td></tr>
+                <tr><td><strong>Module bay</strong></td><td>Shows a module’s name, a live strip of up to eight parameters, or a step editor for the Step Sequencer. Double-click can open the module in Engine View.</td></tr>
+                <tr><td><strong>Text label and section divider</strong></td><td>Titles and grouping. Labels offer alignment and typography; dividers can be a single line, double line or box.</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
         <div class="omni-doc-subsection">
-          <h3>Component behaviour</h3>
-          <p>Each component type shows only its own settings, under <strong>Behaviour</strong> and <strong>Style</strong>.</p>
+          <h3>Operate a control</h3>
+          <p>Controls work while you edit and in Test mode. Pressing a control also selects it. To move a component, drag its label or an area that is not a control.</p>
           <ul>
-            <li><strong>Knobs, dials and sliders:</strong> range, default, response curve, units, detents, direction and sensitivity. Drag, use the mouse wheel or arrow keys, and double-click to restore the default. Hold Shift for fine dragging.</li>
-            <li><strong>Encoders:</strong> turn relatively, with steps, acceleration, wrap and a push action.</li>
-            <li><strong>Buttons, switches and selectors:</strong> momentary or latching actions, two or three positions, and dropdown, segmented or stepper selection.</li>
-            <li><strong>Meters, indicators and displays:</strong> follow audio, a parameter, notes or another control. Signal readings need audio powered on. Display text accepts tokens such as <code>{patch}</code>, <code>{note}</code> and <code>{value}</code>.</li>
-            <li><strong>Keyboard and pads:</strong> velocity, MIDI channel, destination, hold, latch, note repeat and chords.</li>
-            <li><strong>Module bays:</strong> show a module name, a live parameter strip or the Step Sequencer editor.</li>
+            <li>Drag a knob, dial or encoder, or a slider or drawbar along its track. Hold <kbd>Shift</kbd> for finer dragging.</li>
+            <li>Use the mouse wheel, or focus a control and use the arrow keys, <kbd>Page Up</kbd> / <kbd>Page Down</kbd>, <kbd>Home</kbd> and <kbd>End</kbd>.</li>
+            <li>Double-click a knob, dial or slider to restore its default.</li>
+            <li>Encoders, mouse-wheel response and double-click reset each have their own settings, so a particular control may be configured differently.</li>
           </ul>
-          <p>Under <strong>Layout → Reuse and reset</strong> you can copy and paste settings, reset a component or save presets. Presets stay in this browser.</p>
         </div>
         <div class="omni-doc-subsection">
           <h3>Bind a control to the engine</h3>
           <ol>
-            <li>Select a component on the faceplate.</li>
-            <li>Open the <strong>Binding</strong> area of the inspector.</li>
-            <li>Choose an OMNI module first, then choose one of that module's compatible parameters.</li>
-            <li>Check the parameter range and LIVE state, then move the control while audio is running to confirm that the engine responds.</li>
+            <li>Select a component on the faceplate and open the <strong>Binding</strong> tab. It opens automatically for a control that still needs a connection.</li>
+            <li>Choose an OMNI module, then one of its compatible parameters. Knobs, dials, sliders, encoders and mod wheels can also bind to a macro.</li>
+            <li>For drawbars or a module bay, choose a module only. Drawbars connect to the nine drawbar settings of an organ module.</li>
+            <li>Check the range and LIVE state, then move the control while audio is running.</li>
           </ol>
-          <p>Unbound visual parts do not change the sound. The panel uses the existing patch and live parameter API; it does not create another audio engine.</p>
+          <p>An unbound control keeps its own value and does not change the sound. If a bound module, parameter or macro is removed, the component is marked with a dashed red outline until you rebind it. The panel uses the existing patch and engine; it does not create a second audio graph.</p>
+        </div>
+        <div class="omni-doc-subsection">
+          <h3>Meters, indicators and screens</h3>
+          <p>Signal readings (meters, scope, spectrum and signal-driven indicators) need <strong>POWER ON</strong>. Screens can also show the control you adjusted most recently for a short time, and can dim or show different text while audio is off.</p>
+          <p>Custom text on screens can include these tokens. Text labels and section headings accept them too, although they have no bound parameter for <code>{value}</code> and <code>{name}</code>.</p>
+          <div class="omni-doc-table-wrap">
+            <table class="omni-doc-table omni-doc-table--stack">
+              <thead><tr><th>Token</th><th>Replaced with</th></tr></thead>
+              <tbody>
+                <tr><td><strong><code>{patch}</code></strong></td><td>The patch name</td></tr>
+                <tr><td><strong><code>{note}</code> / <code>{velocity}</code></strong></td><td>The last note played and its velocity</td></tr>
+                <tr><td><strong><code>{power}</code></strong></td><td>Whether audio is on</td></tr>
+                <tr><td><strong><code>{value}</code> / <code>{name}</code></strong></td><td>The bound parameter’s value and name</td></tr>
+                <tr><td><strong><code>{c:CONTROL LABEL}</code></strong></td><td>The value of the panel control with that label</td></tr>
+                <tr><td><strong><code>{moduleId.param}</code></strong></td><td>A module parameter, for example <code>{flt1.cutoff}</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Some list settings take one entry per line:</p>
+          <ul>
+            <li>Dropdown choices: <code>0 = Soft</code></li>
+            <li>Extra indicator colours: <code>0.8 #ff5544 HOT</code> (threshold, colour, label)</li>
+            <li>Drawbar registration buttons: <code>FULL 888888888</code></li>
+          </ul>
+        </div>
+        <div class="omni-doc-subsection">
+          <h3>Play notes from the panel</h3>
+          <p>Panel keyboards, pads and note buttons use OMNI’s performance engine. Under <strong>Binding</strong>, choose whether notes go to every Keyboard &amp; MIDI module or to one destination. The MIDI channel is set with the component’s other note settings. PANIC releases held and latched notes.</p>
+        </div>
+        <div class="omni-doc-subsection">
+          <h3>Reuse and reset</h3>
+          <p>Under <strong>Layout → Reuse and reset</strong>:</p>
+          <ul>
+            <li><strong>Copy settings</strong> and <strong>Paste settings</strong>. Between components of the same type this copies behaviour and appearance; between different types, appearance only. Connections are never copied by pasting.</li>
+            <li><strong>Reset settings</strong> returns the component’s type-specific settings to those of a new one, keeping its connection.</li>
+            <li><strong>Set to default</strong> returns a control’s value to its default.</li>
+            <li><strong>Presets</strong> save named settings for a component type in this browser. They are not stored in the patch or your account.</li>
+          </ul>
+          <p><strong>Duplicate</strong> makes a copy of any component with its settings and connection.</p>
         </div>
         <div class="omni-doc-subsection">
           <h3>Layout &amp; appearance</h3>
@@ -316,6 +391,10 @@
         <div class="omni-doc-subsection">
           <h3>Arrange the faceplate</h3>
           <p>Use multi-selection to move or edit a group. The Arrange menu provides alignment, distribution and matched dimensions. The layer stack can hide, lock or reorder components. Rulers, grid snapping, guides, safe margins and measurements help with placement; these are editing aids rather than exported faceplate elements.</p>
+        </div>
+        <div class="omni-doc-subsection">
+          <h3>Panels saved earlier</h3>
+          <p>Older front panels load with their previous behaviour, and settings that did not exist yet take defaults. Dragging a knob now moves up and down by default; change <em>Drag direction</em> under Behaviour if you prefer left and right.</p>
         </div>
       </section>
 
@@ -329,11 +408,11 @@
         </div>
         <div class="omni-doc-subsection">
           <h3>Test the live panel</h3>
-          <p>Choose <strong>Test</strong> or <strong>TEST PANEL</strong> to temporarily pause layout editing and interact with the live keyboard, wheels, pads and bound controls. Exit test mode to edit the design again.</p>
+          <p>Choose <strong>Test</strong> or <strong>TEST PANEL</strong> to temporarily pause layout editing and play the panel without moving anything. The Preview window’s controls are live too. Exit test mode to edit the design again.</p>
         </div>
         <div class="omni-doc-subsection">
           <h3>Design Check</h3>
-          <p>Design Check reports components outside the faceplate, controls that are very small, missing labels, invalid or missing engine bindings, and likely overlaps. Review its findings, then adjust the affected controls. It checks layout and bindings; it does not test audio quality or every screen size.</p>
+          <p>Design Check reports components outside the faceplate, controls that are very small, missing labels, controls that need a connection, connections to things that no longer exist, indicators watching a missing control, and likely overlaps. Review its findings, then adjust the affected controls. It checks layout and bindings; it does not test audio quality or every screen size.</p>
         </div>
         <div class="omni-doc-subsection">
           <h3>Preview and export formats</h3>
@@ -377,6 +456,8 @@
               <tr><td>Keyboard octave</td><td><kbd>−</kbd> / <kbd>+</kbd></td></tr>
               <tr><td>Undo / redo</td><td><kbd>Ctrl/⌘ Z</kbd> / <kbd>Ctrl/⌘ Shift Z</kbd></td></tr>
               <tr><td>Select all / copy / paste</td><td><kbd>Ctrl/⌘ A</kbd> / <kbd>C</kbd> / <kbd>V</kbd></td></tr>
+              <tr><td>Copy / paste component settings (Front-end View)</td><td><kbd>Ctrl/⌘ C</kbd> / <kbd>V</kbd></td></tr>
+              <tr><td>Adjust a focused panel control</td><td>Arrow keys, <kbd>Page Up</kbd> / <kbd>Page Down</kbd>, <kbd>Home</kbd> / <kbd>End</kbd></td></tr>
               <tr><td>Duplicate / delete selection</td><td><kbd>Ctrl/⌘ D</kbd> / <kbd>Delete</kbd></td></tr>
               <tr><td>Canvas navigation</td><td>Drag to pan · Scroll to zoom · Fit in the View menu</td></tr>
             </tbody>
@@ -404,7 +485,11 @@
           </details>
           <details>
             <summary>Why doesn't a front-panel control change the sound?</summary>
-            <p>Visual controls are not automatically connected to the engine. Select the component and bind it in Behaviour by choosing a module and one of its compatible parameters. Keyboard, wheel and pad components use the shared performance engine.</p>
+            <p>Visual controls are not automatically connected to the engine. Select the component and open its Binding tab, then choose a module and one of its compatible parameters. A dashed red outline means the bound item no longer exists. Keyboard, pitch wheel and pad components use the shared performance engine.</p>
+          </details>
+          <details>
+            <summary>Why is my meter or screen blank or showing OFF?</summary>
+            <p>Signal readings need <strong>POWER ON</strong>. Then check the component’s source on its Binding tab, and that sound or notes are reaching that source. A screen set to dim while audio is off can also appear empty.</p>
           </details>
           <details>
             <summary>Why didn't my printed PDF appear?</summary>

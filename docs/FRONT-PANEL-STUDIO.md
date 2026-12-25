@@ -35,7 +35,7 @@ Every type shows only the settings it supports. All have a label (on/off, top/bo
 | Rotary encoder | Relative turning, detents per turn, change per detent, acceleration, wrap, push action, position ring |
 | Slider | Orientation, track click (jump or relative), handle shape, fill origin, scale marks, snapping |
 | Drawbars | Nine independent positions, pull direction, 0-8 snapping, footage and number legends, organ or panel colours, saved registrations (`Name 888000000`, one per line) |
-| Switch | Two or three positions with a value and label each; rocker, toggle or slide style; momentary option |
+| Switch | Two or three positions with a value and label each; slide, rocker or lever style; momentary option |
 | Button | Latching or momentary; lamp; drives a parameter, plays a note, resets a module, or stops all notes |
 | Selector | Dropdown, segmented or stepper; custom choice names (`0 = Name`); wrap |
 | Meter | Measures the master output, a module output, a parameter or note velocity; dB or percent; bar, segmented or needle; attack, release, peak hold, warning regions. Power on audio for signal readings |

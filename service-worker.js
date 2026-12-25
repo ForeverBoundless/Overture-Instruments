@@ -1,4 +1,4 @@
-const CACHE = 'overture-shell-v208';
+const CACHE = 'overture-shell-v209';
 const APP_SHELL = [
   '/css/omni-ocean.css?v=20261224-r1',
   '/js/omni-ocean.js?v=20261224-r2',
@@ -27,8 +27,8 @@ const APP_SHELL = [
   '/omni/documentation',
   '/js/omni-launcher.js?v=20261223-panel-r1',
   '/js/omni.js?v=20261223-panel-r1',
-  '/css/omni.css?v=20261223-panel-r1',
-  '/css/omni-documentation.css?v=20261120-omni-docs-r6',
+  '/css/omni.css?v=20261225-panel-r2',
+  '/css/omni-documentation.css?v=20261225-omni-docs-r7',
   '/js/omni/front-panel.js?v=20261223-panel-r1',
   '/js/omni/panel/schema.js?v=20261223-panel-r1',
   '/js/omni/panel/values.js?v=20261223-panel-r1',

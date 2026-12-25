@@ -464,6 +464,17 @@ html[data-theme="light"] .omni-doc-faq details {
   .omni-docs-end-links { align-items: stretch; flex-direction: column; }
   .omni-docs-end-links .community-button { width: 100%; }
 }
+@media (max-width: 560px) {
+  .omni-doc-table.omni-doc-table--stack { min-width: 0; }
+  .omni-doc-table--stack, .omni-doc-table--stack tbody { display: block; }
+  .omni-doc-table--stack thead { display: none; }
+  .omni-doc-table--stack tr, .omni-doc-table--stack td { display: block; }
+  .omni-doc-table--stack tr { border-bottom: 1px solid var(--line); }
+  .omni-doc-table--stack tr:last-child { border-bottom: 0; }
+  .omni-doc-table--stack td { border-bottom: 0; }
+  .omni-doc-table--stack td + td { padding-top: 0; }
+  .omni-doc-table--stack td strong { white-space: normal; }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .omni-docs-nav__links a { transition: none; }
