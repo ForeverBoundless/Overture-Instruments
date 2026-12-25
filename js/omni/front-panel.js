@@ -1705,8 +1705,13 @@ export class FrontPanelEditor {
 
   scaleFaceplate() {
     if (!this.viewport || !this.faceplate || !this.stage || this.el.hidden) return;
-    const availableWidth = Math.max(100, this.viewport.clientWidth - 48);
-    const availableHeight = Math.max(100, this.viewport.clientHeight - 48);
+    const viewportStyle = window.getComputedStyle(this.viewport);
+    const horizontalPadding = (Number.parseFloat(viewportStyle.paddingLeft) || 0) + (Number.parseFloat(viewportStyle.paddingRight) || 0);
+    const verticalPadding = (Number.parseFloat(viewportStyle.paddingTop) || 0) + (Number.parseFloat(viewportStyle.paddingBottom) || 0);
+    const contentWidth = Math.max(0, this.viewport.clientWidth - horizontalPadding);
+    const contentHeight = Math.max(0, this.viewport.clientHeight - verticalPadding);
+    const availableWidth = Math.max(1, contentWidth - 32);
+    const availableHeight = Math.max(1, contentHeight - 32);
     const fitScale = Math.min(1, availableWidth / this.state.width, availableHeight / this.state.height);
     this.currentScale = Math.round(clamp(fitScale * clamp(this.state.zoom ?? 1, .25, 4), 0.18, 4) * 10000) / 10000;
     const scaledWidth = this.state.width * this.currentScale;
@@ -1714,8 +1719,8 @@ export class FrontPanelEditor {
     this.faceplate.style.transform = 'scale(' + this.currentScale + ')';
     this.stage.style.width = scaledWidth + 'px';
     this.stage.style.height = scaledHeight + 'px';
-    this.stage.style.marginLeft = Math.max(16,(this.viewport.clientWidth-scaledWidth)/2) + 'px';
-    this.stage.style.marginTop = Math.max(16,(this.viewport.clientHeight-scaledHeight)/2) + 'px';
+    this.stage.style.marginLeft = Math.max(16, (contentWidth - scaledWidth) / 2) + 'px';
+    this.stage.style.marginTop = Math.max(16, (contentHeight - scaledHeight) / 2) + 'px';
     this.stage.style.marginRight = '16px';
     this.stage.style.marginBottom = '16px';
     if (this.zoomReadout) this.zoomReadout.textContent = Math.round((this.state.zoom || 1) * 100) + '%';
