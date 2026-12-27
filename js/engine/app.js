@@ -485,12 +485,7 @@ class App {
     contrastBtn.className = 'lp-btn';
     contrastBtn.textContent = 'CONTRAST';
     contrastBtn.addEventListener('click', () => document.body.classList.toggle('high-contrast'));
-    const helpBtn = document.createElement('button');
-    helpBtn.className = 'lp-btn';
-    helpBtn.textContent = 'HELP';
-    helpBtn.addEventListener('click', () => this._toggleHelp());
     buttons.appendChild(contrastBtn);
-    buttons.appendChild(helpBtn);
     sec.appendChild(buttons);
     return sec;
   }
@@ -1090,30 +1085,6 @@ class App {
     backdrop.appendChild(modal);
     backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
     document.body.appendChild(backdrop);
-  }
-
-  _toggleHelp() {
-    if (this._helpVisible) {
-      this._helpVisible = false;
-      this._helpBackdrop?.remove();
-      return;
-    }
-    this._helpVisible = true;
-    this._showModal('Help', (body) => {
-      const text = document.createElement('div');
-      text.style.fontSize = '12px';
-      text.style.lineHeight = '1.6';
-      text.innerHTML = `
-        <p><strong>Keyboard:</strong> A W S E D F T G Y H U J K O L P ; ' play notes.</p>
-        <p><strong>Pitch bend:</strong> Tab = up, Left Shift = down. Release to spring back to center.</p>
-        <p><strong>Mod wheel:</strong> Up/Down arrows adjust; stays where you leave it. The LFO section's "TO ..." knobs set a maximum depth - matching the real hardware, that depth is only actually heard once the mod wheel is raised above zero.</p>
-        <p><strong>Octave:</strong> - and + change octave, -3 to +3.</p>
-        <p><strong>Glide:</strong> only occurs when a new key is pressed while another is already held (legato). Releasing all keys resets glide.</p>
-        <p><strong>Knobs:</strong> drag to change, mouse wheel to nudge, double-click to reset, right-click+drag for fine adjustment.</p>
-        <p><strong>MIDI:</strong> auto-connects when a controller is plugged in. Computer keyboard always works too.</p>
-      `;
-      body.appendChild(text);
-    });
   }
 }
 

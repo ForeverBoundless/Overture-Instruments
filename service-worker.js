@@ -1,4 +1,4 @@
-const CACHE = 'overture-shell-v195';
+const CACHE = 'overture-shell-v196';
 const APP_SHELL = [
   '/account',
   '/login',

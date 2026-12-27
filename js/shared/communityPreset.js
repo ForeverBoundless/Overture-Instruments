@@ -480,12 +480,13 @@ const EMULATOR_TOPBAR_INFO = {
     title: 'MOOG SUB 37',
     detail: '37-KEY MONOPHONIC ANALOG SYNTHESIZER',
     help: {
-      summary: 'The Sub 37 is a two-oscillator mono synth with a ladder filter, modulation, an arpeggiator and a step sequencer. Its paraphonic mode can sound two notes at once while sharing parts of the signal path.',
+      summary: 'The Sub 37 is a two-oscillator synth with a ladder filter, two modulation busses, an arpeggiator and a 64-step sequencer. DUO MODE, in the output section, lets it sound two notes at once.',
       sections: [
-        ['Play notes', 'Use the on-screen keyboard, a MIDI keyboard, or the computer keys A W S E D F T G Y H U J K O L P ; and apostrophe. Hold a key to sustain the note; release it to end the note.'],
-        ['Shape the sound', 'Set oscillator waveforms and levels in the oscillator area, then shape brightness and movement with the mixer, ladder filter, envelopes and modulation controls. The filter cutoff and resonance are good starting points.'],
-        ['Performance', 'Use the pitch and modulation wheels for expressive control. The arpeggiator and step sequencer have their own rate, pattern and clock-sync settings. MIDI clock can drive synced playback.'],
-        ['MIDI', 'MIDI note input, pitch bend, mod wheel, sustain, program changes and MIDI clock are supported. Connect a controller before playing; audio must be powered on separately.']
+        ['Play notes', 'Power on the instrument first; browsers do not allow sound until you do. Use the on-screen keyboard, a MIDI keyboard or your computer keyboard. Computer keys A W S E D F T G Y H U J K O L P ; \' play notes and - / = shift their octave. Tab bends up, Left Shift bends down, and the Up and Down arrows move the mod wheel. KB OCT - and + also shift the octave.'],
+        ['Shape the sound', 'Set the oscillators and mixer, then the ladder filter and its slope, and the filter and amplifier envelopes (delay, attack, hold, decay, sustain, release, with optional LOOP). Each MOD bus sends a source to a destination by a set amount. Drag a knob up or down, right-drag for fine adjustment, use the mouse wheel to nudge it, or double-click to reset it.'],
+        ['Arpeggiator', 'Turn ON, choose a pattern, rate and range, and use LATCH to keep it running after you let go. SYNC follows MIDI clock.'],
+        ['Sequencer', 'Select a step, turn on REC and play notes to fill steps in order. REST and TIE change the selected step, CLEAR empties the sequence, PAGE moves through the 64 steps and PLAY runs it.'],
+        ['Programs and MIDI', 'Choose a program from the BANK / PRESET list; INIT resets the panel. MIDI notes, pitch bend, mod wheel, sustain, volume, program changes, controller messages and clock are supported.']
       ]
     }
   },
@@ -493,12 +494,14 @@ const EMULATOR_TOPBAR_INFO = {
     title: 'NORD C2D',
     detail: 'DUAL-MANUAL COMBO ORGAN',
     help: {
-      summary: 'The C2D has two independent 61-key manuals and four organ models: B3, Vox, Farfisa and Pipe. The drawbar field holds Swell A and B, Pedal, and Great A and B.',
+      summary: 'The C2D has two 61-key manuals, a drawbar field, four organ models (B3, Vox, Farfisa and Pipe) and an optional 25-note pedalboard.',
       sections: [
-        ['Play the manuals', 'Click either on-screen keyboard. On your computer, the upper manual uses Q 2 W 3 E R 5 T 6 Y 7 U I 9 O 0 P [ = ], while the lower manual uses Z S X D C V G B H N J M , L . ; /.'],
-        ['Choose an organ', 'Use ORGAN MODEL to switch between B3, VOX, FARF and PIPE. The drawbars relabel for each model, and the Pipe model swaps them for stops and couplers. DRWB A and DRWB B beside each keyboard choose the sounding drawbar set.'],
-        ['Performance controls', 'VIB / CHORUS has VIBRATO V1 to V3 and CHORUS C1 to C3; APPLY TO switches it on or off for the UPPER and LOWER manuals. ROTOR SPEAKER offers STOP, SLOW and FAST. PERCUSSION (B3, Swell B set) has ON, SOFT, FAST and THIRD. REVERB and OVERDRIVE have knobs and on/off buttons. PEDAL shows the pedal keys and TO GREAT plays the pedal drawbars from the lower manual.'],
-        ['MIDI', 'Connect a controller to play notes. Sustain, expression, volume, program changes and the mod-wheel rotary switch are supported.']
+        ['Play the manuals', 'Power on the instrument first; browsers do not allow sound until you do. Click either on-screen keyboard. On your computer the upper manual uses Q 2 W 3 E R 5 T 6 Y 7 U I 9 O 0 P [ = ] and the lower manual uses Z S X D C V G B H N J M , L . ; /. Each manual has OCTAVE buttons.'],
+        ['Organ models and drawbars', 'Choose B3, VOX, FARF or PIPE under ORGAN MODEL. The drawbars relabel to match, and Pipe uses stops and couplers. DRWB A and DRWB B choose which set sounds on each manual.'],
+        ['Effects and performance', 'VIB / CHORUS offers V1 to V3 and C1 to C3, applied to the upper or lower manual. ROTOR SPEAKER has STOP, SLOW and FAST. PERCUSSION works with the B3 Swell B set, and the SYSTEM box sets B3 crosstalk and key click. REVERB and OVERDRIVE each have a knob and ON button.'],
+        ['Pedals', 'PEDAL shows the pedalboard. TO GREAT plays the pedal drawbars from the bottom of the lower manual.'],
+        ['MIDI', 'Channel 1 plays the upper manual and channel 2 the lower. Channel 3 plays the pedals when PEDAL is on, or the lower manual when TO GREAT is engaged. Notes on other channels are ignored. Sustain, expression, volume, program number and the mod wheel (rotor slow or fast) are recognised.'],
+        ['Programs', 'DOWN and UP step the program number but do not load a different registration. STORE is locked by memory protect.']
       ]
     }
   },
@@ -508,7 +511,7 @@ const EMULATOR_TOPBAR_INFO = {
     help: {
       summary: 'The DX7 builds sounds with frequency modulation (FM). Six operators act as carriers or modulators, and one of 32 algorithms decides how they connect. The panel works like the real one: a few mode switches change what the 32 numbered switches do.',
       sections: [
-        ['Play notes and voices', 'Use the on-screen keys, a MIDI controller, or the computer keys A through apostrophe. Press MEMORY SELECT INTERNAL or CARTRIDGE, then a numbered switch, to call up one of 32 voices.'],
+        ['Play notes and voices', 'Use the on-screen keys, a MIDI controller, or the computer keys A through apostrophe (- / = shift their octave, Tab and Left Shift bend, the Up and Down arrows move the mod wheel, and Esc stops all notes). Press MEMORY SELECT INTERNAL or CARTRIDGE, then a numbered switch, to call up one of 32 voices.'],
         ['Edit a voice', 'Press EDIT/COMPARE, then a switch to choose the parameter named in violet above it. Press it again to step through parameters that share a switch. Set the value with DATA ENTRY or NO and YES. Switches 1 to 6 turn operators on and off, OPERATOR SELECT picks the operator being edited, and EDIT/COMPARE again plays the unedited voice.'],
         ['Function settings', 'Press FUNCTION, then a switch to use the brown legend under it: tuning, poly or mono, pitch bend, portamento, MIDI channel, controller ranges and destinations, edit recall, voice init and cartridge save or load.'],
         ['Store and name', 'Memory protect is on at start-up: press a MEMORY PROTECT switch, then NO. To store, press STORE, MEMORY SELECT, then a number. To copy an envelope, press STORE while editing, then an operator number. To name a voice, choose switch 32, press EDIT/COMPARE once to type characters and again to finish.'],
@@ -520,12 +523,12 @@ const EMULATOR_TOPBAR_INFO = {
     title: 'ROLAND TR-808',
     detail: 'STEP-PROGRAMMABLE RHYTHM COMPOSER',
     help: {
-      summary: 'The TR-808 is a drum machine rather than a pitched keyboard. Build a rhythm by placing hits on the step grid, then shape each drum voice and set the pattern tempo.',
+      summary: 'The TR-808 is a drum machine. Build a pattern on the step grid, shape each drum voice and set the tempo.',
       sections: [
-        ['Enter a pattern', 'Choose a step on a drum lane to toggle its hit. Use the pattern-length controls to work with 16 or 32 steps. The active step follows the sequencer during playback.'],
-        ['Shape the kit', 'Select a drum lane and adjust its available voice controls. Use the lane’s instrument/variant choices for the alternate sounds, and adjust accent and master level to balance the pattern.'],
-        ['Transport and tempo', 'Press Space to start or stop playback. Set TEMPO to change the pattern speed. MIDI Start, Continue, Stop and clock messages can control synced playback.'],
-        ['MIDI', 'The TR-808 accepts the General MIDI drum-note map, MIDI transport and MIDI volume. Connect a controller or sequencer to trigger sounds externally.']
+        ['Enter a pattern', 'Click a step to add or remove a hit, or Shift-click for an accented hit. The AC row accents a whole step. Turn on 32 STEPS to use BAR 2. COPY 1 → 2, CLEAR BAR and CLEAR ALL edit the pattern.'],
+        ['Shape the kit', 'Adjust each drum\'s level and voice controls. The instrument switch on some drums selects the alternate sound, such as a conga for a tom. Press ▶ or a lane name to audition it.'],
+        ['Transport', 'Power on the instrument first; browsers do not allow sound until you do. START or Space starts and stops, CONTINUE resumes, and Esc stops. TEMPO ranges from 40 to 300 BPM.'],
+        ['Patterns and MIDI', 'Choose from the PRESET list. SAVE, RENAME, DELETE, EXPORT and IMPORT manage your own entries, which are kept in this browser. PANIC stops stuck notes. MIDI plays the General MIDI drum notes (high velocity adds accent), and MIDI Start, Stop, Continue and volume are recognised. MIDI clock does not set the tempo.']
       ]
     }
   },
@@ -533,38 +536,42 @@ const EMULATOR_TOPBAR_INFO = {
     title: 'OBERHEIM OB-Xa',
     detail: 'DUAL-TIMBRE POLYPHONIC ANALOG SYNTHESIZER',
     help: {
-      summary: 'The OB-Xa combines two oscillators per voice with a classic analog filter and envelope controls. It can run as a single full keyboard, split the keyboard, or layer two timbres.',
+      summary: 'The OB-Xa is a two-oscillator polysynth with two timbres. It can run as one full keyboard, split the keyboard, or layer both timbres.',
       sections: [
-        ['Play notes', 'Use the on-screen keyboard, a MIDI keyboard, or the computer keys A W S E D F T G Y H U J K O L P ; and apostrophe. The on-screen keyboard covers the available playing range.'],
-        ['Choose a voice mode', 'FULL uses one timbre across the keyboard. SPLIT assigns timbres to opposite keyboard zones, and DOUBLE layers both timbres. Choose the voice count and unison options in the global controls.'],
-        ['Edit timbres', 'Select TIMBRE A or B before changing its oscillator, pulse-width, filter, envelope and LFO settings. The layer selector determines which sound you are editing.'],
-        ['MIDI', 'MIDI note input, pitch bend, modulation, sustain and program changes are supported. The master and voice-mode settings affect the whole instrument.']
+        ['Play notes', 'Power on the instrument first; browsers do not allow sound until you do. Use the 61-key on-screen keyboard, a MIDI keyboard or your computer keyboard. Computer keys A W S E D F T G Y H U J K O L P ; \' play notes and - / = shift their octave. Tab bends up, Left Shift bends down, the Up and Down arrows move the mod wheel, and Esc stops all notes.'],
+        ['Voice modes', 'Choose FULL, SPLIT or DOUBLE under KEYBOARD MODE, with 4, 6 or 8 voices. Set SPLIT POINT and the lower and upper balance, and use UNISON to stack voices. EDIT TIMBRE picks which timbre the sound controls change.'],
+        ['Modulation and hold', 'The LFO and modulation panel route movement to pitch, filter and pulse width. In SPLIT or DOUBLE, choose which voice bank responds. To capture a chord, turn HOLD / CAPTURE on, play and release it, then turn HOLD off and use CHORD MEMORY.'],
+        ['Programmer', 'Pick a GROUP and PROGRAM, then LOAD or WRITE. MANUAL returns to the live panel, and MEMORY PROTECT blocks writing. Split and double memories have their own RECALL and WRITE.'],
+        ['Controls and MIDI', 'Drag a knob up or down, right-drag for fine adjustment, use the mouse wheel to nudge it, or double-click to reset it. MIDI notes, pitch bend, mod wheel, sustain, program changes and controllers for cutoff, resonance, volume and hold are supported.']
       ]
     }
   },
   'udo-super-8': {
     title: 'UDO SUPER 8',
-    detail: 'EIGHT-VOICE HYBRID POLYSYNTH',
+    detail: '16-VOICE HYBRID POLYSYNTH',
     help: {
-      summary: 'The Super 8 combines digital oscillators with an analog-style signal path and a performance-focused control surface. Use its layer and voice controls to move between single sounds and more complex combinations.',
+      summary: 'The Super 8 is a two-layer, 16-voice synth with two digital oscillators, analog-style filtering, effects, an 8 × 8 modulation matrix, an arpeggiator and a 64-step sequencer.',
       sections: [
-        ['Play notes', 'Play the 61-note on-screen keyboard or connect a MIDI keyboard. The computer-keyboard note row is A W S E D F T G Y H U J K O L P ; and apostrophe.'],
-        ['Shape a patch', 'Work through the oscillator, mixer, filter, envelope and modulation sections. The controls update the sound as you adjust them; use the display to check the current value or mode.'],
-        ['Layers and performance', 'Select the active layer before editing its sound. The performance controls, modulation sources and sequencer provide movement beyond a held keyboard note. Use the on-screen bender for expressive pitch and modulation changes.'],
-        ['MIDI', 'The Super 8 receives MIDI notes and performance data through its MIDI input. Connect a controller and power on the audio engine before playing.']
+        ['Play notes', 'Power on the instrument first; browsers do not allow sound until you do. Use the on-screen keys (drag on a held key for pressure), a MIDI keyboard or your computer keyboard. Computer keys A W S E D F T G Y H U J K O L P ; \' play notes, plus ] and \\. - / = shift their octave, and Esc stops all notes.'],
+        ['Layers and voices', 'Pick UPPER or LOWER to choose which layer the controls edit. KEYBOARD sets SINGLE, DUAL or SPLIT, with a SPLIT KEY. VOICE ASSIGN chooses solo, legato or poly modes and unison; BINAURAL and MPE are alongside.'],
+        ['Shape a patch', 'Work across the oscillators, mixer, filter, VCA, envelopes, LFOs and effects. The readout below the panel names the control you are moving. For knobs and faders, use the mouse wheel to nudge and double-click to reset.'],
+        ['Modulation and bender', 'MOD ASSIGN opens the matrix: pick a source 1 to 8, a destination A to H, then set MOD AMOUNT. Drag the bender pad sideways for pitch and vertically for pressure.'],
+        ['Sequencer and arpeggiator', 'TRACK chooses what a step button edits: step, slide, accent, rest or gate length. Use the page buttons for steps 17 to 64, PLAY to run, RECORD NOTES to play steps in, and SEQ SLOT to store or load. ARP ON starts the arpeggiator.'],
+        ['Saving and MIDI', 'Save performance keeps both layers and Save layer keeps one, in this browser. Load waves imports your own .wav files. MIDI notes, pitch bend, mod wheel, aftertouch, sustain, expression, program changes and clock are supported.']
       ]
     }
   },
   'sequential-pro-3': {
     title: 'SEQUENTIAL PRO 3',
-    detail: 'THREE-OSCILLATOR MONOPHONIC SYNTHESIZER',
+    detail: 'THREE-OSCILLATOR MONO / PARAPHONIC SYNTHESIZER',
     help: {
-      summary: 'The Pro 3 is a mono synth with three oscillators, multiple filter types, modulation routing, effects, an arpeggiator and a multitrack sequencer.',
+      summary: 'The Pro 3 is a synth with three oscillators, three filter models, four envelopes, three LFOs, a 32-route modulation matrix, effects, an arpeggiator and a sequencer. It plays mono or three-note paraphonic.',
       sections: [
-        ['Play notes', 'Use the on-screen keybed or a MIDI controller. The computer-keyboard note row is A W S E D F T G Y H U J K O L P ; and apostrophe. The Pro 3 is monophonic, so overlapping notes follow its selected priority and glide behaviour.'],
-        ['Create a sound', 'Start with oscillator levels and waveforms, then set the filter type, cutoff and resonance. Shape the filter and amplifier with their envelopes; use the LFOs and modulation matrix to add movement.'],
-        ['Sequence and effects', 'Enable the arpeggiator or sequencer to create repeating patterns. The sequencer can target notes or synthesis parameters. FX 1 and FX 2 provide separate effect stages.'],
-        ['MIDI', 'MIDI note input and the shared performance controls are available. MIDI clock can be used by tempo-synced functions; power on the synth before playing.']
+        ['Play notes', 'Power on the instrument first; browsers do not allow sound until you do. Use the on-screen keys (drag on a held key for aftertouch), a MIDI controller or your computer keyboard. Computer keys A W S E D F T G Y H U J K O L P ; \' play notes, plus ] and \\. - / = shift their octave, and Esc stops all notes. Use the Pitch and Mod wheels and the Touch strip for expression.'],
+        ['Create a sound', 'Set the oscillators and mixer, choose PROPHET-6, LADDER or STATE VAR filtering, then shape the envelopes and LFOs. MOD MATRIX opens the routing list. Drag knobs (Shift for fine), use the mouse wheel, or double-click to reset.'],
+        ['Arpeggiator and sequencer', 'Turn the arpeggiator On and use Latch to hold it. For the sequencer, pick a track and phrase, toggle steps or use Record to play notes in, then press Play. Tracks 4 to 16 can modulate a chosen destination.'],
+        ['Programs and extras', 'Turn the Bank and Program dials to browse, and use Write or Save program to keep a sound in this browser. Load wavetable imports a .wav file. Store A and Store B, then move Morph to blend them.'],
+        ['MIDI', 'MIDI notes, pitch bend, mod wheel, aftertouch, sustain, program changes, clock and transport are supported.']
       ]
     }
   },
@@ -572,12 +579,12 @@ const EMULATOR_TOPBAR_INFO = {
     title: 'MOOG LITTLE PHATTY',
     detail: '37-KEY ANALOG MONOPHONIC SYNTHESIZER',
     help: {
-      summary: 'The Little Phatty is a hands-on mono synth. Its signal path runs from two oscillators through the mixer and filter to the amplifier.',
+      summary: 'The Little Phatty is a monophonic synth. Its signal runs from two oscillators through the mixer and filter to the amplifier.',
       sections: [
-        ['Play notes', 'Use the on-screen keyboard or the computer keys A W S E D F T G Y H U J K O L P ; and apostrophe. The keyboard is monophonic. Use - and = to shift the computer-keyboard octave, from three octaves down to three up.'],
-        ['Pitch and modulation', 'Tab bends pitch up and Left Shift bends down; release the key to return to centre. The Up and Down arrows adjust the mod wheel. The modulation amount is set in the LFO section and is brought in with the mod wheel.'],
-        ['Shape the sound', 'Set oscillator waveforms and levels, then adjust filter cutoff and resonance. The filter and amplifier envelopes control the sound over time. Glide is heard when you play legato, pressing a new note before releasing the previous one.'],
-        ['Controls and MIDI', 'Drag knobs to change them, use the mouse wheel for small adjustments, double-click to reset, or right-drag for fine control. A connected MIDI keyboard can play notes and send pitch bend, mod wheel, sustain and other supported controller data.']
+        ['Play notes', 'Power on the instrument first; browsers do not allow sound until you do. Use the on-screen keyboard, a MIDI keyboard or your computer keyboard. Computer keys A W S E D F T G Y H U J K O L P ; \' play notes. - and = shift the octave, up to three each way.'],
+        ['Pitch and modulation', 'Tab bends up and Left Shift bends down, returning to centre on release. The Up and Down arrows move the mod wheel, which stays where you leave it. The LFO section\'s TO controls set the maximum depth, heard only when the wheel is raised.'],
+        ['Shape the sound', 'Set oscillator waves and levels, filter cutoff and resonance, and the filter and amplifier envelopes. Glide is heard when you play a new note while still holding the previous one.'],
+        ['Controls and MIDI', 'Drag a knob up or down, right-drag for fine adjustment, use the mouse wheel to nudge it, or double-click to reset it. A connected MIDI controller can play notes and send pitch bend, mod wheel, sustain, program changes and controller messages.']
       ]
     }
   },
@@ -585,12 +592,12 @@ const EMULATOR_TOPBAR_INFO = {
     title: 'MELLOTRON M400',
     detail: 'THREE-TRACK TAPE-REPLAY KEYBOARD',
     help: {
-      summary: 'The M400 plays recorded tape sounds rather than synthesizing oscillators. Choose a tape frame, select one of its three tracks, and play the keyboard.',
+      summary: 'The M400 plays tape-style recordings rather than oscillators. Choose a tape frame and one of its three tracks, then play.',
       sections: [
-        ['Choose a tape sound', 'Select one of the installed tape frames. Each frame contains three sounds; choose TRACK A, B or C to select the sound that plays. The monitor shows the selected sound and track.'],
-        ['Play notes', 'Use the on-screen keyboard or a MIDI keyboard. The playable range is G2-F6. The tape recordings have a finite playback length, so a held key does not loop indefinitely.'],
-        ['Tone and pitch', 'VOLUME controls output level, TONE changes the brightness, and PITCH shifts the tape playback speed and pitch. Save a frame registration when you want to keep your selection.'],
-        ['MIDI', 'MIDI note input, program changes and supported controller messages are available when a controller is connected.']
+        ['Choose a sound', 'Pick an INSTALLED FRAME and track A, B or C. The tape head monitor shows the current sound.'],
+        ['Play notes', 'Power on the instrument first; browsers do not allow sound until you do. The on-screen keyboard runs from G2 to F6. A MIDI keyboard or your computer keyboard also works. Computer keys A W S E D F T G Y H U J K O L P ; \' play notes, - / = shift their octave, and Esc stops all notes. Each note lasts about 8 seconds, so a held key does not loop.'],
+        ['Tone and pitch', 'VOLUME sets level, TONE sets brightness and PITCH changes tape speed. Drag a knob up or down, right-drag for fine adjustment, use the mouse wheel to nudge it, or double-click to reset it.'],
+        ['Registrations and MIDI', 'Choose from the PRESET list. SAVE, RENAME, DELETE, EXPORT and IMPORT manage your own entries, which are kept in this browser. PANIC stops stuck notes. MIDI notes, pitch bend, program changes, volume (CC7) and tone (CC74) are recognised. The sustain pedal has no effect.']
       ]
     }
   },
@@ -598,12 +605,12 @@ const EMULATOR_TOPBAR_INFO = {
     title: 'HOHNER CLAVINET D6',
     detail: 'ELECTROMECHANICAL CLAVINET EMULATOR',
     help: {
-      summary: 'The Clavinet D6 models its string and pickup system, pickup switching, tone controls and external pedal effects. It responds like a struck, muted electric keyboard.',
+      summary: 'The Clavinet D6 models struck strings, two pickups, four tone filters, a damper and a separate effects pedalboard.',
       sections: [
-        ['Play notes', 'Use the on-screen keyboard or connect a MIDI keyboard. The computer-keyboard note row is A W S E D F T G Y H U J K O L P ; and apostrophe.'],
-        ['Pickups and tone', 'The A/B switch selects pickup or phase character; C/D selects single or combined pickup behaviour. Use the tone controls to shape the bright, percussive string sound.'],
-        ['Pedalboard', 'The effects are separate from the keyboard. Enable the pedalboard, then switch individual effects and adjust their controls. Try compressor, wah, phaser, chorus and other available pedals in different orders/settings.'],
-        ['MIDI', 'MIDI note input and supported performance controls are available. The on-screen keys and MIDI controller play the same instrument sound.']
+        ['Play notes', 'Power on the instrument first; browsers do not allow sound until you do. Use the 60-note on-screen keyboard, a MIDI keyboard or your computer keyboard. Computer keys A W S E D F T G Y H U J K O L P ; \' play notes, - / = shift their octave, and Esc stops all notes.'],
+        ['Pickups, tone and damper', 'The A/B and C/D switches combine to select the pickup setting. The four tone rockers can be used together. The DAMPER slider mutes the strings.'],
+        ['Pedalboard', 'BOARD ON enables the chain, and each pedal has its own switch and controls. The order is fixed: compressor, overdrive, wah, phaser, chorus, spring reverb.'],
+        ['Programs and MIDI', 'Choose from the PRESET list. SAVE, RENAME, DELETE, EXPORT and IMPORT manage your own entries, which are kept in this browser. PANIC stops stuck notes. MIDI notes, pitch bend, sustain, program changes, volume (CC7) and damper (CC74) are recognised.']
       ]
     }
   },
@@ -611,12 +618,12 @@ const EMULATOR_TOPBAR_INFO = {
     title: 'OBERHEIM EIGHT VOICE',
     detail: 'EIGHT-VOICE SEM POLYSYNTH',
     help: {
-      summary: 'The Eight Voice brings together eight SEM-style synthesizer voices. Each voice has its own oscillator and filter settings, with global controls for the shared performance and modulation behaviour.',
+      summary: 'The Eight Voice combines eight SEM-style voices, each with two oscillators and a state-variable filter, plus shared envelope and LFO controls.',
       sections: [
-        ['Play notes', 'Use the on-screen keyboard or a MIDI controller. The computer-keyboard note row is A W S E D F T G Y H U J K O L P ; and apostrophe.'],
-        ['Global sound', 'Use the oscillator mix, state-variable filter, envelope, LFO and master controls to set the overall character. The global settings provide a starting point for all eight SEMs.'],
-        ['Individual voices', 'Open each voice section to adjust that SEM independently, including its level, pan, tuning, oscillator balance and filter response. Small differences between voices can make the combined sound wider.'],
-        ['MIDI', 'MIDI note input, pitch bend, modulation, sustain and program changes are supported. Power on the instrument before expecting audio.']
+        ['Play notes', 'Power on the instrument first; browsers do not allow sound until you do. Use the on-screen keyboard, a MIDI controller or your computer keyboard. Computer keys A W S E D F T G Y H U J K O L P ; \' play notes and - / = shift their octave. Tab bends up, Left Shift bends down, the Up and Down arrows move the mod wheel, and Esc stops all notes.'],
+        ['Global sound', 'Moving the global VCO mix or waveform, filter cutoff, resonance, envelope amount or response control sets all eight voices, replacing their individual values. Set the global sound first.'],
+        ['Individual voices', 'Each voice panel then adjusts one SEM: level, pan, fine tune, filter and oscillator settings. Small differences between voices widen the sound.'],
+        ['Controls, programs and MIDI', 'Drag a knob up or down, right-drag for fine adjustment, use the mouse wheel to nudge it, or double-click to reset it. Choose from the PRESET list. SAVE, RENAME, DELETE, EXPORT and IMPORT manage your own entries, which are kept in this browser. PANIC stops stuck notes. MIDI notes, pitch bend, mod wheel, sustain, program changes and controllers for volume, cutoff and resonance are supported.']
       ]
     }
   },
@@ -624,12 +631,13 @@ const EMULATOR_TOPBAR_INFO = {
     title: 'ROLAND JUNO-106',
     detail: 'SIX-VOICE DCO POLYSYNTH',
     help: {
-      summary: 'The Juno-106 is a six-voice analog-style polysynth with a digitally controlled oscillator, filter, amplifier, modulation and its characteristic stereo chorus.',
+      summary: 'The Juno-106 is a six-voice polysynth with one DCO per voice, high-pass and low-pass filters, an ADSR envelope and stereo chorus.',
       sections: [
-        ['Play notes', 'Use the on-screen keyboard, a MIDI keyboard or the computer-keyboard note row A W S E D F T G Y H U J K O L P ; and apostrophe. The instrument can play multiple notes at once.'],
-        ['Shape the tone', 'Use the DCO controls for waveform balance and pulse width. The high-pass filter, low-pass filter and envelope amount shape the tone; the VCA and ADSR controls shape its volume over time.'],
-        ['Chorus and performance', 'Choose OFF, CHORUS I or CHORUS II for the stereo chorus. Adjust LFO, portamento and bender settings for movement and expression.'],
-        ['MIDI', 'MIDI note input, pitch bend, mod wheel, sustain, program change and supported controller messages are available.']
+        ['Play notes', 'Power on the instrument first; browsers do not allow sound until you do. Use the on-screen keyboard, a MIDI keyboard or your computer keyboard. Computer keys A W S E D F T G Y H U J K O L P ; \' play notes and - / = shift their octave. Tab bends up, Left Shift bends down, the Up and Down arrows move the mod wheel, and Esc stops all notes.'],
+        ['Shape the tone', 'Set RANGE, PULSE, SAW, sub and noise, then the HPF, VCF and ENV sliders. VCA follows the envelope or a simple gate. Choose chorus OFF, I or II. Double-click a slider to reset it.'],
+        ['Bender and portamento', 'Move the bender lever sideways to bend, or push it back for LFO vibrato. The DCO, VCF and LFO sliders set its effect. PORTAMENTO ON enables glide.'],
+        ['Patch memory', 'Press a BANK then a NUMBER to load a patch; empty slots say so. WRITE saves your sound. Choose from the PRESET list. SAVE, RENAME, DELETE, EXPORT and IMPORT manage your own entries, which are kept in this browser. PANIC stops stuck notes.'],
+        ['MIDI', 'MIDI notes, pitch bend, mod wheel, sustain, program changes and controllers for volume, cutoff, resonance and portamento are supported.']
       ]
     }
   },
@@ -637,13 +645,13 @@ const EMULATOR_TOPBAR_INFO = {
     title: 'KORG MS-20',
     detail: 'SEMI-MODULAR MONOPHONIC SYNTHESIZER',
     help: {
-      summary: 'The MS-20 is a monophonic semi-modular synth. Its normalled signal path works without patch cables, while the patch bay lets you route audio and control voltages manually.',
+      summary: 'The MS-20 is a monophonic semi-modular synth. It sounds without cables, and the patch panel lets you reroute audio and control signals. The lowest held note has priority.',
       sections: [
-        ['Play notes', 'Use the on-screen keyboard, a MIDI controller, or the computer-keyboard note row A W S E D F T G Y H U J K O L P ; and apostrophe. The MS-20 plays one note at a time.'],
-        ['Shape the sound', 'Start with the VCO controls, mixer, high-pass and low-pass filters, and the envelope generators. Try moving the filter cutoff and resonance while holding a note.'],
-        ['Use the patch bay', 'Drag from an output jack to a compatible input jack to create a cable. Cables replace or supplement the normalled routing depending on the jack. Use REMOVE ALL CABLES to clear the patch bay and return to the default signal path.'],
-        ['External signal processor', 'The ESP section can track incoming audio and derive control signals. Microphone-based pitch tracking requires microphone permission and a clear monophonic source; it is separate from normal keyboard playing.'],
-        ['MIDI', 'MIDI note input, pitch bend, modulation, sustain and program changes are supported.']
+        ['Play notes', 'Power on the instrument first; browsers do not allow sound until you do. Use the on-screen keyboard, a MIDI controller or your computer keyboard. Computer keys A W S E D F T G Y H U J K O L P ; \' play notes and - / = shift their octave. Tab bends up, Left Shift bends down, the Up and Down arrows move the mod wheel, and Esc stops all notes.'],
+        ['Shape the sound', 'Set both VCOs and the mixer, then the high-pass and low-pass filters and two envelope generators. Drag a knob (Shift or right-drag for fine), use the mouse wheel, or double-click to reset.'],
+        ['Patch cables', 'Drag from an output jack to an input jack, or click one then the other. Click a cable to remove it, or press REMOVE ALL CABLES. Jacks marked EXTRA are Overture additions.'],
+        ['External signal processor', 'SIGNAL IN (MIC) feeds your microphone in after you grant permission. PITCH TO CV tracks a clear single note; patch its output to the oscillators or load ESP Processing.'],
+        ['Patches and MIDI', 'Choose from the PRESET list. SAVE, RENAME, DELETE, EXPORT and IMPORT manage your own entries, which are kept in this browser. PANIC stops stuck notes. MIDI notes, pitch bend, mod wheel, program changes and controllers for volume, cutoff and peak are supported.']
       ]
     }
   }
@@ -657,19 +665,6 @@ function createEmulatorHelpButton(actions, instrumentId) {
   help.type = 'button';
   help.className = 'oi-emulator-topbar__help';
   help.textContent = 'HELP';
-
-  // The Little Phatty already has a help control with its own complete guide.
-  // Move that existing control into the shared toolbar rather than adding a
-  // second Help button or duplicating the same window.
-  if (instrumentId === 'little-phatty') {
-    const existing = [...document.querySelectorAll('.little-phatty-body button.lp-btn')]
-      .find((button) => button.textContent.trim().toUpperCase() === 'HELP');
-    if (existing) {
-      existing.className = 'oi-emulator-topbar__help';
-      actions.appendChild(existing);
-      return existing;
-    }
-  }
 
   help.addEventListener('click', () => {
     let dialog = document.querySelector('.oi-emulator-help');
