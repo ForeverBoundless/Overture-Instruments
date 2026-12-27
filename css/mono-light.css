@@ -103,7 +103,7 @@ html[data-theme="light"] body main :is(.hero-fish-scale-art, .omni-fish-scale-ar
 html[data-theme="light"] body main :is(.community-feature-region, .feature-section--community) { border-color: #ddd !important; }
 html[data-theme="light"] body main .community-feature-region::before { display: none !important; }
 
-/* Pixel dissolve from the white Library section into the charcoal OMNI band */
-.omni-dither { display: none; }
-html[data-theme="light"] .omni-dither { display: block; height: 120px; background: url("/ui/Art/omni-dither.svg") repeat-x left bottom; }
+/* Woven transition from the white Library section into the charcoal OMNI band */
+.omni-weave { display: none; }
+html[data-theme="light"] .omni-weave { display: block; height: 144px; background: url("/ui/Art/omni-weave.svg") repeat-x left bottom; }
 html[data-theme="light"] body main .feature-section--omni { border-top: 0 !important; margin-top: 0 !important; }
