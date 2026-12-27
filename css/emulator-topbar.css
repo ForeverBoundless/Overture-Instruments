@@ -300,9 +300,9 @@ html[data-theme="light"] .oi-emulator-topbar__help {
 }
 
 html[data-theme="light"] .oi-emulator-topbar__help:hover {
-  border-color: rgba(116,59,184,.32);
-  background: rgba(116,59,184,.08);
-  color: #6930aa;
+  border-color: rgba(43,59,78,.34);
+  background: rgba(43,59,78,.08);
+  color: #2b3a4d;
 }
 
 html[data-theme="light"] .oi-emulator-help {

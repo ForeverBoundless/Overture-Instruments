@@ -977,7 +977,7 @@ test('Emulator pages use the shared Overture toolbar and the Community preview r
   assert.match(recorder, /html\[data-theme="light"\] \.oi-community-recorder/);
   assert.match(communityCss, /#community-root \.community-hero h1 em[\s\S]*#6930aa/);
   assertPrecachedPageAssets(communityPage, worker, /\/css\/community\.css/);
-  assert.ok(worker.includes('/css/emulator-topbar.css?v=20261116-r3'));
+  assert.ok(worker.includes('/css/emulator-topbar.css?v=20261227-help'));
   assert.match(worker, /overture-shell-v\d+/);
 });
 
