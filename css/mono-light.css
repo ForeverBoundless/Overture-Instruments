@@ -227,3 +227,8 @@ html[data-theme="light"][data-theme="light"][data-theme="light"] body main .miss
     resource-spectrum-rotate 26s linear infinite,
     resource-letter-arrive 1.2s cubic-bezier(.16, 1, .3, 1) both;
 }
+
+/* Community globe on charcoal: inverting the frame also turns its particles light */
+html[data-theme="light"] body main .feature-section--community .commons-frame { background: #fff !important; border-color: #ddd !important; filter: invert(.88) !important; }
+/* darker before inversion = brighter particles on the charcoal */
+html[data-theme="light"] body main .feature-section--community .commons-globe { filter: brightness(.25) !important; }
