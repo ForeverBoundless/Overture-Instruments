@@ -294,6 +294,14 @@ html[data-theme="light"] .omni-fish-scale-art { opacity: .13; filter: saturate(.
 
 .feature-section--experiments .feature-copy h2 { font-size: clamp(38px, 4.3vw, 56px); }
 
+/* Bring the Experiments content closer to the OMNI pixel fade. */
+.feature-section--experiments { padding-top: 56px; }
+.feature-section--experiments .feature-layout--experiments { padding-top: 40px; }
+@media (max-width: 600px) {
+  .feature-section--experiments { padding-top: 48px; }
+  .feature-section--experiments .feature-layout--experiments { padding-top: 28px; }
+}
+
 /* ---------- Community ---------- */
 .commons-frame { position: relative; display: block; width: 100%; min-width: 0; aspect-ratio: 3 / 2.15; border: 1px solid color-mix(in srgb, var(--hx-violet) 34%, var(--hx-line)); border-radius: 18px; background: var(--hx-frame); transition: transform .2s ease, border-color .2s ease; }
 .commons-frame:hover, .commons-frame:focus-visible { border-color: var(--hx-violet); outline: none; }
