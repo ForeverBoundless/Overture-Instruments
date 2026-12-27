@@ -32,10 +32,10 @@ html[data-theme="light"]:not(.omni-editor-mode) :is(.hx-logo, .hx-logo *, .resou
 
 /* Decorative washes, glows, textures and ambient motion */
 html[data-theme="light"]:not(.omni-editor-mode) :is(
-  .site-noise, .hero-fish-scale-art, .omni-fish-scale-art, .idea-fluid__glow, 
+  .site-noise, .idea-fluid__glow, 
   .about-hero__glow, .about-hero__grid, .login-ambient),
-html[data-theme="light"]:not(.omni-editor-mode) :is(.hero--split, .feature-section, .community-feature-region, .community-shell, .account-shell, .ex-page, .about-hero, .founder-section, .process-section, .next-section)::before,
-html[data-theme="light"]:not(.omni-editor-mode) :is(.hero--split, .feature-section, .community-shell, .account-shell, .ex-page, .about-hero)::after,
+html[data-theme="light"]:not(.omni-editor-mode) :is(.hero--split, .community-feature-region, .community-shell, .account-shell, .ex-page, .about-hero, .founder-section, .process-section, .next-section)::before,
+html[data-theme="light"]:not(.omni-editor-mode) :is(.hero--split, .community-shell, .account-shell, .ex-page, .about-hero)::after,
 html[data-theme="light"]:not(.omni-editor-mode) .story-layout::before,
 html[data-theme="light"]:not(.omni-editor-mode) .story-layout::after,
 html[data-theme="light"].omni-launcher-mode body.omni-page::before { display: none !important; }
@@ -74,3 +74,28 @@ html[data-theme="light"] .hx-logo__ink { background: #222 !important; animation:
 html[data-theme="light"].omni-launcher-mode .omni-wordmark-lockup :is(.omni-wordmark, .omni-wordmark__logo, .omni-wordmark__product) { animation: none !important; }
 html[data-theme="light"].omni-launcher-mode .omni-wordmark-lockup .omni-wordmark__logo { filter: brightness(0) invert(.133) !important; opacity: 1 !important; }
 html[data-theme="light"].omni-launcher-mode .omni-wordmark-lockup .omni-wordmark__product { color: #222 !important; -webkit-text-fill-color: #222 !important; }
+
+/* Homepage life: static, faint background art kept to the edges */
+html[data-theme="light"] body main :is(.hero-fish-scale-art, .omni-fish-scale-art) {
+  display: block !important; animation: none !important; filter: brightness(0) !important; opacity: .09 !important;
+}
+html[data-theme="light"] body main .hero-fish-scale-art {
+  -webkit-mask-image: linear-gradient(transparent 50%, #000) !important; mask-image: linear-gradient(transparent 50%, #000) !important;
+}
+html[data-theme="light"] body main .omni-fish-scale-art {
+  -webkit-mask-image: linear-gradient(90deg, #000, transparent 28%, transparent 72%, #000) !important; mask-image: linear-gradient(90deg, #000, transparent 28%, transparent 72%, #000) !important;
+}
+html[data-theme="light"] body main :is(.feature-section--library, .feature-section--experiments, .feature-section--community)::after {
+  display: block !important; animation: none !important; filter: brightness(0) !important; opacity: .07 !important;
+}
+
+/* OMNI as a charcoal band: the white section is inverted as one piece */
+html[data-theme="light"] body main .feature-section--omni { filter: grayscale(1) invert(.88) !important; }
+html[data-theme="light"] body main .feature-section--omni.feature-section--omni.feature-section--omni :is(h2, h2 *, h3) { color: #000 !important; -webkit-text-fill-color: #000 !important; }
+html[data-theme="light"] body main .feature-section--omni.feature-section--omni.feature-section--omni h2 img { filter: brightness(0) !important; }
+html[data-theme="light"] body main .feature-section--omni .rig-bolt { filter: none !important; }
+/* Fade line art at section edges so it never draws a hard rule, and lift the scales slightly */
+html[data-theme="light"] body main :is(.feature-section--library, .feature-section--experiments, .feature-section--community)::after {
+  -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent) !important; mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent) !important;
+}
+html[data-theme="light"] body main :is(.hero-fish-scale-art, .omni-fish-scale-art) { opacity: .12 !important; }
