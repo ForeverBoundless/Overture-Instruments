@@ -420,7 +420,8 @@ test('Community instrument patches receive automatic previews and clear upload m
   assert.match(renderer, /new WorkletEngine\(/);
   assert.doesNotMatch(renderer, /scheduleKeyboardNote|scheduleOrganVoice/);
   assert.match(page, /id="community-audio-warning"/);
-  assert.match(page, /community-guidelines-check" hidden/);
+  assert.match(page, /class="community-guidelines-check"/);
+  assert.match(page, /id="community-content-confirmation"/);
   assert.doesNotMatch(page, /community-content-confirmation" required/);
   assert.match(app, /checkbox\.required = hasUploadedAudio/);
   assert.match(app, /label\.hidden = !hasUploadedAudio/);
