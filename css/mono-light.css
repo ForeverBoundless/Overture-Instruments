@@ -1,0 +1,234 @@
+/* Monochrome light mode: white and dark charcoal, no colour, no glow.
+   Loaded last. Everything is scoped to light theme, so dark mode is untouched.
+   Colour is kept in the OMNI editor, emulator pages and documentation
+   (the latter two do not load this file), and in the lab plots. */
+
+/* Variables */
+html[data-theme="light"]:not(.omni-editor-mode) {
+  --bg: #fff; --bg-raised: #fff; --panel: #fff; --ink: #222; --muted: #555; --faint: #777;
+  --theme-bg: #fff; --theme-surface: #fff; --theme-ink: #222; --theme-muted: #555;
+  --theme-border: #ddd; --theme-sheen: transparent; --line: #ddd; --line-strong: #bbb;
+  --amber: #222; --amber-bright: #222; --cyan: #222; --green: #222;
+  --card-bg: #fff; --card-shadow: none;
+  --oi-panel-background: #fff; --oi-panel-background-soft: #fff; --oi-panel-border: #ddd;
+  --oi-panel-shadow: none; --oi-panel-shadow-soft: none; --oi-control-background: #fff;
+  --oi-control-border: #bbb; --oi-button-background: #fff; --oi-button-ink: #222;
+  --oi-button-hover-background: #f2f2f2; --oi-primary-border: #222; --oi-primary-ink: #fff;
+  --oi-primary-background: #222; --oi-primary-hover-background: #444; --oi-focus: #222;
+}
+
+/* Safety net: desaturate anything with hard-coded colour (logos, photos, canvases).
+   A filter on the root element does not disturb fixed positioning. */
+html[data-theme="light"]:not(.omni-editor-mode):not(:has(body[data-lab], .brand-track, .instrument-tile)) { filter: grayscale(1); background: #fff !important; }
+/* Homepage brand tiles and library instrument tiles keep their colour, so those
+   pages desaturate everything around the tiles instead of the root. */
+html[data-theme="light"] :is(body:has(.brand-track), body :has(.brand-track)) > :not(.brand-track, :has(.brand-track), script),
+html[data-theme="light"] :is(body:has(.instrument-tile), body :has(.instrument-tile)) > :not(.instrument-tile, :has(.instrument-tile), script) { filter: grayscale(1); }
+html[data-theme="light"] body[data-lab] :is(.site-header, .site-footer, .lab-controls, .lab-explain, .lab-tasks, .ex-head, .ex-eyebrow) { filter: grayscale(1); }
+
+/* No glows or shadows */
+html[data-theme="light"]:not(.omni-editor-mode) :is(*:not(.brand-track, .brand-track *, .instrument-tile, .instrument-tile *), *:not(.brand-track, .brand-track *, .instrument-tile, .instrument-tile *)::before, *:not(.brand-track, .brand-track *, .instrument-tile, .instrument-tile *)::after) { box-shadow: none !important; text-shadow: none !important; }
+html[data-theme="light"]:not(.omni-editor-mode) :is(.hx-logo, .hx-logo *, .resource-highlight__text, em) { filter: none !important; animation-name: none !important; }
+
+/* Decorative washes, glows, textures and ambient motion */
+html[data-theme="light"]:not(.omni-editor-mode) :is(
+  .site-noise, .idea-fluid__glow, 
+  .about-hero__glow, .about-hero__grid, .login-ambient),
+html[data-theme="light"]:not(.omni-editor-mode) :is(.hero--split, .community-feature-region, .community-shell, .account-shell, .ex-page, .about-hero, .founder-section, .process-section, .next-section)::before,
+html[data-theme="light"]:not(.omni-editor-mode) :is(.hero--split, .community-shell, .account-shell, .ex-page, .about-hero)::after,
+html[data-theme="light"].omni-launcher-mode body.omni-page::before { display: none !important; }
+
+/* Flat white surfaces */
+html[data-theme="light"]:not(.omni-editor-mode) :is(
+  body, main, .site-header, .site-footer, .launcher-footer, .hero, .feature-section, .community-feature-region,
+  .home-coming-soon, .launcher-coming-soon, .launcher-hero, .about-hero, .founder-section, .process-section, .next-section) { background: #fff !important; }
+html[data-theme="light"]:not(.omni-editor-mode) :is(
+  .header-account-menu__panel, .ex-card, .community-toolbar, .community-setup, .community-card,
+  .library-search__field, .hero-stat, .next-card, .about-cta, .about-carousel, .rig-frame, .account-card,
+  .lab-plot, .lab-controls, .lab-explain, .lab-tasks, .omni-patch-card, input:not([type="range"]), select, textarea) {
+  background: #fff !important; border-color: #ddd !important;
+}
+
+/* Charcoal type and buttons */
+html[data-theme="light"]:not(.omni-editor-mode) :is(h1, h2, h3, h1 *, h2 *, .hero-stat strong, .resource-highlight__text):not(.brand-track, .brand-track *, .instrument-tile, .instrument-tile *) {
+  color: #222 !important; -webkit-text-fill-color: #222 !important; background-image: none !important;
+}
+html[data-theme="light"]:not(.omni-editor-mode) :is(.button--primary, .community-button--primary) {
+  background: #222 !important; border-color: #222 !important; color: #fff !important;
+}
+html[data-theme="light"]:not(.omni-editor-mode) :is(.button--primary, .community-button--primary) * { color: #fff !important; }
+html[data-theme="light"]:not(.omni-editor-mode) :is(.button--primary, .button--outline)::before { display: none !important; }
+
+/* OMNI wordmark panel (the ocean itself is greyed in js/omni-ocean.js) */
+html[data-theme="light"].omni-launcher-mode .omni-shell .omni-wordmark-hero { background: #fff !important; border-color: #ddd !important; }
+
+/* Accent words in headings: beat the theme's outlined-highlight rules */
+html[data-theme="light"][data-theme="light"]:not(.omni-editor-mode) body :is(h1, h2) :is(em, span) {
+  color: #222 !important; -webkit-text-fill-color: #222 !important; -webkit-text-stroke: 0 !important; animation: none !important;
+}
+
+/* Logos: solid charcoal, no flicker or glow */
+html[data-theme="light"] .hx-logo__ink { background: #222 !important; animation: none !important; filter: none !important; opacity: 1 !important; }
+html[data-theme="light"].omni-launcher-mode .omni-wordmark-lockup :is(.omni-wordmark, .omni-wordmark__logo, .omni-wordmark__product) { animation: none !important; }
+html[data-theme="light"].omni-launcher-mode .omni-wordmark-lockup .omni-wordmark__logo { filter: brightness(0) invert(.133) !important; opacity: 1 !important; }
+html[data-theme="light"].omni-launcher-mode .omni-wordmark-lockup .omni-wordmark__product { color: #222 !important; -webkit-text-fill-color: #222 !important; }
+
+/* Homepage life: static, faint background art kept to the edges */
+html[data-theme="light"] body main :is(.hero-fish-scale-art, .omni-fish-scale-art) {
+  display: block !important; animation: none !important; filter: brightness(0) !important; opacity: .09 !important;
+}
+html[data-theme="light"] body main .hero-fish-scale-art {
+  -webkit-mask-image: linear-gradient(transparent 50%, #000) !important; mask-image: linear-gradient(transparent 50%, #000) !important;
+}
+html[data-theme="light"] body main .omni-fish-scale-art {
+  -webkit-mask-image: linear-gradient(90deg, #000, transparent 28%, transparent 72%, #000) !important; mask-image: linear-gradient(90deg, #000, transparent 28%, transparent 72%, #000) !important;
+}
+html[data-theme="light"] body main :is(.feature-section--library, .feature-section--experiments, .feature-section--community)::after {
+  display: block !important; animation: none !important; filter: brightness(0) !important; opacity: .07 !important;
+}
+
+/* OMNI as a charcoal band: the white section is inverted as one piece */
+html[data-theme="light"] body main .feature-section--omni { filter: grayscale(1) invert(.88) !important; }
+html[data-theme="light"] body main .feature-section--omni.feature-section--omni.feature-section--omni :is(h2, h2 *, h3) { color: #000 !important; -webkit-text-fill-color: #000 !important; }
+html[data-theme="light"] body main .feature-section--omni.feature-section--omni.feature-section--omni h2 img { filter: brightness(0) !important; }
+html[data-theme="light"] body main .feature-section--omni .rig-bolt { filter: none !important; }
+/* Fade line art at section edges so it never draws a hard rule, and lift the scales slightly */
+html[data-theme="light"] body main :is(.feature-section--library, .feature-section--experiments, .feature-section--community)::after {
+  -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent) !important; mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent) !important;
+}
+html[data-theme="light"] body main :is(.hero-fish-scale-art, .omni-fish-scale-art) { opacity: .12 !important; }
+/* Community divider: a hairline like the other sections */
+html[data-theme="light"] body main :is(.community-feature-region, .feature-section--community) { border-color: #ddd !important; }
+html[data-theme="light"] body main .community-feature-region::before { display: none !important; }
+
+/* Woven transition from the white Library section into the charcoal OMNI band */
+.omni-weave { display: none; }
+html[data-theme="light"] .omni-weave { display: block; height: 144px; background: url("/ui/Art/omni-weave.svg?v=2") repeat-x left bottom; }
+html[data-theme="light"] body main .feature-section--omni { border-top: 0 !important; margin-top: 0 !important; }
+
+/* About "still in progress" copy: darker */
+html[data-theme="light"] body .next-section .next-heading p { color: #222 !important; -webkit-text-fill-color: #222 !important; opacity: 1 !important; }
+
+/* OMNI band with a cyan wordmark. A filtered section can't hold colour, so the band
+   is painted directly and everything except the heading is inverted. */
+html[data-theme="light"] body main section#omni { filter: none !important; background: #1f1f1f !important; }
+html[data-theme="light"] :is(#omni, #omni :has(#omni-title)) > :not(#omni-title, :has(#omni-title)) { filter: grayscale(1) invert(.88) !important; }
+html[data-theme="light"] body main section#omni #omni-title .omni-intro { color: #e0e0e0 !important; -webkit-text-fill-color: #e0e0e0 !important; }
+html[data-theme="light"] body main section#omni #omni-title .omni-title-word { color: #7de4ff !important; -webkit-text-fill-color: #7de4ff !important; }
+html[data-theme="light"] body main section#omni #omni-title .omni-title-word img {
+  filter: none !important; background: #7de4ff !important; object-position: -9999px 0;
+  -webkit-mask: url("/ui/Logos/OvertureLogo.png") center / contain no-repeat; mask: url("/ui/Logos/OvertureLogo.png") center / contain no-repeat;
+}
+html[data-theme="light"] body main section#omni #omni-title .go-arrow { background: transparent !important; border-color: #555 !important; color: #e0e0e0 !important; }
+html[data-theme="light"] body main section#omni #omni-title .go-arrow svg { stroke: #e0e0e0 !important; }
+
+/* "a shared resource" keeps its dark-mode colour and effects. A filtered section
+   can't hold colour, so everything around the words is desaturated instead. */
+html[data-theme="light"] body main .mission-section { filter: none !important; }
+html[data-theme="light"] :is(.mission-section, .mission-section :has(.resource-highlight)) > :not(.resource-highlight, :has(.resource-highlight)) { filter: grayscale(1); }
+html[data-theme="light"][data-theme="light"][data-theme="light"] body main .mission-section .mission-heading h2 .resource-highlight {
+  position: relative !important;
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+  background: none !important;
+  text-shadow: none !important;
+
+  
+  
+  -webkit-box-decoration-break: clone !important;
+  box-decoration-break: clone !important;
+
+  
+  filter:
+    drop-shadow(0 0 3px rgba(125, 228, 255, .3))
+    drop-shadow(0 0 8px rgba(130, 230, 168, .17));
+}
+html[data-theme="light"][data-theme="light"][data-theme="light"] body main .mission-section .mission-heading h2 .resource-highlight__text {
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+
+  display: inline !important;
+  -webkit-box-decoration-break: clone !important;
+  box-decoration-break: clone !important;
+
+  
+  background-image:
+    
+    radial-gradient(
+      ellipse 26% 76% at 50% 50%,
+      #82e6a8 0%,
+      rgba(130, 230, 168, .98) 20%,
+      rgba(130, 230, 168, .82) 40%,
+      rgba(130, 230, 168, .42) 59%,
+      transparent 78%
+    ),
+
+    
+    radial-gradient(
+      ellipse 25% 72% at 17% 50%,
+      #ff9f0a 0%,
+      rgba(255, 159, 10, .98) 20%,
+      rgba(255, 159, 10, .84) 40%,
+      rgba(255, 159, 10, .42) 59%,
+      transparent 78%
+    ),
+
+    
+    radial-gradient(
+      ellipse 25% 72% at 83% 50%,
+      #7de4ff 0%,
+      rgba(125, 228, 255, .98) 20%,
+      rgba(125, 228, 255, .82) 40%,
+      rgba(125, 228, 255, .4) 59%,
+      transparent 78%
+    ),
+
+    
+    conic-gradient(
+      from var(--resource-angle) at 50% 50%,
+      #ff9f0a 0deg,
+      #ffb75e 48deg,
+      #82e6a8 100deg,
+      #7de4ff 165deg,
+      #7de4ff 195deg,
+      #82e6a8 242deg,
+      #ffb75e 306deg,
+      #ff9f0a 360deg
+    ) !important;
+
+  background-size:
+    130% 190%,
+    130% 190%,
+    130% 190%,
+    240% 220% !important;
+
+  background-position:
+    50% 50%,
+    0% 50%,
+    100% 50%,
+    50% 50% !important;
+
+  background-repeat: no-repeat !important;
+  background-blend-mode: normal !important;
+
+  
+  text-shadow:
+    0 0 3px rgba(125, 228, 255, .3),
+    0 0 8px rgba(130, 230, 168, .2);
+}
+html[data-theme="light"][data-theme="light"][data-theme="light"] body main .mission-section .mission-heading.is-visible h2 .resource-highlight {
+  animation: resource-halo-breathe 6s ease-in-out infinite;
+}
+html[data-theme="light"][data-theme="light"][data-theme="light"] body main .mission-section .mission-heading.is-visible h2 .resource-highlight__text {
+  animation:
+    resource-kaleidoscope 13s ease-in-out infinite,
+    resource-spectrum-rotate 26s linear infinite,
+    resource-letter-arrive 1.2s cubic-bezier(.16, 1, .3, 1) both;
+}
+
+/* Community globe on charcoal: inverting the frame also turns its particles light */
+html[data-theme="light"] body main .feature-section--community .commons-frame { background: #fff !important; border-color: #ddd !important; filter: invert(.88) !important; }
+/* darker before inversion = brighter particles on the charcoal */
+html[data-theme="light"] body main .feature-section--community .commons-globe { filter: brightness(.25) !important; }

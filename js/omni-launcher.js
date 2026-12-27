@@ -1,6 +1,6 @@
 import { supabaseConfigured, configureSupabase } from './shared/supabaseClient.js';
 import { PresetStore, downloadText, pickFile } from './shared/presetStore.js';
-import { defaultPatch, validatePatch } from './omni/graph.js?v=20261117-omni-module-expansion-r3';
+import { defaultPatch, validatePatch } from './omni/graph.js?v=20261223-panel-r1';
 import { TEMPLATES, templatePreview } from './omni/templates.js?v=20261117-omni-module-expansion-r3';
 
 const root = document.getElementById('omni-root');

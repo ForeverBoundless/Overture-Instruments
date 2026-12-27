@@ -7,6 +7,7 @@
  */
 import { MODULES, modulePorts } from './modules.js?v=20261118-organ-drawbar-r1';
 import { ALGORITHMS } from '../data/dx7Algorithms.js';
+import { COMPONENT_TYPES, sanitizeProps, supportsMacro } from './panel/schema.js?v=20261223-panel-r1';
 
 export const SCHEMA = 1;
 const uid = (p) => `${p}${Math.random().toString(36).slice(2, 8)}`;
@@ -84,7 +85,7 @@ export function validatePatch(raw) {
   const frontPanel = panel ? (() => {
     const width = Math.min(1800, Math.max(800, Number(panel.width) || 1240));
     const height = Math.min(900, Math.max(360, Number(panel.height) || 520));
-    const allowed = new Set(['knob','dial','slider','dropdown','button','switch','encoder','drawbars','keyboard','pitchwheel','modwheel','module','screen','oled','led','meter','pad','label','section']);
+    const allowed = new Set(COMPONENT_TYPES);
     const color = (value, fallback) => /^#[0-9a-f]{6}$/i.test(String(value || '')) ? value : fallback;
     const componentIds = new Set();
     const guideIds = new Set();
@@ -98,7 +99,11 @@ export function validatePatch(raw) {
     const components = Array.isArray(panel.components) ? panel.components.slice(0, 100).filter((item) => item && allowed.has(item.type)).map((item) => {
       const module = byId[String(item.bind?.moduleId || '')];
       const parameter = module && MODULES[module.type].params.find((entry) => entry.key === item.bind?.paramKey);
-      const bind = module ? (['module','drawbars'].includes(item.type) ? { moduleId: module.id } : (parameter ? { moduleId: module.id, paramKey: parameter.key } : null)) : null;
+      const macro = supportsMacro(item.type) && macros.find((entry) => entry.id === item.bind?.macroId);
+      let bind = null;
+      if (macro) bind = { macroId: macro.id };
+      else if (module && ['module','drawbars'].includes(item.type)) bind = { moduleId: module.id };
+      else if (module && parameter) bind = { moduleId: module.id, paramKey: parameter.key };
       const w = Math.min(760, Math.max(48, Number(item.w) || 120));
       const h = Math.min(440, Math.max(36, Number(item.h) || 80));
       const component = {
@@ -122,14 +127,11 @@ export function validatePatch(raw) {
         fontSize: Math.min(28, Math.max(6, Number.isFinite(Number(item.fontSize)) ? Number(item.fontSize) : 8)),
         borderWidth: Math.min(6, Math.max(0, Number.isFinite(Number(item.borderWidth)) ? Number(item.borderWidth) : 1)),
         shadow: ['none','soft','hard'].includes(item.shadow) ? item.shadow : 'soft',
-        orientation: item.orientation === 'vertical' ? 'vertical' : 'horizontal',
         hidden: Boolean(item.hidden),
         locked: Boolean(item.locked),
         ...(bind ? { bind } : {}),
-        ...(item.action === 'panic' ? { action: 'panic' } : {}),
-        ...(item.type === 'screen' || item.type === 'oled' || item.type === 'label' || item.type === 'section' ? { text: String(item.text || '').slice(0, 240) } : {}),
-        ...(item.type === 'keyboard' ? { startNote: Math.min(96, Math.max(0, Number.isFinite(Number(item.startNote)) ? Number(item.startNote) : 48)), octaves: Math.min(5, Math.max(1, Math.round(Number(item.octaves) || 2))) } : {}),
-        ...(item.type === 'pad' ? { note: Math.min(127, Math.max(0, Number.isFinite(Number(item.note)) ? Number(item.note) : 60)) } : {}),
+        // Only the properties this component type declares survive.
+        ...sanitizeProps(item.type, item),
       };
       return component;
     }) : [];

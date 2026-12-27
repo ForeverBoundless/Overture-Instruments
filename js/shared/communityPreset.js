@@ -781,12 +781,23 @@ function placeCommunityButtonInEmulatorTopbar(button, instrumentId) {
   const identity = document.createElement('div');
   identity.className = 'oi-emulator-topbar__identity';
 
+  // One brand mark per page: the top-left lockup is also the way back to the Library.
+  const home = document.createElement('a');
+  home.className = 'oi-emulator-topbar__home';
+  home.href = '/library';
+  home.setAttribute('aria-label', 'Back to the Overture Instruments Library');
+
+  const wordmark = document.createElement('span');
+  wordmark.className = 'oi-emulator-topbar__wordmark';
+  wordmark.textContent = 'OVERTURE';
+
   const logo = document.createElement('img');
   logo.className = 'oi-emulator-topbar__logo';
   logo.src = '/ui/Logos/OvertureLogo.png';
   logo.alt = '';
-  logo.width = 20;
-  logo.height = 20;
+  logo.width = 24;
+  logo.height = 24;
+  home.append(logo, wordmark);
 
   const label = document.createElement('div');
   label.className = 'oi-emulator-topbar__label';
@@ -798,7 +809,7 @@ function placeCommunityButtonInEmulatorTopbar(button, instrumentId) {
   detail.textContent = info.detail;
 
   label.append(title, detail);
-  identity.append(logo, label);
+  identity.append(home, label);
 
   const midi = document.createElement('div');
   midi.className = 'oi-emulator-topbar__midi';

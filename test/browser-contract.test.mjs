@@ -907,8 +907,7 @@ test('Homepage includes a dedicated, theme-aware Community feature after Experim
   const comingSoon = page.indexOf('class="home-coming-soon"');
   assert.ok(experiments >= 0 && community > experiments && comingSoon > community);
   assert.match(page, /href="\/community"/);
-  assert.match(page, /OMNI PATCHES/);
-  assert.match(page, /INSTRUMENT PRESETS/);
+  assert.match(page, /<canvas class="commons-globe" data-commons aria-hidden="true"><\/canvas>/, 'the Community lockup is a text-free animated globe');
   assert.match(styles, /\.feature-section--community/);
   assert.match(styles, /html\[data-theme="light"\] \.feature-section--community/);
   assert.match(styles, /@media \(max-width: 760px\)[\s\S]*feature-layout--community/);
@@ -1057,7 +1056,7 @@ test('OMNI patch rename uses a theme-aware modal and patch tile entrance plays o
   assert.match(styles, /\.omni-patch-grid > \.omni-patch-card\.is-entering/);
   assert.match(launcher, /visibilitychange/);
   assert.match(page, /omni-launcher\.css\?v=20261118-rename-modal-blue-r2/);
-  assert.match(page, /omni-launcher\.js\?v=20261119-front-panel-r18/);
+  assert.match(page, /omni-launcher\.js\?v=20261223-panel-r1/);
   assert.match(worker, /overture-shell-v\d+/);
 });
 
@@ -1092,7 +1091,7 @@ test('OMNI organ card exposes nine linked drawbars and a wider layout', async ()
   assert.ok(app.includes('this.inspBody?.querySelectorAll'));
   assert.ok(styles.includes('.omni-module--organ {width:440px'));
   assert.ok(styles.includes('grid-template-columns:repeat(9,minmax(0,1fr))'));
-  assert.ok(page.includes('omni.css?v=20261119-front-panel-r17'));
+  assert.ok(page.includes('omni.css?v=20261225-panel-r2'));
   assert.ok(worker.includes('omni.js?v=20261227-framing'));
 });
 
@@ -1131,11 +1130,11 @@ test('OMNI organ starter templates expand their layout and preview to fit the dr
   assert.ok(templates.includes('drawbar${index + 1}'));
   assert.ok(templates.includes("T('Nord Rotary Registration'"));
   assert.ok(templates.includes("T('Organ & Mellotron Layers'"));
-  assert.ok(app.includes('templates.js?v=20261119-front-panel-r2'));
+  assert.ok(app.includes('templates.js?v=20261223-panel-r1'));
   assert.ok(launcher.includes('omni.js?v=20261227-framing'));
-  assert.ok(page.includes('omni-launcher.js?v=20261119-front-panel-r18'));
+  assert.ok(page.includes('omni-launcher.js?v=20261223-panel-r1'));
   assert.match(worker, /overture-shell-v\d+/);
-  assert.ok(worker.includes('templates.js?v=20261119-front-panel-r2'));
+  assert.ok(worker.includes('templates.js?v=20261223-panel-r1'));
 });
 
 
