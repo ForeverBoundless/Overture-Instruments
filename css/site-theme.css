@@ -164,11 +164,15 @@ html[data-theme="light"] .site-theme-toggle {
 }
 html[data-theme="light"] .site-theme-toggle:hover { color: #075d7b; border-color: rgba(22,142,183,.5); box-shadow: 0 6px 24px rgba(45,60,81,.15), 0 0 18px rgba(22,142,183,.12), inset 0 1px #fff; }
 
-/* Five navigation links, centred on the page with even spacing. */
+/* The theme script groups the links on either side of the centred theme control. */
 .site-header .main-nav {
   position: absolute; z-index: 60; top: 50%; left: 50%;
-  display: flex; align-items: center; justify-content: center; gap: clamp(18px, 2.5vw, 35px);
+  display: flex; align-items: center; justify-content: center; gap: clamp(64px, 6vw, 78px);
   width: max-content; margin: 0; transform: translate(-50%,-50%);
+}
+.site-header .main-nav .site-nav-side {
+  display: flex; align-items: center; justify-content: center;
+  gap: clamp(16px, 1.5vw, 22px); white-space: nowrap;
 }
 .site-header .main-nav a {
   color: #aeb7c6; font: 600 11px/1.2 var(--font-body);
@@ -178,7 +182,8 @@ html[data-theme="light"] .site-theme-toggle:hover { color: #075d7b; border-color
 .site-header .main-nav a:hover,
 .site-header .main-nav a[aria-current="page"] { color: #fff; }
 @media (max-width: 980px) {
-  .site-header .main-nav { gap: clamp(11px, 1.8vw, 18px); }
+  .site-header .main-nav { gap: 60px; }
+  .site-header .main-nav .site-nav-side { gap: 12px; }
 }
 @media (max-width: 760px) {
   .site-header .main-nav {
@@ -190,7 +195,9 @@ html[data-theme="light"] .site-theme-toggle:hover { color: #075d7b; border-color
     transition: opacity .2s ease, transform .2s ease, visibility .2s ease;
   }
   .site-header .main-nav.is-open { opacity: 1; visibility: visible; transform: translateY(0); }
-  .site-header .main-nav a { padding: 13px; border-radius: 7px; }
+  /* Unwrap the desktop link groups so each mobile link becomes its own row. */
+  .site-header .main-nav .site-nav-side { display: contents; }
+  .site-header .main-nav a { display: block; width: 100%; padding: 13px; border-radius: 7px; }
   .site-header .main-nav a:hover { background: rgba(255,255,255,.045); }
   .site-theme-toggle { width: 38px; height: 34px; }
   html[data-theme="light"] .site-header .main-nav { background: rgba(240,244,248,.98); border-color: rgba(43,59,78,.16); box-shadow: 0 18px 44px rgba(45,60,81,.17); }
@@ -1009,7 +1016,8 @@ html[data-theme="light"] .feature-section--omni .feature-copy h2 .omni-title-wor
   .site-header > .site-theme-toggle { left:40%; }
 }
 @media (min-width:761px) and (max-width:900px) {
-  .site-header .main-nav { gap:10px; }
+  .site-header .main-nav { gap:56px; }
+  .site-header .main-nav .site-nav-side { gap:10px; }
   .site-header .main-nav a { font-size:9px; }
   .site-header .site-brand__wordmark { display:none; }
 }
