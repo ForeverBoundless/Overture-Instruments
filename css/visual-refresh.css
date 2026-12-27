@@ -686,3 +686,20 @@ html[data-theme="light"] .story-layout::before,
 html[data-theme="light"] .story-layout::after {
   opacity: .16 !important;
 }
+
+/* About page story: a pixel sound wave on either side of the passage, in both themes. */
+.story-layout::before,
+html[data-theme] .story-layout::before,
+.story-layout::after,
+html[data-theme] .story-layout::after {
+  background: #7de4ff !important;
+  -webkit-mask: url("/ui/Art/overture-pixel-wave.svg") center / contain no-repeat !important;
+  mask: url("/ui/Art/overture-pixel-wave.svg") center / contain no-repeat !important;
+  opacity: .5 !important;
+  filter: none !important;
+  mix-blend-mode: normal !important;
+  animation: none !important;
+}
+html[data-theme="light"] .story-layout::before,
+html[data-theme="light"] .story-layout::after { background: #222 !important; opacity: .85 !important; }
+.story-layout::after { transform: scale(-1, -1) !important; }

@@ -1,7 +1,7 @@
 /* Launch OMNI from its homepage showcase with an electric-blue kaleidoscope transition. */
 (() => {
   const init = () => {
-    const showcase = document.querySelector('.omni-patch-showcase');
+    const showcase = document.querySelector('[data-omni-launch]');
     if (!showcase || showcase.dataset.omniLaunchReady === 'true') return;
     showcase.dataset.omniLaunchReady = 'true';
     showcase.setAttribute('role', 'button');

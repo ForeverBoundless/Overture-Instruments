@@ -5,7 +5,7 @@ const boot = window.__overtureOmniBoot;
 const bootStartedAt = performance.now();
 const dependencyGroups = [
   // Keep this order aligned with the first four module bindings below.
-  ['./omni/modules.js?v=20261118-organ-drawbar-r1', './omni/moduleInfo.js?v=20261117-omni-module-expansion-r3', './omni/graph.js?v=20261119-front-panel-r2', './omni/templates.js?v=20261119-front-panel-r2'],
+  ['./omni/modules.js?v=20261118-organ-drawbar-r1', './omni/moduleInfo.js?v=20261117-omni-module-expansion-r3', './omni/graph.js?v=20261223-panel-r1', './omni/templates.js?v=20261223-panel-r1'],
   ['./shared/presetStore.js', './shared/audioRecorder.js', './shared/midiRecorder.js'],
   ['../ui/Keyboard.js', '../ui/Wheel.js', './engine/MidiManager.js'],
   ['./shared/panel.js', './shared/midiMap.js']
@@ -131,6 +131,7 @@ class OmniApp {
     this.voiceMode = keyboardModule ? (Number(keyboardModule.params?.mode) === 1 ? 'mono' : 'poly') : (savedWorkspace?.voiceMode === 'mono' ? 'mono' : 'poly');
     this.octaveShift = Number.isFinite(Number(savedWorkspace?.octaveShift)) ? Math.min(3, Math.max(-3, Number(savedWorkspace.octaveShift))) : 0;
     this.keyboardPointerNotes = new Map();
+    this.performanceListeners = new Set();
     this.pitchBend = 0; this.modWheelValue = 0; this._modKeyDirection = 0; this._modRampRAF = null;
     this._wireResizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(() => this.renderWires()) : null;
     this.ctx = null; this.live = null; this.selected = null; this.selectedWire = null; this.pending = null;
@@ -169,6 +170,39 @@ class OmniApp {
     this.engineViewButton.addEventListener('click', () => this.setWorkspaceView('engine'));
     this.frontViewButton.addEventListener('click', () => this.setWorkspaceView('front'));
     this.status = el('div', 'omni-status', topbar, 'Ready. Power on the audio to hear the instrument.');
+
+    this.fullscreenBtn = el('button', 'omni-fullscreen-toggle', topbar);
+    this.fullscreenBtn.type = 'button';
+    this.fullscreenBtn.setAttribute('aria-pressed', 'false');
+    const fullscreenIcon = (active) => active
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v6H3M15 3v6h6M21 15h-6v6M3 15h6v6"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/></svg>';
+    const syncFullscreenButton = () => {
+      const active = Boolean(document.fullscreenElement);
+      this.fullscreenBtn.innerHTML = fullscreenIcon(active);
+      this.fullscreenBtn.setAttribute('aria-label', active ? 'Exit fullscreen' : 'Enter fullscreen');
+      this.fullscreenBtn.title = active ? 'Exit fullscreen' : 'Enter fullscreen';
+      this.fullscreenBtn.setAttribute('aria-pressed', String(active));
+    };
+    this.fullscreenBtn.addEventListener('click', async () => {
+      try {
+        if (document.fullscreenElement) {
+          await document.exitFullscreen();
+          return;
+        }
+        const editor = document.getElementById('omni-root');
+        if (!editor?.requestFullscreen) {
+          this.msg('Fullscreen is not supported by this browser.', true);
+          return;
+        }
+        await editor.requestFullscreen();
+      } catch (_error) {
+        this.msg('Could not change fullscreen mode. Check your browser permissions.', true);
+      }
+    });
+    document.addEventListener('fullscreenchange', syncFullscreenButton);
+    syncFullscreenButton();
+
     const account = el('a', 'header-account omni-account', topbar);
     account.href = '/account'; account.setAttribute('aria-label', 'Log in to your Overture account');
     const accountLabel = el('span', 'header-account__label', account, 'LOG IN');
@@ -312,7 +346,9 @@ class OmniApp {
     }), 'Connect a MIDI controller');
 
     const helpMenu = group('Help');
-    action(helpMenu, 'OMNI guide…', () => this.guide(), 'Open the OMNI guide');
+    this.omniGuideBtn = action(helpMenu, 'OMNI Documentation', () => {
+      window.location.assign('/omni/documentation');
+    }, 'Open OMNI documentation');
     action(helpMenu, 'Keyboard shortcuts', () => this.showShortcuts(), 'View performance and editing shortcuts');
     const panelGuide = action(helpMenu, 'Front-panel studio guide…', () => this.frontPanelEditor?.openGuide(), 'Learn the layout, styling, preview and export workflow');
     panelGuide.classList.add('omni-front-only-command');
@@ -677,8 +713,11 @@ class OmniApp {
     this.persistWorkspace();
 
     if (view === 'engine') {
+      // Show parameter changes made from the front panel.
       requestAnimationFrame(() => {
         if (this.workspaceView !== 'engine') return;
+        this.renderCards();
+        this.renderInspector();
         this.applyView();
         this.renderWires();
       });
@@ -693,7 +732,7 @@ class OmniApp {
         return;
       }
       editor.el.hidden = false;
-      requestAnimationFrame(() => { editor.scaleFaceplate(); editor.frameControls(); });
+      editor.scheduleFaceplateScale(); requestAnimationFrame(() => editor.frameControls());
       if (announce) this.msg('Front-end design workspace.');
     }).catch((error) => {
       if (this.workspaceView !== 'front') return;
@@ -1029,7 +1068,16 @@ class OmniApp {
       catch (err) { this.msg(`Graph error: ${err.message}`, true); }
     }, 60);
   }
+  /** Lets the front panel follow notes from any source. Returns unsubscribe. */
+  onPerformance(listener) {
+    this.performanceListeners.add(listener);
+    return () => this.performanceListeners.delete(listener);
+  }
+
+  _notifyPerformance(event) { this.performanceListeners?.forEach((listener) => listener(event)); }
+
   _recordGraphNote(event) {
+    if (event && Number.isFinite(event.note)) this._notifyPerformance({ on: Boolean(event.on), note: event.note, velocity: event.velocity, channel: event.channel || 1 });
     if (!this.midiRecorder.recording || !event || !Number.isFinite(event.note)) return;
     const options = { time: Number.isFinite(event.time) ? event.time : this.ctx?.currentTime, channel: event.channel || 1 };
     if (event.on) this.midiRecorder.noteOn(event.note, event.velocity ?? 0.8, options);
@@ -1039,13 +1087,15 @@ class OmniApp {
   noteOn(midi, vel, channel = 1, visualNote = null) {
     this.keyboard.setKeyActive(visualNote || midiNoteName(midi), true);
     this.live?.noteOn(midi, vel, channel);
+    this._notifyPerformance({ on: true, note: midi, velocity: vel, channel });
   }
 
   noteOff(midi, channel = 1, visualNote = null) {
     this.keyboard.setKeyActive(visualNote || midiNoteName(midi), false);
     this.live?.noteOff(midi, channel);
+    this._notifyPerformance({ on: false, note: midi, velocity: 0, channel });
   }
-  allOff() { this.live?.allOff(); this.keyboardPointerNotes.clear(); this._stopModWheelRamp(); this.keyboard.el.querySelectorAll('.oi-key.active').forEach((k) => k.classList.remove('active')); }
+  allOff() { this.live?.allOff(); this.keyboardPointerNotes.clear(); this._stopModWheelRamp(); this.keyboard.el.querySelectorAll('.oi-key.active').forEach((k) => k.classList.remove('active')); this._notifyPerformance({ type: 'alloff' }); }
 
   _bindMidi() {
     this.midi = new MidiManager({

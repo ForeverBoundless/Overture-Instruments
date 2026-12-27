@@ -10,6 +10,27 @@
 
   const getTheme = () => document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
 
+  // Icon-only in the OMNI app bar and floating placements; a labelled row in the
+  // account dropdown on site pages.
+  const renderToggle = () => {
+    const theme = getTheme();
+    const target = theme === 'light' ? 'dark' : 'light';
+    const icon = theme === 'light' ? ICON_MOON : ICON_SUN;
+    const inMenu = toggle.classList.contains('site-theme-toggle--menu');
+    toggle.innerHTML = inMenu ? `${icon}<span>${target.toUpperCase()} MODE${target === 'light' ? ' (BETA)' : ''}</span>` : icon;
+    toggle.setAttribute('aria-label', `Switch to ${target} mode`);
+    toggle.title = `Switch to ${target} mode`;
+    toggle.setAttribute('aria-pressed', String(theme === 'light'));
+    toggle.dataset.mode = theme;
+  };
+
+  const setMenuStyle = (inMenu) => {
+    if (toggle.classList.contains('site-theme-toggle--menu') === inMenu) return;
+    toggle.classList.toggle('site-theme-toggle--menu', inMenu);
+    renderToggle();
+  };
+
+
   const setTheme = (theme, persist = false) => {
     const next = theme === 'light' ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
@@ -24,14 +45,7 @@
     if (persist) {
       try { localStorage.setItem(KEY, next); } catch (_err) { /* Keep this session usable if storage is blocked. */ }
     }
-    if (toggle) {
-      const target = next === 'light' ? 'dark' : 'light';
-      toggle.innerHTML = next === 'light' ? ICON_MOON : ICON_SUN;
-      toggle.setAttribute('aria-label', `Switch to ${target} mode`);
-      toggle.title = `Switch to ${target} mode`;
-      toggle.setAttribute('aria-pressed', String(next === 'light'));
-      toggle.dataset.mode = next;
-    }
+    if (toggle) renderToggle();
     window.dispatchEvent(new CustomEvent('overture:themechange', { detail: { theme: next } }));
   };
 
@@ -84,6 +98,24 @@
     if (!toggle) return;
     const appBar = document.querySelector('.omni-topbar');
     const siteHeader = document.querySelector('.site-header');
+    const menuHost = appBar || siteHeader;
+
+    // Keep the rehaul's labelled theme control inside the account dropdown,
+    // immediately before Log Out. Move it only when its location is wrong so
+    // the body observer does not repeatedly trigger itself.
+    const logout = menuHost?.querySelector('.header-account-menu__panel .header-account-logout');
+    if (logout?.parentElement) {
+      const parent = logout.parentElement;
+      const accountSlot = logout;
+      if (toggle.parentElement !== parent || toggle.nextSibling !== accountSlot) {
+        parent.insertBefore(toggle, accountSlot);
+      }
+      toggle.classList.toggle('site-theme-toggle--omni', Boolean(appBar));
+      toggle.classList.remove('site-theme-toggle--floating');
+      setMenuStyle(true);
+      return;
+    }
+
     let parent = null;
     if (appBar) parent = appBar;
     else if (siteHeader) {
@@ -91,21 +123,19 @@
       parent = siteHeader;
     }
     if (!parent) {
+      setMenuStyle(false);
       if (toggle.parentElement !== document.body) document.body.appendChild(toggle);
       toggle.classList.add('site-theme-toggle--floating');
       toggle.classList.remove('site-theme-toggle--omni');
       return;
     }
+
+    // Fallback placement until the account menu has been mounted.
     const account = appBar?.querySelector('.omni-account');
-    // account-shell.js wraps the account anchor after this script creates it.
-    // Insert before the direct-child wrapper rather than trying to insert before
-    // a nested anchor (which throws NotFoundError and used to hide the theme toggle).
     const accountSlot = account
       ? (account.parentElement === parent ? account : account.closest('.header-account-wrap'))
       : null;
     if (accountSlot?.parentElement === parent) {
-      // Do not move an already-correct toggle. The observer below watches
-      // subtree mutations, so needless insertions would schedule itself again.
       if (toggle.parentElement !== parent || toggle.nextSibling !== accountSlot) {
         parent.insertBefore(toggle, accountSlot);
       }
@@ -114,6 +144,7 @@
     }
     toggle.classList.toggle('site-theme-toggle--omni', Boolean(appBar));
     toggle.classList.remove('site-theme-toggle--floating');
+    setMenuStyle(false);
   };
 
   const init = () => {

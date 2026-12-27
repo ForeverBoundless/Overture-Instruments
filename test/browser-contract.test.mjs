@@ -204,7 +204,7 @@ test('Sub 37 keeps its top controls reachable and uses compact horizontal modula
   assert.match(emulatorStyles, /@media \(max-width: 480px\)/);
   assert.ok(emulatorStyles.includes('.s37-mod-row .s37-section-body {'));
   assert.ok(emulatorStyles.includes('grid-template-columns: minmax(72px, 1fr) minmax(72px, 1fr)'));
-  assert.ok(page.includes('sub37.css?v=20261123-scroll-r1'));
+  assert.ok(page.includes('sub37.css?v=20261209-performance-lighting-r1'));
 });
 
 test('instrument and experiment pages register the shared offline app shell', async () => {
@@ -403,7 +403,9 @@ test('Community instrument patches receive automatic previews and clear upload m
     readFile(new URL('../css/community.css', import.meta.url), 'utf8'),
     readFile(new URL('../service-worker.js', import.meta.url), 'utf8'),
   ]);
-  assert.match(app, /generateInstrumentPreview\(instrumentId, data\)/);
+  assert.match(app, /async function generateCommunityInstrumentPreview\(instrumentId, patchData\)/);
+  assert.match(app, /return generateInstrumentPreview\(instrumentId, patchData\)/);
+  assert.match(renderer, /export async function generateInstrumentPreview\(instrumentId, patch\)/);
   assert.match(app, /auto-preview-/);
   assert.match(app, /existingPreviewIsGenerated/);
   assert.match(app, /validateUserAudioFile/);
@@ -418,16 +420,17 @@ test('Community instrument patches receive automatic previews and clear upload m
   assert.match(renderer, /new WorkletEngine\(/);
   assert.doesNotMatch(renderer, /scheduleKeyboardNote|scheduleOrganVoice/);
   assert.match(page, /id="community-audio-warning"/);
-  assert.match(page, /community-guidelines-check" hidden/);
+  assert.match(page, /class="community-guidelines-check"/);
+  assert.match(page, /id="community-content-confirmation"/);
   assert.doesNotMatch(page, /community-content-confirmation" required/);
   assert.match(app, /checkbox\.required = hasUploadedAudio/);
-  assert.match(app, /label\.hidden = !hasUploadedAudio/);
+  assert.match(app, /if \(!hasUploadedAudio\) checkbox\.checked = false/);
   assert.match(page, /Inappropriate, abusive, hateful, sexual, threatening, or infringing audio will be removed/);
   assert.match(css, /community-warning-tooltip/);
   assert.match(css, /\.community-warning-wrap:focus-within/);
   assert.match(worker, /overture-shell-v\d+/);
   assert.match(worker, /instrumentPreview\.js/);
-  assert.match(worker, /20261112-auto-preview-r1/);
+  assert.match(worker, /20261217-user-wavetable-r2/);
 });
 
 
@@ -907,8 +910,7 @@ test('Homepage includes a dedicated, theme-aware Community feature after Experim
   const comingSoon = page.indexOf('class="home-coming-soon"');
   assert.ok(experiments >= 0 && community > experiments && comingSoon > community);
   assert.match(page, /href="\/community"/);
-  assert.match(page, /OMNI PATCHES/);
-  assert.match(page, /INSTRUMENT PRESETS/);
+  assert.match(page, /<canvas class="commons-globe" data-commons aria-hidden="true"><\/canvas>/, 'the Community lockup is a text-free animated globe');
   assert.match(styles, /\.feature-section--community/);
   assert.match(styles, /html\[data-theme="light"\] \.feature-section--community/);
   assert.match(styles, /@media \(max-width: 760px\)[\s\S]*feature-layout--community/);
@@ -1057,7 +1059,7 @@ test('OMNI patch rename uses a theme-aware modal and patch tile entrance plays o
   assert.match(styles, /\.omni-patch-grid > \.omni-patch-card\.is-entering/);
   assert.match(launcher, /visibilitychange/);
   assert.match(page, /omni-launcher\.css\?v=20261118-rename-modal-blue-r2/);
-  assert.match(page, /omni-launcher\.js\?v=20261119-front-panel-r18/);
+  assert.match(page, /omni-launcher\.js\?v=20261223-panel-r1/);
   assert.match(worker, /overture-shell-v\d+/);
 });
 
@@ -1092,7 +1094,7 @@ test('OMNI organ card exposes nine linked drawbars and a wider layout', async ()
   assert.ok(app.includes('this.inspBody?.querySelectorAll'));
   assert.ok(styles.includes('.omni-module--organ {width:440px'));
   assert.ok(styles.includes('grid-template-columns:repeat(9,minmax(0,1fr))'));
-  assert.ok(page.includes('omni.css?v=20261119-front-panel-r17'));
+  assert.ok(page.includes('omni.css?v=20261225-panel-r2'));
   assert.ok(worker.includes('omni.js?v=20261227-framing'));
 });
 
@@ -1131,11 +1133,11 @@ test('OMNI organ starter templates expand their layout and preview to fit the dr
   assert.ok(templates.includes('drawbar${index + 1}'));
   assert.ok(templates.includes("T('Nord Rotary Registration'"));
   assert.ok(templates.includes("T('Organ & Mellotron Layers'"));
-  assert.ok(app.includes('templates.js?v=20261119-front-panel-r2'));
+  assert.ok(app.includes('templates.js?v=20261223-panel-r1'));
   assert.ok(launcher.includes('omni.js?v=20261227-framing'));
-  assert.ok(page.includes('omni-launcher.js?v=20261119-front-panel-r18'));
+  assert.ok(page.includes('omni-launcher.js?v=20261223-panel-r1'));
   assert.match(worker, /overture-shell-v\d+/);
-  assert.ok(worker.includes('templates.js?v=20261119-front-panel-r2'));
+  assert.ok(worker.includes('templates.js?v=20261223-panel-r1'));
 });
 
 
