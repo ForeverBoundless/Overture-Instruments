@@ -4067,3 +4067,15 @@ html[data-theme="light"] .instrument-tile--ob-xa .instrument-tile__hint { color:
   vertical-align: -.02em;
   transform: translateX(.022em);
 }
+
+/* Performance: no looping effects or live blurs on the Library. Each one forced a
+   repaint every frame. One-off entrance and selection animations are kept. */
+#launcher-page { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+#launcher-page .library-search__field { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; will-change: auto !important; }
+#launcher-page .launcher-noise, #launcher-page .launcher-ambient { display: none !important; }
+#launcher-page .instrument-tile:not(.is-entering, .is-selected),
+#launcher-page .instrument-tile *:not(.instrument-launch-button),
+#launcher-page .instrument-tile *::before, #launcher-page .instrument-tile *::after,
+#launcher-page .launcher-coming-soon__signal, #launcher-page .launcher-coming-soon__signal::before, #launcher-page .launcher-coming-soon__signal::after,
+#launcher-page .launcher-hero h1 em { animation: none !important; will-change: auto !important; }
+#launcher-page .instrument-tile__glow { filter: none !important; }

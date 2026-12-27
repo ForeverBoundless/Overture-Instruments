@@ -300,9 +300,9 @@ body.little-phatty-body {
   height: 62px;
   border: 1px solid #000;
   border-radius: 50%;
-  background: repeating-conic-gradient(#121315 0 6deg, #34353a 6deg 12deg);
+  /* Only the knurl and dimple turn; highlight and shadow stay with the room light. */
+  background: repeating-conic-gradient(from var(--turn, 0deg), #121315 0 6deg, #34353a 6deg 12deg);
   box-shadow: 0 5px 8px rgba(0, 0, 0, 0.6);
-  transform: rotate(var(--turn, 0deg));
   cursor: ns-resize;
   touch-action: none;
 }
@@ -313,7 +313,7 @@ body.little-phatty-body {
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #4a4c52, #1c1d20 65%);
 }
-.lph-value-knob i { position: absolute; top: 12px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #0b0b0c; box-shadow: inset 0 1px 2px #000, 0 1px rgba(255, 255, 255, 0.25); }
+.lph-value-knob i { position: absolute; top: 12px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #0b0b0c; box-shadow: inset 0 1px 2px #000, 0 1px rgba(255, 255, 255, 0.25); transform: translateY(13.5px) rotate(var(--turn, 0deg)) translateY(-13.5px) rotate(calc(-1 * var(--turn, 0deg))); }
 .lph-value-knob:focus-visible { outline: 2px solid var(--led-on); outline-offset: 3px; }
 
 .lph-performance {
