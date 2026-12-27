@@ -204,7 +204,7 @@ test('Sub 37 keeps its top controls reachable and uses compact horizontal modula
   assert.match(emulatorStyles, /@media \(max-width: 480px\)/);
   assert.ok(emulatorStyles.includes('.s37-mod-row .s37-section-body {'));
   assert.ok(emulatorStyles.includes('grid-template-columns: minmax(72px, 1fr) minmax(72px, 1fr)'));
-  assert.ok(page.includes('sub37.css?v=20261123-scroll-r1'));
+  assert.ok(page.includes('sub37.css?v=20261209-performance-lighting-r1'));
 });
 
 test('instrument and experiment pages register the shared offline app shell', async () => {
@@ -403,7 +403,9 @@ test('Community instrument patches receive automatic previews and clear upload m
     readFile(new URL('../css/community.css', import.meta.url), 'utf8'),
     readFile(new URL('../service-worker.js', import.meta.url), 'utf8'),
   ]);
-  assert.match(app, /generateInstrumentPreview\(instrumentId, data\)/);
+  assert.match(app, /async function generateCommunityInstrumentPreview\\(instrumentId, patchData\\)/);
+  assert.match(app, /return generateInstrumentPreview\\(instrumentId, patchData\\)/);
+  assert.match(renderer, /export async function generateInstrumentPreview\\(instrumentId, patch\\)/);
   assert.match(app, /auto-preview-/);
   assert.match(app, /existingPreviewIsGenerated/);
   assert.match(app, /validateUserAudioFile/);

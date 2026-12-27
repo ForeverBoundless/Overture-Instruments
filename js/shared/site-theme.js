@@ -30,6 +30,7 @@
     renderToggle();
   };
 
+
   const setTheme = (theme, persist = false) => {
     const next = theme === 'light' ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
@@ -40,12 +41,28 @@
       meta.name = 'theme-color';
       document.head.appendChild(meta);
     }
-    if (meta) meta.setAttribute('content', next === 'light' ? '#ffffff' : '#0b0e13');
+    if (meta) meta.setAttribute('content', next === 'light' ? '#e8edf3' : '#0b0e13');
     if (persist) {
       try { localStorage.setItem(KEY, next); } catch (_err) { /* Keep this session usable if storage is blocked. */ }
     }
     if (toggle) renderToggle();
     window.dispatchEvent(new CustomEvent('overture:themechange', { detail: { theme: next } }));
+  };
+
+  const splitNavigation = (header) => {
+    const nav = header.querySelector('.main-nav');
+    if (!nav || nav.dataset.themeSplit === 'true') return;
+    const links = Array.from(nav.children).filter((node) => node.tagName === 'A');
+    if (links.length < 4) return;
+    const left = document.createElement('span');
+    left.className = 'site-nav-side site-nav-side--left';
+    left.setAttribute('role', 'presentation');
+    const right = document.createElement('span');
+    right.className = 'site-nav-side site-nav-side--right';
+    right.setAttribute('role', 'presentation');
+    links.forEach((link, index) => (index < Math.ceil(links.length / 2) ? left : right).appendChild(link));
+    nav.replaceChildren(left, right);
+    nav.dataset.themeSplit = 'true';
   };
 
   const ensureLabNavigation = () => {
@@ -82,20 +99,51 @@
     const appBar = document.querySelector('.omni-topbar');
     const siteHeader = document.querySelector('.site-header');
     const menuHost = appBar || siteHeader;
-    if (menuHost) {
-      // Site pages and the OMNI editor use the same account-menu placement.
-      // account-shell.js builds the menu; until it exists, leave the control in place.
-      const logout = menuHost.querySelector('.header-account-menu__panel .header-account-logout');
-      if (!logout) return;
+
+    // Keep the rehaul's labelled theme control inside the account dropdown,
+    // immediately before Log Out. Move it only when its location is wrong so
+    // the body observer does not repeatedly trigger itself.
+    const logout = menuHost?.querySelector('.header-account-menu__panel .header-account-logout');
+    if (logout?.parentElement) {
+      const parent = logout.parentElement;
+      const accountSlot = logout;
+      if (toggle.parentElement !== parent || toggle.nextSibling !== accountSlot) {
+        parent.insertBefore(toggle, accountSlot);
+      }
       toggle.classList.remove('site-theme-toggle--floating', 'site-theme-toggle--omni');
       setMenuStyle(true);
-      if (toggle.nextSibling !== logout) logout.parentElement.insertBefore(toggle, logout);
       return;
     }
+
+    let parent = null;
+    if (appBar) parent = appBar;
+    else if (siteHeader) {
+      splitNavigation(siteHeader);
+      parent = siteHeader;
+    }
+    if (!parent) {
+      setMenuStyle(false);
+      if (toggle.parentElement !== document.body) document.body.appendChild(toggle);
+      toggle.classList.add('site-theme-toggle--floating');
+      toggle.classList.remove('site-theme-toggle--omni');
+      return;
+    }
+
+    // Fallback placement until the account menu has been mounted.
+    const account = appBar?.querySelector('.omni-account');
+    const accountSlot = account
+      ? (account.parentElement === parent ? account : account.closest('.header-account-wrap'))
+      : null;
+    if (accountSlot?.parentElement === parent) {
+      if (toggle.parentElement !== parent || toggle.nextSibling !== accountSlot) {
+        parent.insertBefore(toggle, accountSlot);
+      }
+    } else if (toggle.parentElement !== parent || toggle.nextSibling !== null) {
+      parent.appendChild(toggle);
+    }
+    toggle.classList.toggle('site-theme-toggle--omni', Boolean(appBar));
+    toggle.classList.remove('site-theme-toggle--floating');
     setMenuStyle(false);
-    if (toggle.parentElement !== document.body) document.body.appendChild(toggle);
-    toggle.classList.add('site-theme-toggle--floating');
-    toggle.classList.remove('site-theme-toggle--omni');
   };
 
   const init = () => {
@@ -123,6 +171,7 @@
         placementQueued = true;
         requestAnimationFrame(() => {
           placementQueued = false;
+          if (toggle && !toggle.isConnected) document.body.appendChild(toggle);
           placeToggle();
         });
       });
