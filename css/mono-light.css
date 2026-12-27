@@ -105,5 +105,5 @@ html[data-theme="light"] body main .community-feature-region::before { display: 
 
 /* Woven transition from the white Library section into the charcoal OMNI band */
 .omni-weave { display: none; }
-html[data-theme="light"] .omni-weave { display: block; height: 144px; background: url("/ui/Art/omni-weave.svg") repeat-x left bottom; }
+html[data-theme="light"] .omni-weave { display: block; height: 144px; background: url("/ui/Art/omni-weave.svg?v=2") repeat-x left bottom; }
 html[data-theme="light"] body main .feature-section--omni { border-top: 0 !important; margin-top: 0 !important; }
