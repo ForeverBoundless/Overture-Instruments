@@ -99,3 +99,6 @@ html[data-theme="light"] body main :is(.feature-section--library, .feature-secti
   -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent) !important; mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent) !important;
 }
 html[data-theme="light"] body main :is(.hero-fish-scale-art, .omni-fish-scale-art) { opacity: .12 !important; }
+/* Community divider: a hairline like the other sections */
+html[data-theme="light"] body main :is(.community-feature-region, .feature-section--community) { border-color: #ddd !important; }
+html[data-theme="light"] body main .community-feature-region::before { display: none !important; }
