@@ -19,16 +19,20 @@ html[data-theme="light"]:not(.omni-editor-mode) {
 
 /* Safety net: desaturate anything with hard-coded colour (logos, photos, canvases).
    A filter on the root element does not disturb fixed positioning. */
-html[data-theme="light"]:not(.omni-editor-mode):not(:has(body[data-lab])) { filter: grayscale(1); background: #fff !important; }
+html[data-theme="light"]:not(.omni-editor-mode):not(:has(body[data-lab], .brand-track, .instrument-tile)) { filter: grayscale(1); background: #fff !important; }
+/* Homepage brand tiles and library instrument tiles keep their colour, so those
+   pages desaturate everything around the tiles instead of the root. */
+html[data-theme="light"] :is(body:has(.brand-track), body :has(.brand-track)) > :not(.brand-track, :has(.brand-track), script),
+html[data-theme="light"] :is(body:has(.instrument-tile), body :has(.instrument-tile)) > :not(.instrument-tile, :has(.instrument-tile), script) { filter: grayscale(1); }
 html[data-theme="light"] body[data-lab] :is(.site-header, .site-footer, .lab-controls, .lab-explain, .lab-tasks, .ex-head, .ex-eyebrow) { filter: grayscale(1); }
 
 /* No glows or shadows */
-html[data-theme="light"]:not(.omni-editor-mode) :is(*, *::before, *::after) { box-shadow: none !important; text-shadow: none !important; }
-html[data-theme="light"]:not(.omni-editor-mode) :is(.hx-logo, .hx-logo *, .instrument-tile, .resource-highlight__text, em) { filter: none !important; animation-name: none !important; }
+html[data-theme="light"]:not(.omni-editor-mode) :is(*:not(.brand-track, .brand-track *, .instrument-tile, .instrument-tile *), *:not(.brand-track, .brand-track *, .instrument-tile, .instrument-tile *)::before, *:not(.brand-track, .brand-track *, .instrument-tile, .instrument-tile *)::after) { box-shadow: none !important; text-shadow: none !important; }
+html[data-theme="light"]:not(.omni-editor-mode) :is(.hx-logo, .hx-logo *, .resource-highlight__text, em) { filter: none !important; animation-name: none !important; }
 
 /* Decorative washes, glows, textures and ambient motion */
 html[data-theme="light"]:not(.omni-editor-mode) :is(
-  .site-noise, .hero-fish-scale-art, .omni-fish-scale-art, .idea-fluid__glow, .instrument-tile__glow,
+  .site-noise, .hero-fish-scale-art, .omni-fish-scale-art, .idea-fluid__glow, 
   .about-hero__glow, .about-hero__grid, .login-ambient),
 html[data-theme="light"]:not(.omni-editor-mode) :is(.hero--split, .feature-section, .community-feature-region, .community-shell, .account-shell, .ex-page, .about-hero, .founder-section, .process-section, .next-section)::before,
 html[data-theme="light"]:not(.omni-editor-mode) :is(.hero--split, .feature-section, .community-shell, .account-shell, .ex-page, .about-hero)::after,
@@ -41,14 +45,14 @@ html[data-theme="light"]:not(.omni-editor-mode) :is(
   body, main, .site-header, .site-footer, .launcher-footer, .hero, .feature-section, .community-feature-region,
   .home-coming-soon, .launcher-coming-soon, .launcher-hero, .about-hero, .founder-section, .process-section, .next-section) { background: #fff !important; }
 html[data-theme="light"]:not(.omni-editor-mode) :is(
-  .header-account-menu__panel, .ex-card, .community-toolbar, .community-setup, .community-card, .instrument-tile,
+  .header-account-menu__panel, .ex-card, .community-toolbar, .community-setup, .community-card,
   .library-search__field, .hero-stat, .next-card, .about-cta, .about-carousel, .rig-frame, .account-card,
   .lab-plot, .lab-controls, .lab-explain, .lab-tasks, .omni-patch-card, input:not([type="range"]), select, textarea) {
   background: #fff !important; border-color: #ddd !important;
 }
 
 /* Charcoal type and buttons */
-html[data-theme="light"]:not(.omni-editor-mode) :is(h1, h2, h3, h1 *, h2 *, .hero-stat strong, .resource-highlight__text) {
+html[data-theme="light"]:not(.omni-editor-mode) :is(h1, h2, h3, h1 *, h2 *, .hero-stat strong, .resource-highlight__text):not(.brand-track, .brand-track *, .instrument-tile, .instrument-tile *) {
   color: #222 !important; -webkit-text-fill-color: #222 !important; background-image: none !important;
 }
 html[data-theme="light"]:not(.omni-editor-mode) :is(.button--primary, .community-button--primary) {
@@ -64,3 +68,9 @@ html[data-theme="light"].omni-launcher-mode .omni-shell .omni-wordmark-hero { ba
 html[data-theme="light"][data-theme="light"]:not(.omni-editor-mode) body :is(h1, h2) :is(em, span) {
   color: #222 !important; -webkit-text-fill-color: #222 !important; -webkit-text-stroke: 0 !important; animation: none !important;
 }
+
+/* Logos: solid charcoal, no flicker or glow */
+html[data-theme="light"] .hx-logo__ink { background: #222 !important; animation: none !important; filter: none !important; opacity: 1 !important; }
+html[data-theme="light"].omni-launcher-mode .omni-wordmark-lockup :is(.omni-wordmark, .omni-wordmark__logo, .omni-wordmark__product) { animation: none !important; }
+html[data-theme="light"].omni-launcher-mode .omni-wordmark-lockup .omni-wordmark__logo { filter: brightness(0) invert(.133) !important; opacity: 1 !important; }
+html[data-theme="light"].omni-launcher-mode .omni-wordmark-lockup .omni-wordmark__product { color: #222 !important; -webkit-text-fill-color: #222 !important; }
