@@ -1,4 +1,4 @@
-const CACHE = 'overture-shell-v198';
+const CACHE = 'overture-shell-v199';
 const APP_SHELL = [
   '/account',
   '/login',
@@ -46,6 +46,7 @@ const APP_SHELL = [
   '/css/keyboard.css',
   '/css/hohner-d6.css?v=20261106-audio-r1',
   '/css/hardware-panel.css',
+  '/css/emulator-touch.css',
   '/css/sequential-pro-3.css?v=20261216-pro3-mod-matrix-r1',
   '/js/sequential-pro-3.js?v=20261217-user-wavetable-r2',
   '/css/udo-super-8.css?v=20261217-super8-compact-r1',
