@@ -441,8 +441,8 @@ body:has(.hero--split) { position: relative; }
 .hx-lockup .limits-letter { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--tone) 55%, #fff)) drop-shadow(0 0 11px var(--tone)) drop-shadow(0 0 32px var(--tone)); }
 html[data-theme="light"] .hx-lockup .limits-letter { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--tone) 60%, transparent)) drop-shadow(0 0 14px color-mix(in srgb, var(--tone) 45%, transparent)); }
 
-/* Homepage: pixel water carrying the OMNI ocean down into Experiments. */
-.omni-shore { height: 120px; }
-.omni-shore canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+/* Homepage: a static pixel fade carrying the OMNI ocean down into Experiments. */
+.omni-shore { height: 70px; background: url("/ui/Art/ocean-fade-dark.svg") repeat-x left top; }
+html[data-theme="light"] body main .omni-shore { background-image: url("/ui/Art/ocean-fade-light.svg"); filter: none !important; }
 html body main .feature-section--omni { border-bottom: 0 !important; margin-bottom: 0 !important; }
 html body main .feature-section--experiments { border-top: 0 !important; }
