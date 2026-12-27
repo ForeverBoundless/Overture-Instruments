@@ -27,7 +27,7 @@ export class Keyboard {
     this.notes = opts.notes ?? null;
 
     this.el = document.createElement('div');
-    this.el.className = 'lp-keyboard';
+    this.el.className = 'oi-keyboard';
     this.el.setAttribute('role', 'group');
     this.el.setAttribute('aria-label', 'Virtual piano keyboard');
 
@@ -104,11 +104,11 @@ export class Keyboard {
 
   _buildKeyEl(note, colorClass) {
     const key = document.createElement('div');
-    key.className = `lp-key lp-key-${colorClass}`;
+    key.className = `oi-key oi-key-${colorClass}`;
     key.dataset.note = note;
 
     const label = document.createElement('div');
-    label.className = 'lp-key-label';
+    label.className = 'oi-key-label';
     if (note.startsWith('C') && !note.includes('#')) {
       label.textContent = note; // show octave marker only on C keys, like real keybeds' silkscreen
     }

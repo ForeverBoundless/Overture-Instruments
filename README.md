@@ -45,7 +45,7 @@ The current library contains fourteen instrument emulators. The library search c
 
 ### Moog Little Phatty Stage Edition
 
-A 37-key monophonic synthesizer focused on two-oscillator subtractive synthesis. Its signal path combines two oscillators and a noise source with a mixer, ladder-style filter, amplitude and filter envelopes, LFO modulation, glide, pitch bend, and a master output stage. Oscilloscope and spectrum displays provide visual feedback while you shape a sound. The interface includes a 100-entry program collection and user-preset management, including saving, renaming, deleting, importing, and exporting patches.
+A 37-key monophonic synthesizer focused on two-oscillator subtractive synthesis. Its signal path combines two oscillators and a noise source with a mixer, ladder-style filter, amplitude and filter envelopes, LFO modulation, glide, pitch bend, and a master output stage. The faceplate follows the Stage panel: a two-line display with preset controls, then Modulation, Oscillators, Filter, Envelope Generators and Output, where each sound section has one LED-ring knob that edits whichever parameter button is lit. The interface includes a 100-entry program collection and user-preset management, including saving, renaming, deleting, importing, and exporting patches.
 
 ### Moog Sub 37 Bob Moog Tribute Edition
 
@@ -251,18 +251,16 @@ The repository includes a `vercel.json` configuration with `cleanUrls` enabled. 
 │   └── *.js                   # Page-level instrument and site controllers
 ├── ui/                        # Reusable controls, fonts, logos and images
 ├── supabase/                  # Community/account setup guide and SQL migrations
-├── test/                      # Unit, browser-contract and OMNI feature tests
+├── test/                      # Unit, browser-contract, OMNI feature and interaction tests
 ├── docs/                      # Architecture and design notes
 ├── LICENSE                    # MIT license with third-party-materials scope notes
 ├── README.md
 └── vercel.json                # Clean URL configuration
 ```
 
-The root also contains browser-interaction and harness scripts used for development workflows. They are not needed to serve the site as a static application.
-
 ## Testing and contributions
 
-`npm test` runs the unit suite, browser/PWA and OMNI feature-contract tests, and the existing interaction smoke harness. The tests cover instrument catalogue metadata, OMNI graph behaviour, module-reference coverage, saved-data migrations, audio and MIDI recording, and the Mellotron and Eight Voice engines. GitHub Actions runs the same command on pushes and pull requests. See [CONTRIBUTING.md](CONTRIBUTING.md) for manual audio/MIDI checks and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for OMNI, persistence, and offline-system design notes.
+`npm test` runs the unit suite, browser/PWA and OMNI feature-contract tests, and a Little Phatty interaction test that runs against a minimal DOM and Web Audio shim. The tests cover instrument catalogue metadata, OMNI graph behaviour, module-reference coverage, saved-data migrations, audio and MIDI recording, and the Mellotron and Eight Voice engines. GitHub Actions runs the same command on pushes and pull requests. See [CONTRIBUTING.md](CONTRIBUTING.md) for manual audio/MIDI checks and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for OMNI, persistence, and offline-system design notes.
 
 ## Browser support and practical notes
 

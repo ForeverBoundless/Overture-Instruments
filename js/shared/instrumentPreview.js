@@ -4,8 +4,8 @@
  * into the offline audio clock; no generic oscillator substitute is used.
  */
 import { WorkletEngine } from './workletEngine.js';
-import { AudioEngine } from '../engine/AudioEngine.js';
-import { PresetManager } from '../engine/PresetManager.js';
+import { LittlePhattyEngine } from '../engine/LittlePhattyEngine.js';
+import { LittlePhattyPresetManager } from '../engine/LittlePhattyPresetManager.js';
 import { Sub37Engine } from '../engine/Sub37Engine.js';
 import { NordC2DEngine } from '../engine/NordC2DEngine.js?v=20261209-organ-stops-r1';
 import { TR808Engine, LANES } from '../engine/TR808Engine.js';
@@ -112,9 +112,9 @@ async function render(context, engine = null) {
 }
 
 async function renderLittlePhatty(context, patch) {
-  const engine = new AudioEngine();
+  const engine = new LittlePhattyEngine();
   await engine.start(context);
-  const presets = new PresetManager(engine);
+  const presets = new LittlePhattyPresetManager(engine);
   presets.applyPatch(patch);
   queueNativePhrase(engine);
   return render(context);

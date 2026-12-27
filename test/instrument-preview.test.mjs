@@ -73,7 +73,7 @@ test('Every registered Community instrument has a dedicated patch-aware preview 
   assert.deepEqual(rendererIds, registeredIds, 'every Community instrument must have exactly one renderer');
   assert.equal(new Set(registeredIds).size, registeredIds.length, 'instrument IDs must be unique');
   for (const { route } of COMMUNITY_INSTRUMENTS) assert.ok(route.startsWith('/html/'), 'every emulator needs a route');
-  for (const engine of ['AudioEngine', 'Sub37Engine', 'NordC2DEngine', 'TR808Engine', 'Prophet10Engine', 'WorkletEngine']) {
+  for (const engine of ['LittlePhattyEngine', 'Sub37Engine', 'NordC2DEngine', 'TR808Engine', 'Prophet10Engine', 'WorkletEngine']) {
     assert.ok(source.includes(engine), `preview renderer should use ${engine}`);
   }
   assert.doesNotMatch(source, /scheduleKeyboardNote|scheduleOrganVoice/);
@@ -305,7 +305,7 @@ test('All worklet instruments accept frame-timed preview note events', async () 
 
 test('Native synth engines expose offline contexts and scheduled note times', async () => {
   const [audio, sub, nord, drums] = await Promise.all([
-    readFile(new URL('../js/engine/AudioEngine.js', import.meta.url), 'utf8'),
+    readFile(new URL('../js/engine/LittlePhattyEngine.js', import.meta.url), 'utf8'),
     readFile(new URL('../js/engine/Sub37Engine.js', import.meta.url), 'utf8'),
     readFile(new URL('../js/engine/NordC2DEngine.js', import.meta.url), 'utf8'),
     readFile(new URL('../js/engine/TR808Engine.js', import.meta.url), 'utf8'),

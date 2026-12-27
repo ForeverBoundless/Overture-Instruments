@@ -99,8 +99,8 @@ test('OMNI performance deck keeps octave controls in the keyboard header and giv
   assert.ok(source.includes("this.setInitialView();"));
   assert.match(source, /scale: 0\.66/);
   assert.match(css, /grid-template-columns:88px minmax\(0,1fr\)/);
-  assert.match(css, /\.omni-keys \.lp-keyboard[^}]*width:100%/);
-  assert.match(css, /\.omni-keys \.lp-keyboard[^}]*min-width:520px/);
+  assert.match(css, /\.omni-keys \.oi-keyboard[^}]*width:100%/);
+  assert.match(css, /\.omni-keys \.oi-keyboard[^}]*min-width:520px/);
   assert.match(page, /omni\.css\?v=20261119-front-panel-r17/);
   assert.match(page, /omni-launcher\.js\?v=20261119-front-panel-r18/);
   assert.match(worker, /overture-shell-v\d+/);
@@ -378,7 +378,7 @@ test('visible site numbering uses plain numbers without zero-padding', async () 
     '../js/about.js',
     '../js/library.js',
     '../js/experiments/labs.js',
-    '../js/engine/app.js',
+    '../js/little-phatty.js',
     '../js/hohner-d6.js',
     '../js/mellotron-m400.js',
     '../js/nord-c2d.js',
@@ -386,7 +386,7 @@ test('visible site numbering uses plain numbers without zero-padding', async () 
     '../js/sequential-pro-3.js',
     '../js/udo-super-8.js',
     '../js/shared/panel.js',
-    '../ui/OLEDDisplay.js',
+    '../js/shared/littlePhattyPanel.js',
   ];
   const sources = await Promise.all(files.map((file) => readFile(new URL(file, import.meta.url), 'utf8')));
   const zeroPadding = /\.padStart\s*\(\s*\d+\s*,\s*(['"])0\1\s*\)|decimal-leading-zero|\bEXPERIMENT\s+0{1,2}[1-9]\d*\b|\bINSTRUMENT\s+0{1,2}[1-9]\d*\b/i;

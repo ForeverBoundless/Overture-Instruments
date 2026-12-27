@@ -579,12 +579,14 @@ const EMULATOR_TOPBAR_INFO = {
     title: 'MOOG LITTLE PHATTY',
     detail: '37-KEY ANALOG MONOPHONIC SYNTHESIZER',
     help: {
-      summary: 'The Little Phatty is a monophonic synth. Its signal runs from two oscillators through the mixer and filter to the amplifier.',
+      summary: 'The Little Phatty is a monophonic synth. Its signal runs from two oscillators through the mixer and filter to the amplifier. As on the hardware, each sound section has one large knob: press a button, then turn that section\'s knob.',
       sections: [
-        ['Play notes', 'Power on the instrument first; browsers do not allow sound until you do. Use the on-screen keyboard, a MIDI keyboard or your computer keyboard. Computer keys A W S E D F T G Y H U J K O L P ; \' play notes. - and = shift the octave, up to three each way.'],
-        ['Pitch and modulation', 'Tab bends up and Left Shift bends down, returning to centre on release. The Up and Down arrows move the mod wheel, which stays where you leave it. The LFO section\'s TO controls set the maximum depth, heard only when the wheel is raised.'],
-        ['Shape the sound', 'Set oscillator waves and levels, filter cutoff and resonance, and the filter and amplifier envelopes. Glide is heard when you play a new note while still holding the previous one.'],
-        ['Controls and MIDI', 'Drag a knob up or down, right-drag for fine adjustment, use the mouse wheel to nudge it, or double-click to reset it. A connected MIDI controller can play notes and send pitch bend, mod wheel, sustain, program changes and controller messages.']
+        ['Play notes', 'Power on the instrument first; browsers do not allow sound until you do. Use the on-screen keyboard, a MIDI keyboard or your computer keyboard. Computer keys A W S E D F T G Y H U J K O L P ; \' play notes. - and = or the OCTAVE buttons shift the octave, up to three each way.'],
+        ['Edit a sound', 'Press a parameter button so it lights, then drag that section\'s knob up or down (right-drag for fine, mouse wheel to nudge, double-click to reset). The ring of lights and the display show the value.'],
+        ['Modulation', 'SOURCE steps through the LFO waves and DESTINATION through pitch, filter, wave, mix and amp; you can also click a name. AMOUNT sets the depth for the lit destination, and each destination keeps its own. Raise the mod wheel to hear it.'],
+        ['Pitch and glide', 'Tab bends up and Left Shift bends down, returning to centre on release. The Up and Down arrows move the mod wheel. GLIDE is heard when you play a new note while still holding the previous one.'],
+        ['Presets', 'Turn VALUE or press the CURSOR arrows to browse, or click the display to pick from the list. ENTER/STORE saves your own preset. MASTER holds rename, delete, export, import and high contrast.'],
+        ['MIDI', 'A connected controller can play notes and send pitch bend, mod wheel, sustain, program changes and controller messages. MIDI MAP can assign your controller to any parameter.']
       ]
     }
   },
@@ -754,7 +756,7 @@ function placeCommunityButtonInEmulatorTopbar(button, instrumentId) {
   // Prophet-10 already has the full info-bar treatment and its own Help guide.
   if (!button || instrumentId === 'prophet-10' || document.querySelector('.p10-info')) return;
 
-  const root = document.querySelector('body > main[id$="-root"], body > #app-root');
+  const root = document.querySelector('body > main[id$="-root"]');
   if (!root) return;
 
   document.body.classList.add('oi-emulator-topbar-active');

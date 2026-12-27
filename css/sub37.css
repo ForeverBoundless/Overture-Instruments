@@ -15,11 +15,11 @@
 .s37-section h2 { margin: 0 0 7px; padding-bottom: 4px; border-bottom: 1px solid #ffffff17; color: #dedfe2; font-size: 8px; font-weight: 800; letter-spacing: .16em; text-align: left; }.s37-section h2 span { margin-left: 6px; color: #8a8e94; font-size: 6px; letter-spacing: .11em; }
 .s37-section-body { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 7px; }.s37-knob-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; }.s37-knob-row--wide { gap: 2px; }.s37-env-knobs { gap: 1px; }
 .s37-osc-controls { display: flex; align-items: flex-end; gap: 6px; width: 100%; }.s37-osc-controls .s37-select-wrap { flex: 0 0 auto; }.s37-osc-controls .s37-button { margin-bottom: 0; }
-.s37-knob { --knob-size: 48px; min-width: 48px; }.s37-knob .lp-knob-label { color: #c9cbcf; font-size: 6px; letter-spacing: .04em; line-height: 1.1; max-width: 60px; }.s37-env-knobs .s37-knob { --knob-size: 39px; min-width: 39px; }.s37-env-knobs .lp-knob-label { font-size: 5.4px; white-space: nowrap; }
+.s37-knob { --knob-size: 48px; min-width: 48px; }.s37-knob .oi-knob-label { color: #c9cbcf; font-size: 6px; letter-spacing: .04em; line-height: 1.1; max-width: 60px; }.s37-env-knobs .s37-knob { --knob-size: 39px; min-width: 39px; }.s37-env-knobs .oi-knob-label { font-size: 5.4px; white-space: nowrap; }
 .s37-button-grid { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }.s37-button { min-height: 21px; padding: 4px 6px; border: 1px solid #595d64; border-radius: 2px; color: #c9cbd0; background: linear-gradient(#373b42,#17191d); box-shadow: inset 0 1px #ffffff15,0 1px #000; font: 700 7px/1 'Inter Variable',sans-serif; letter-spacing: .06em; cursor: pointer; }.s37-button:hover { filter: brightness(1.25); }.s37-button:active { transform: translateY(1px); }.s37-button.lit { color: #1a0b03; border-color: #ffb76b; background: linear-gradient(#ffd07e,#e46e28); box-shadow: 0 0 9px #ff7b3266,inset 0 1px #fff8; }
 .s37-select-wrap { display: grid; gap: 2px; color: #afb2b7; font-size: 6px; font-weight: 800; letter-spacing: .08em; }.s37-select-wrap select { min-width: 72px; max-width: 214px; height: 21px; padding: 1px 4px; border: 1px solid #555b62; border-radius: 2px; color: #c8f5ff; background: #0d171b; font: 8px 'DM Mono',monospace; }.s37-performance .s37-select-wrap select { width: min(100%, 220px); }
 .s37-sound-area { display: grid; gap: 0; }.s37-sequencer { margin: 8px 25px 0; display: grid; grid-template-columns: 165px 290px 1fr; gap: 12px; align-items: center; }.s37-seq-head { display: grid; gap: 3px; color: #c5c8cc; font-size: 7px; letter-spacing: .16em; }.s37-seq-head strong { color: #fafafa; font-size: 9px; }.s37-seq-head span { color: #8b9097; font-size: 6px; }.s37-step-grid { display: grid; grid-template-columns: repeat(16,minmax(0,1fr)); gap: 3px; }.s37-step { min-width: 0; height: 25px; padding: 0; color: #82878d; background: linear-gradient(#24282e,#121416); font-size: 7px; }.s37-step.selected { outline: 1px solid #79d8f2; outline-offset: 1px; }.s37-step.playing { color: #061217; background: #9cecff; box-shadow: 0 0 10px #76dff7; }
-.s37-keybed { display: grid; grid-template-columns: 125px 1fr 112px; gap: 10px; align-items: end; margin: 9px 25px 0; padding: 10px; border: 1px solid #393d42; border-radius: 3px; background: linear-gradient(180deg,#24272c,#0d0f11); box-shadow: inset 0 1px #ffffff13; }.s37-wheels { display: flex; justify-content: center; gap: 12px; padding: 2px 0; }.s37-wheels .lp-wheel-housing { width: 28px; height: 86px; background: linear-gradient(90deg,#191c23,#326b84 50%,#171c22); border-color: #5b7d8b; }.s37-wheels .lp-wheel-thumb { background: linear-gradient(90deg,#202125,#696b6d,#252629); }.s37-wheels .lp-wheel-label { color: #c3c5c9; font-size: 7px; }.s37-keyboard-wrap { min-width: 0; }.s37-keybed .lp-keyboard { height: 108px; border-color: #090a0b; }.s37-keybed .lp-key-white { background: linear-gradient(90deg,#dddeda,#fbfbf7 47%,#d3d4d0); }.s37-keybed .lp-key-black { background: linear-gradient(90deg,#08090a,#34363b 45%,#090a0b); }.s37-octave { display: grid; gap: 5px; justify-items: stretch; }.s37-octave span { padding: 5px; border: 1px solid #4a5058; color: #8de8ff; background: #0a171c; text-align: center; font: 8px 'DM Mono',monospace; }.s37-octave .s37-button { font-size: 6px; }
+.s37-keybed { display: grid; grid-template-columns: 125px 1fr 112px; gap: 10px; align-items: end; margin: 9px 25px 0; padding: 10px; border: 1px solid #393d42; border-radius: 3px; background: linear-gradient(180deg,#24272c,#0d0f11); box-shadow: inset 0 1px #ffffff13; }.s37-wheels { display: flex; justify-content: center; gap: 12px; padding: 2px 0; }.s37-wheels .oi-wheel-housing { width: 28px; height: 86px; background: linear-gradient(90deg,#191c23,#326b84 50%,#171c22); border-color: #5b7d8b; }.s37-wheels .oi-wheel-thumb { background: linear-gradient(90deg,#202125,#696b6d,#252629); }.s37-wheels .oi-wheel-label { color: #c3c5c9; font-size: 7px; }.s37-keyboard-wrap { min-width: 0; }.s37-keybed .oi-keyboard { height: 108px; border-color: #090a0b; }.s37-keybed .oi-key-white { background: linear-gradient(90deg,#dddeda,#fbfbf7 47%,#d3d4d0); }.s37-keybed .oi-key-black { background: linear-gradient(90deg,#08090a,#34363b 45%,#090a0b); }.s37-octave { display: grid; gap: 5px; justify-items: stretch; }.s37-octave span { padding: 5px; border: 1px solid #4a5058; color: #8de8ff; background: #0a171c; text-align: center; font: 8px 'DM Mono',monospace; }.s37-octave .s37-button { font-size: 6px; }
 .s37-footer { margin: 9px 25px 0; color: #878b90; text-align: center; font: 6px 'DM Mono',monospace; letter-spacing: .15em; }
 #sub37-power,#prophet10-power { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: radial-gradient(circle,#28323a99,#050607ec); cursor: pointer; transition: opacity .45s ease,visibility .45s; }.sub37-power-off { opacity: 0; visibility: hidden; pointer-events: none; }.sub37-power-off * { pointer-events: none; }#sub37-power>div,#prophet10-power>div { display: grid; justify-items: center; gap: 7px; padding: 30px 54px; border: 1px solid #ffffff2b; border-radius: 12px; background: linear-gradient(145deg,#2c3239,#101215); box-shadow: 0 28px 80px #000a; color: #f0f0f1; }#sub37-power strong,#prophet10-power strong { font-size: 30px; letter-spacing: .14em; }#sub37-power small,#prophet10-power small { color: #81def9; font: 10px 'DM Mono',monospace; letter-spacing: .14em; text-transform: uppercase; }
 @media (max-width: 1180px) { #sub37-root { place-items: start center; align-content: start; }.sub37-shell { min-width: 1020px; transform-origin: top center; }.s37-header { padding-inline: 26px; } }
@@ -52,29 +52,29 @@
 .s37-display{background-color:#04151b;background-image:repeating-linear-gradient(0deg,#fff0 0 2px,#71e1ff0d 2px 3px);box-shadow:inset 0 0 0 1px #5596a555,inset 0 0 16px #000,0 1px #fff3}
 .s37-step{background-color:#181c21;background-image:repeating-linear-gradient(90deg,#fff0 0 3px,#fff1 3px 4px);box-shadow:inset 0 1px #fff2,inset 0 -1px #000}
 .s37-step.playing{background-color:#9cecff;background-image:repeating-linear-gradient(90deg,#fff6 0 1px,#0002 1px 3px)}
-.s37-knob .lp-knob,.s37-wheels .lp-wheel-housing{filter:drop-shadow(0 2px 2px #0008)}
-.s37-keybed .lp-key-white{background-color:#e5e4df;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='42'%3E%3Cpath d='M3 0v42M9 0v42M15 0v42' stroke='%23fff' stroke-opacity='.26'/%3E%3Cpath d='M6 0v42M12 0v42' stroke='%23000' stroke-opacity='.08'/%3E%3C/svg%3E");box-shadow:inset 1px 0 #fff9,inset -2px 0 #999,0 2px 2px #000}
-.s37-keybed .lp-key-black{background-color:#17181b;background-image:repeating-linear-gradient(90deg,#fff0 0 3px,#ffffff0d 3px 4px);box-shadow:inset 1px 0 #777,inset -2px 0 #030303,0 3px 3px #000}
+.s37-knob .oi-knob,.s37-wheels .oi-wheel-housing{filter:drop-shadow(0 2px 2px #0008)}
+.s37-keybed .oi-key-white{background-color:#e5e4df;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='42'%3E%3Cpath d='M3 0v42M9 0v42M15 0v42' stroke='%23fff' stroke-opacity='.26'/%3E%3Cpath d='M6 0v42M12 0v42' stroke='%23000' stroke-opacity='.08'/%3E%3C/svg%3E");box-shadow:inset 1px 0 #fff9,inset -2px 0 #999,0 2px 2px #000}
+.s37-keybed .oi-key-black{background-color:#17181b;background-image:repeating-linear-gradient(90deg,#fff0 0 3px,#ffffff0d 3px 4px);box-shadow:inset 1px 0 #777,inset -2px 0 #030303,0 3px 3px #000}
 
 /* Keep the cyan display mono, but use Inter Variable for every compact control label. */
-.sub37-shell button,.sub37-shell select,.sub37-shell input,.sub37-shell output,.sub37-shell label,.sub37-shell .s37-button,.sub37-shell .lp-knob-label,.sub37-shell .lp-wheel-label,.sub37-shell .lp-key-label,.sub37-shell .s37-section h2,.sub37-shell .s37-footer{font-family:'Inter Variable',Inter,sans-serif!important}
+.sub37-shell button,.sub37-shell select,.sub37-shell input,.sub37-shell output,.sub37-shell label,.sub37-shell .s37-button,.sub37-shell .oi-knob-label,.sub37-shell .oi-wheel-label,.sub37-shell .oi-key-label,.sub37-shell .s37-section h2,.sub37-shell .s37-footer{font-family:'Inter Variable',Inter,sans-serif!important}
 
 /* Realism pass: the Sub 37's knobs are plain black Moog caps with a white
    pointer and skirt (no LED rings), its wheels are unlit black rubber. */
-.sub37-shell .lp-knob-led, .sub37-shell .lp-knob-ring-track { display: none; }
-.sub37-shell .lp-knob-body { stroke: #0a0a0b; stroke-width: 2; filter: drop-shadow(0 3px 2px rgba(0,0,0,.6)); }
-.sub37-shell .lp-knob-cap { fill: #1b1b1e; stroke: #4a4c52; }
-.sub37-shell .lp-knob-pointer { stroke: #f7f7f7; stroke-width: 3; }
-.sub37-shell .lp-knob-flute { stroke: rgba(255,255,255,.07); }
-.sub37-shell .lp-knob-svg { background: radial-gradient(circle at 50% 50%, #2a2b2f 0 44%, #151618 46%, #0a0a0b 52%, transparent 54%); border-radius: 50%; }
-.sub37-shell .s37-wheels .lp-wheel-housing { background: linear-gradient(90deg, #0e0f11, #26272b 50%, #0e0f11); border-color: #3a3d43; box-shadow: inset 0 0 12px #000, 0 1px #ffffff14; }
-.sub37-shell .s37-wheels .lp-wheel-housing::before { background: none; }
-.sub37-shell .s37-wheels .lp-wheel-thumb { background: linear-gradient(90deg, #141416, #3a3b3f 50%, #141416); box-shadow: 0 1px 3px #000; }
-.sub37-shell .s37-wheels .lp-wheel-grip { background: rgba(255,255,255,.14); }
+.sub37-shell .oi-knob-led, .sub37-shell .oi-knob-ring-track { display: none; }
+.sub37-shell .oi-knob-body { stroke: #0a0a0b; stroke-width: 2; filter: drop-shadow(0 3px 2px rgba(0,0,0,.6)); }
+.sub37-shell .oi-knob-cap { fill: #1b1b1e; stroke: #4a4c52; }
+.sub37-shell .oi-knob-pointer { stroke: #f7f7f7; stroke-width: 3; }
+.sub37-shell .oi-knob-flute { stroke: rgba(255,255,255,.07); }
+.sub37-shell .oi-knob-svg { background: radial-gradient(circle at 50% 50%, #2a2b2f 0 44%, #151618 46%, #0a0a0b 52%, transparent 54%); border-radius: 50%; }
+.sub37-shell .s37-wheels .oi-wheel-housing { background: linear-gradient(90deg, #0e0f11, #26272b 50%, #0e0f11); border-color: #3a3d43; box-shadow: inset 0 0 12px #000, 0 1px #ffffff14; }
+.sub37-shell .s37-wheels .oi-wheel-housing::before { background: none; }
+.sub37-shell .s37-wheels .oi-wheel-thumb { background: linear-gradient(90deg, #141416, #3a3b3f 50%, #141416); box-shadow: 0 1px 3px #000; }
+.sub37-shell .s37-wheels .oi-wheel-grip { background: rgba(255,255,255,.14); }
 .sub37-shell .s37-display { background-color: #061a2a; color: #9be7ff; text-shadow: 0 0 5px #4fd0ff, 0 0 12px #1f8fc0; }
 .sub37-shell .s37-section h2 { color: #f1f2f4; }
-.sub37-shell .s37-keybed .lp-key-white { background-image: linear-gradient(180deg, #d9d9d4 0%, #f7f7f3 8%, #fbfbf8 70%, #e2e2dc 100%); }
-.sub37-shell .s37-keybed .lp-key-black { background-image: linear-gradient(90deg, #050506, #2c2d31 40%, #121214 80%, #000); }
+.sub37-shell .s37-keybed .oi-key-white { background-image: linear-gradient(180deg, #d9d9d4 0%, #f7f7f3 8%, #fbfbf8 70%, #e2e2dc 100%); }
+.sub37-shell .s37-keybed .oi-key-black { background-image: linear-gradient(90deg, #050506, #2c2d31 40%, #121214 80%, #000); }
 
 
 /* Sub 37 responsive and typography correction.
@@ -109,9 +109,9 @@
 .sub37-shell output,
 .sub37-shell label,
 .sub37-shell .s37-button,
-.sub37-shell .lp-knob-label,
-.sub37-shell .lp-wheel-label,
-.sub37-shell .lp-key-label,
+.sub37-shell .oi-knob-label,
+.sub37-shell .oi-wheel-label,
+.sub37-shell .oi-key-label,
 .sub37-shell .s37-section h2,
 .sub37-shell .s37-footer {
   font-family: 'Figtree', 'Segoe UI', sans-serif !important;
@@ -126,8 +126,8 @@
 .s37-row { margin-inline: 14px; }
 .s37-section h2 { font-size: 9px; line-height: 1.3; }
 .s37-section h2 span { font-size: 7px; line-height: 1.3; }
-.s37-knob .lp-knob-label { font-size: 7px; line-height: 1.2; max-width: 64px; white-space: normal; }
-.s37-env-knobs .lp-knob-label { font-size: 6.5px; }
+.s37-knob .oi-knob-label { font-size: 7px; line-height: 1.2; max-width: 64px; white-space: normal; }
+.s37-env-knobs .oi-knob-label { font-size: 6.5px; }
 .s37-button { font-family: 'Figtree', 'Segoe UI', sans-serif; font-size: 7.5px; line-height: 1.2; }
 .s37-select-wrap { font-size: 7px; line-height: 1.25; }
 .s37-select-wrap select { font-family: 'DM Mono', monospace; font-size: 9px; }
@@ -254,7 +254,7 @@
 .s37-mod-row .s37-section-body .s37-knob { --knob-size: 42px; min-width: 42px; }
 
 /* Sub 37 performance feedback: warm key illumination and cool-blue wheel slot lights. */
-.sub37-shell .s37-keybed .lp-key-white.active {
+.sub37-shell .s37-keybed .oi-key-white.active {
   border-color: #f3aa49;
   background: linear-gradient(180deg, #fff1ce 0%, #ffd18b 20%, #ffb347 86%, #e88b22 100%);
   box-shadow:
@@ -264,7 +264,7 @@
     0 0 8px rgba(255, 159, 10, .58),
     0 0 17px rgba(255, 145, 0, .24);
 }
-.sub37-shell .s37-keybed .lp-key-black.active {
+.sub37-shell .s37-keybed .oi-key-black.active {
   border-color: #e99a3d;
   background: linear-gradient(180deg, #ffc36c 0%, #ed982d 64%, #9f4f09 100%);
   box-shadow:
@@ -274,7 +274,7 @@
     0 0 8px rgba(255, 159, 10, .68),
     0 0 15px rgba(255, 137, 0, .3);
 }
-.sub37-shell .s37-keybed .lp-key.active::after {
+.sub37-shell .s37-keybed .oi-key.active::after {
   content: '';
   position: absolute;
   top: 4px;
@@ -286,15 +286,15 @@
   box-shadow: 0 0 4px #ffb347, 0 0 8px rgba(255, 159, 10, .9);
   pointer-events: none;
 }
-.sub37-shell .s37-keybed .lp-key-white.active .lp-key-label { color: #75400d; }
-.sub37-shell .s37-keybed .lp-key-black.active .lp-key-label {
+.sub37-shell .s37-keybed .oi-key-white.active .oi-key-label { color: #75400d; }
+.sub37-shell .s37-keybed .oi-key-black.active .oi-key-label {
   color: #fff1d4;
   text-shadow: 0 0 5px rgba(255, 159, 10, .72);
 }
 
 /* Blue wheel lighting is a deliberate Sub 37 page accent, kept on the wheel
    housings so the black rubber thumbs and the pitch center detent remain clear. */
-.sub37-shell .s37-wheels .lp-wheel-housing {
+.sub37-shell .s37-wheels .oi-wheel-housing {
   border-color: rgba(73, 159, 218, .52);
   box-shadow:
     inset 0 0 12px #000,
@@ -302,13 +302,13 @@
     0 0 5px rgba(43, 151, 232, .22),
     0 1px #ffffff14;
 }
-.sub37-shell .s37-wheels .lp-wheel-housing::before {
+.sub37-shell .s37-wheels .oi-wheel-housing::before {
   background: radial-gradient(ellipse at 50% 50%, rgba(36, 151, 255, .3), transparent 72%);
   opacity: .52;
   animation: s37-wheel-bloom 3.7s ease-in-out infinite;
 }
-.sub37-shell .s37-wheels .lp-wheel-track::before,
-.sub37-shell .s37-wheels .lp-wheel-track::after {
+.sub37-shell .s37-wheels .oi-wheel-track::before,
+.sub37-shell .s37-wheels .oi-wheel-track::after {
   content: '';
   position: absolute;
   z-index: 2;
@@ -322,15 +322,15 @@
   pointer-events: none;
   animation: s37-wheel-led-flicker 3.1s steps(1, end) infinite;
 }
-.sub37-shell .s37-wheels .lp-wheel-track::before { left: 1px; }
-.sub37-shell .s37-wheels .lp-wheel-track::after {
+.sub37-shell .s37-wheels .oi-wheel-track::before { left: 1px; }
+.sub37-shell .s37-wheels .oi-wheel-track::after {
   right: 1px;
   animation-duration: 3.8s;
   animation-delay: -1.35s;
 }
-.sub37-shell .s37-wheels .lp-wheel-mod .lp-wheel-track::before { animation-delay: -.82s; }
-.sub37-shell .s37-wheels .lp-wheel-mod .lp-wheel-track::after { animation-delay: -2.1s; }
-.sub37-shell .s37-wheels .lp-wheel.has-value .lp-wheel-housing {
+.sub37-shell .s37-wheels .oi-wheel-mod .oi-wheel-track::before { animation-delay: -.82s; }
+.sub37-shell .s37-wheels .oi-wheel-mod .oi-wheel-track::after { animation-delay: -2.1s; }
+.sub37-shell .s37-wheels .oi-wheel.has-value .oi-wheel-housing {
   border-color: rgba(111, 205, 255, .9);
   box-shadow:
     inset 0 0 12px #000,
@@ -338,13 +338,13 @@
     0 0 8px rgba(53, 170, 255, .45),
     0 0 14px rgba(30, 139, 232, .22);
 }
-.sub37-shell .s37-wheels .lp-wheel.has-value .lp-wheel-track::before,
-.sub37-shell .s37-wheels .lp-wheel.has-value .lp-wheel-track::after {
+.sub37-shell .s37-wheels .oi-wheel.has-value .oi-wheel-track::before,
+.sub37-shell .s37-wheels .oi-wheel.has-value .oi-wheel-track::after {
   opacity: .98;
   box-shadow: 0 0 5px #55c1ff, 0 0 11px rgba(45, 160, 255, .95);
 }
-.sub37-shell .s37-wheels .lp-wheel.has-value .lp-wheel-thumb,
-.sub37-shell .s37-wheels .lp-wheel.active .lp-wheel-thumb {
+.sub37-shell .s37-wheels .oi-wheel.has-value .oi-wheel-thumb,
+.sub37-shell .s37-wheels .oi-wheel.active .oi-wheel-thumb {
   box-shadow: 0 1px 3px #000, 0 0 8px rgba(54, 164, 255, .55), 0 0 14px rgba(45, 151, 255, .34);
 }
 
@@ -362,9 +362,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sub37-shell .s37-wheels .lp-wheel-housing::before,
-  .sub37-shell .s37-wheels .lp-wheel-track::before,
-  .sub37-shell .s37-wheels .lp-wheel-track::after {
+  .sub37-shell .s37-wheels .oi-wheel-housing::before,
+  .sub37-shell .s37-wheels .oi-wheel-track::before,
+  .sub37-shell .s37-wheels .oi-wheel-track::after {
     animation: none;
   }
 }

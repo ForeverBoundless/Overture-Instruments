@@ -1,7 +1,6 @@
-// harness.mjs — a deliberately minimal DOM + Web Audio API shim, just
-// enough surface area for js/engine/app.js and everything it imports to
-// construct and run without throwing. This is a testing tool only; it is
-// NOT part of the delivered synth.
+// dom-shim.mjs - a deliberately minimal DOM + Web Audio API shim, just enough
+// surface area for js/little-phatty.js and everything it imports to construct
+// and run under Node. Testing only.
 
 function makeAudioParam(defaultValue = 0) {
   return {
@@ -150,7 +149,8 @@ function makeElement(tag) {
     attributes: {},
     classList: null,
     value: '',
-    textContent: '',
+    hidden: false,
+    disabled: false,
     innerHTML: '',
     tabIndex: 0,
     title: '',
@@ -167,6 +167,11 @@ function makeElement(tag) {
       return child;
     },
     remove() { if (el.parentNode) el.parentNode.removeChild(el); },
+    append(...nodes) { nodes.forEach((node) => el.appendChild(node)); },
+    replaceChildren(...nodes) { children.length = 0; el.append(...nodes); },
+    toggleAttribute(name, on) { if (on) el.attributes[name] = ''; else delete el.attributes[name]; },
+    querySelectorAll: () => [],
+    blur() {},
     setPointerCapture() {},
     focus() {},
     getBoundingClientRect() { return { width: 1240, height: 800, top: 0, left: 0, right: 1240, bottom: 800 }; },
@@ -183,6 +188,12 @@ function makeElement(tag) {
     },
   };
   el.classList = makeClassList(el);
+  Object.defineProperty(el, 'className', {
+    get: () => el._className || '',
+    set: (v) => { el._className = v; el.classList.add(...String(v).split(' ').filter(Boolean)); },
+  });
+  let text = '';
+  Object.defineProperty(el, 'textContent', { get: () => text, set: (v) => { text = String(v); children.length = 0; } });
   return el;
 }
 
@@ -196,9 +207,9 @@ function makeSvgElement(tag) {
 
 const documentEventTarget = makeEventTarget();
 const bodyEl = makeElement('body');
-const appRootEl = makeElement('div');
-appRootEl.id = 'app-root'; // mirrors <div id="app-root"></div> in index.html
-bodyEl.appendChild(appRootEl);
+const rootEl = makeElement('main');
+rootEl.id = 'little-phatty-root'; // mirrors html/little-phatty.html
+bodyEl.appendChild(rootEl);
 
 global.document = {
   ...documentEventTarget,

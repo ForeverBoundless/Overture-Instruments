@@ -162,32 +162,28 @@ test('Library search has a staggered entrance, accessible status, and no visible
   assert.match(styles, /\.library-search__status\s*\{/);
 });
 
-test('Little Phatty uses a grouped responsive layout without viewport shrinking', async () => {
-  const [styles, engine, page, worker] = await Promise.all([
+test('Little Phatty draws the hardware faceplate at one scale and keeps every control', async () => {
+  const [styles, app, parts, page, worker] = await Promise.all([
     readFile(new URL('../css/little-phatty.css', import.meta.url), 'utf8'),
-    readFile(new URL('../js/engine/app.js', import.meta.url), 'utf8'),
+    readFile(new URL('../js/little-phatty.js', import.meta.url), 'utf8'),
+    readFile(new URL('../js/shared/littlePhattyPanel.js', import.meta.url), 'utf8'),
     readFile(new URL('../html/little-phatty.html', import.meta.url), 'utf8'),
     readFile(new URL('../service-worker.js', import.meta.url), 'utf8'),
   ]);
-  assert.match(styles, /grid-template-columns: repeat\(12, minmax\(0, 1fr\)\)/);
-  assert.match(styles, /grid-template-areas:[\s\S]*"master master lfo lfo lfo lfo osc osc osc osc osc osc"[\s\S]*"master master filter filter filter filter env env env env output output"/);
-  assert.match(styles, /@media \(max-width: 1180px\)/);
-  assert.match(styles, /@media \(max-width: 760px\)/);
-  assert.match(styles, /min-width: 680px/);
-  assert.match(styles, /#sections-row > \.lp-section > \.lp-section-title/);
-  assert.match(styles, /max-height: none/);
-  const sizingFix = styles.slice(styles.indexOf('Final viewport sizing correction'));
-  assert.match(sizingFix, /#chassis\s*\{[^}]*box-sizing:\s*border-box/);
-  assert.match(sizingFix, /#chassis\s*\{[^}]*min-width:\s*0/);
-  assert.match(styles, /grid-template-areas:[\s\S]*"master"[\s\S]*"lfo"[\s\S]*"output"/);
-  const compactLayout = styles.slice(styles.lastIndexOf('Compact, centred Little Phatty instrument'));
-  assert.match(compactLayout, /width: min\(1280px, 100%\)/);
-  assert.match(compactLayout, /grid-template-rows: minmax\(180px, auto\) minmax\(196px, auto\)/);
-  assert.match(compactLayout, /margin: 0 auto/);
-  assert.match(compactLayout, /@media \(max-width: 760px\)/);
-  assert.match(engine, /natural, scrollable page flow/);
-  assert.doesNotMatch(engine, /availH = window\.innerHeight/);
+  assert.match(page, /<main id="little-phatty-root"><\/main>/);
+  assert.match(page, /src="\/js\/little-phatty\.js"/);
+  assert.match(styles, /\.lph-chassis\s*\{[^}]*width: 1240px;[^}]*transform-origin: top left/);
+  assert.match(styles, /\.lph-stage\s*\{[^}]*overflow-x: auto/);
+  assert.match(parts, /export function fitInstrument/);
+  for (const title of ['MODULATION', 'OSCILLATORS', 'FILTER', 'ENVELOPE GENERATORS', 'OUTPUT']) {
+    assert.ok(app.includes(`'${title}'`), `faceplate should have a ${title} section`);
+  }
+  for (const id of ['mod', 'osc', 'filter', 'eg']) assert.ok(app.includes(`this._encoder(section, '${id}')`));
+  for (const legend of ['MASTER', 'PRESET', 'ENTER/STORE', 'GLIDE', 'SOURCE', 'DESTINATION', 'RENAME', 'DELETE', 'EXPORT', 'IMPORT', 'CONTRAST']) {
+    assert.ok(app.includes(`'${legend}'`), `faceplate should have ${legend}`);
+  }
   assertPrecachedPageAssets(page, worker, /\/css\/little-phatty\.css/);
+  assert.ok(worker.includes("'/js/shared/littlePhattyPanel.js'"));
 });
 
 test('Sub 37 keeps its top controls reachable and uses compact horizontal modulation buses', async () => {
@@ -352,7 +348,7 @@ test('Community preset exchange covers every library emulator and its native pat
     readFile(new URL('../js/shared/panel.js', import.meta.url), 'utf8'),
     readFile(new URL('../js/hohner-d6.js', import.meta.url), 'utf8'),
     Promise.all([
-      '../js/engine/app.js','../js/sub37.js','../js/prophet10.js','../js/nord-c2d.js',
+      '../js/little-phatty.js','../js/sub37.js','../js/prophet10.js','../js/nord-c2d.js',
       '../js/yamaha-dx7.js','../js/roland-juno-106.js','../js/roland-tr-808.js','../js/korg-ms-20.js',
       '../js/mellotron-m400.js','../js/oberheim-eight-voice.js','../js/hohner-d6.js','../js/obxa.js',
       '../js/sequential-pro-3.js','../js/udo-super-8.js',
@@ -851,7 +847,7 @@ test('Community audio confirmation stays visible with readable styling and is re
 
 test('Community serializers preserve output levels and Pro 3 LFO controls stay within their panel', async () => {
   const [lp, dx7, juno, p10, drums, pro3, styles] = await Promise.all([
-    readFile(new URL('../js/engine/PresetManager.js', import.meta.url), 'utf8'),
+    readFile(new URL('../js/engine/LittlePhattyPresetManager.js', import.meta.url), 'utf8'),
     readFile(new URL('../js/yamaha-dx7.js', import.meta.url), 'utf8'),
     readFile(new URL('../js/roland-juno-106.js', import.meta.url), 'utf8'),
     readFile(new URL('../js/prophet10.js', import.meta.url), 'utf8'),
@@ -877,7 +873,7 @@ test('Community supports short direct instrument-output preview recordings', asy
     readFile(new URL('../community.html', import.meta.url), 'utf8'),
     readFile(new URL('../service-worker.js', import.meta.url), 'utf8'),
     ...[
-      '../js/engine/app.js', '../js/sub37.js', '../js/prophet10.js', '../js/nord-c2d.js',
+      '../js/little-phatty.js', '../js/sub37.js', '../js/prophet10.js', '../js/nord-c2d.js',
       '../js/roland-tr-808.js', '../js/yamaha-dx7.js', '../js/roland-juno-106.js',
       '../js/korg-ms-20.js', '../js/mellotron-m400.js', '../js/oberheim-eight-voice.js',
       '../js/hohner-d6.js', '../js/obxa.js', '../js/sequential-pro-3.js', '../js/udo-super-8.js',
@@ -987,12 +983,10 @@ test('Emulator pages use the shared Overture toolbar and the Community preview r
 
 
 test('The homepage Community section and coming-soon banner share a continuous violet contour field', async () => {
-  const [page, styles, worker, phattyCss, phattyPage, toolbar] = await Promise.all([
+  const [page, styles, worker, toolbar] = await Promise.all([
     readFile(new URL('../index.html', import.meta.url), 'utf8'),
     readFile(new URL('../css/home.css', import.meta.url), 'utf8'),
     readFile(new URL('../service-worker.js', import.meta.url), 'utf8'),
-    readFile(new URL('../css/little-phatty.css', import.meta.url), 'utf8'),
-    readFile(new URL('../html/little-phatty.html', import.meta.url), 'utf8'),
     readFile(new URL('../css/emulator-topbar.css', import.meta.url), 'utf8'),
   ]);
   assert.ok(page.indexOf('<div class="community-feature-region">') < page.indexOf('class="feature-section feature-section--community"'));
@@ -1003,11 +997,8 @@ test('The homepage Community section and coming-soon banner share a continuous v
   assert.ok(styles.includes('html[data-theme="light"] .community-feature-region::before'));
   assertPrecachedPageAssets(page, worker, /\/css\/home\.css/);
   assert.ok(toolbar.includes('grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) auto'));
-  assert.ok(phattyCss.includes('body.little-phatty-body.oi-emulator-topbar-active #app-root'));
-  assert.ok(phattyPage.includes('little-phatty.css?v=20261116-toolbar-offset-r1'));
   assert.match(worker, /overture-shell-v\d+/);
   assert.ok(worker.includes('/css/home.css?v=20261117-omni-denser-lines-r1'));
-  assert.ok(worker.includes('toolbar-offset-r1'));
 });
 
 
@@ -1204,7 +1195,7 @@ test('Community preview recording opens from the click gesture and has a direct-
   assert.match(app, /link\.rel = 'opener'/);
   assert.match(page, /community\.js\?v=20261224-recorder-popup-r1/);
   assert.match(page, /community\.css\?v=20261224-recorder-fallback-r1/);
-  assert.match(worker, /overture-shell-v197/);
+  assert.match(worker, /overture-shell-v198/);
   assert.match(worker, /community\.js\?v=20261224-recorder-popup-r1/);
   assert.match(worker, /community\.css\?v=20261224-recorder-fallback-r1/);
   assert.match(styles, /\.community-recorder-fallback/);
@@ -1248,5 +1239,5 @@ test('Sequential Pro 3 modulation matrix matches the faceplate and remains respo
   const asset = '/css/sequential-pro-3.css?v=20261216-pro3-mod-matrix-r1';
   assert.ok(page.includes(asset));
   assert.ok(worker.includes(asset));
-  assert.match(worker, /overture-shell-v197/);
+  assert.match(worker, /overture-shell-v198/);
 });

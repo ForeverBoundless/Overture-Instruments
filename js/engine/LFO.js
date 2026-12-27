@@ -19,7 +19,7 @@ export class LFO {
    */
   constructor(ctx) {
     this.ctx = ctx;
-    // Destination gains in AudioEngine own the modulation depths.  Keep the
+    // Destination gains in the owning engine own the modulation depths.  Keep the
     // LFO itself at unity so a routed destination receives the oscillator's
     // full bipolar -1..1 control signal.
     this.output = ctx.createGain();

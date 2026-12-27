@@ -121,10 +121,12 @@ export class MidiMap {
 
   _target(id) { this._scan(); return this.byId.get(id) || null; }
   _targetFromEvent(e) {
-    const el = e.target?.closest?.('[role="slider"]');
-    if (!el || !el._oiMidi) return null;
+    // Sliders, plus anything a provider listed as a target (marked data-oi-midi),
+    // such as the Little Phatty's parameter buttons.
+    const el = e.target?.closest?.('[role="slider"], [data-oi-midi]');
+    if (!el) return null;
     this._scan();
-    return this.targets.find((t) => t.el === el) || (el._oiMidi.id && this.byId.get(el._oiMidi.id)) || null;
+    return this.targets.find((t) => t.el === el) || (el._oiMidi?.id && this.byId.get(el._oiMidi.id)) || null;
   }
 
   // ---- MIDI ----------------------------------------------------------------

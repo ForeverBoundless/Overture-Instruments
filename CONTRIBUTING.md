@@ -12,7 +12,7 @@ Run `npm test` before opening a pull request. It runs three groups of checks:
 
 - `test:unit`: OMNI graph validation, saved-data migrations, audio and MIDI recording, and the Mellotron and Eight Voice audio processors.
 - `test:browser`: static browser/PWA contracts, canonical instrument metadata, OMNI feature checks, and complete technical-reference coverage for the OMNI module catalogue.
-- `test:smoke`: the existing browser interaction harness.
+- `test:smoke`: the Little Phatty interaction test (`test/little-phatty/`), run against a minimal DOM and Web Audio shim.
 
 The automated suite cannot verify physical MIDI devices, microphone permissions, audible glitches, or browser-specific latency. For audio-facing changes, manually check the affected instrument, note-on and note-off behaviour, a saved preset, and a reload in Chrome or Edge. For the Mellotron, listen for clean note starts and releases and check that tape-style playback ends as expected. For the Eight Voice, check voice allocation, tuning, filter modes, and note release. For visual changes, inspect both light and dark themes and a narrow viewport.
 

@@ -109,7 +109,7 @@
 .jn-keys .pn-keybed { margin-top: 4px; padding: 8px; border-radius: 3px; background: linear-gradient(180deg, #23272b, #0c0e10); border-color: #00000080; }
 .jn-keys .pn-wheels { display: none; }
 .jn-keys .pn-keybed { grid-template-columns: minmax(0, 1fr); }
-.jn-keys .pn-keybed .lp-keyboard { height: clamp(100px, 10vw, 124px); }
+.jn-keys .pn-keybed .oi-keyboard { height: clamp(100px, 10vw, 124px); }
 
 /* Overture tray under the instrument */
 .jn-tray { --pn-shell: #1f1f22; --pn-shell-edge: #52555c; --pn-section: #141416; --pn-border: #3d3f45; --pn-accent: #ff6a3d; --pn-accent-glow: rgba(255,106,61,.5); --pn-display-bg: #1a0806; --pn-display-ink: #ff8a5c; --pn-led-off: #3a1a10;

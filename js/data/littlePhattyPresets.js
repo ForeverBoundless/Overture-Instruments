@@ -1,5 +1,5 @@
 /**
- * presets.js
+ * littlePhattyPresets.js
  *
  * The 100 factory preset slots, named exactly as supplied by the user
  * (the real Little Phatty Stage II factory bank names). Each preset carries

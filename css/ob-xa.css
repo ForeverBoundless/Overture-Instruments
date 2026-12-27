@@ -12,23 +12,23 @@
 .obxa-shell .pn-section{min-width:0;padding:10px 11px 11px;border:1px solid #486984;border-radius:4px;background:linear-gradient(160deg,#172433,#101923 65%,#0b1119);box-shadow:inset 0 1px #ffffff0c,0 2px 5px #0008}
 .obxa-shell .pn-section h2{color:#a8c9e2;border-bottom:1px solid #4d8bb85c;padding-bottom:6px;font-size:9px;letter-spacing:.16em}.obxa-shell .pn-section h2 span{color:#7798b2}
 .obxa-shell .pn-body{width:100%;justify-content:center;align-items:center;gap:10px}.obxa-shell .pn-knobs{justify-content:center;align-items:flex-start;gap:10px 12px}.obxa-shell .pn-knob{min-width:48px}
-.obxa-shell .pn-knob .lp-knob-label{color:#a8c4d8;font-size:6.5px;letter-spacing:.07em;max-width:66px}
-.obxa-shell .lp-knob-svg{overflow:visible;background:radial-gradient(circle at 50% 50%,#34414e 0 35%,#101820 36% 44%,transparent 45%);border-radius:50%}
-.obxa-shell .lp-knob-ring-track,.obxa-shell .lp-knob-ring-leds{display:none}
-.obxa-shell .lp-knob-body{fill:#1c2025!important;stroke:#06090d!important;stroke-width:2.5}.obxa-shell .lp-knob-flute{stroke:#89939c;stroke-width:.85;stroke-opacity:.55}
-.obxa-shell .lp-knob-pointer{stroke:#e9eef1!important;stroke-width:3!important}.obxa-shell .lp-knob-pointer-dot{fill:#e9eef1!important}.obxa-shell .lp-knob-cap{fill:#343d46;stroke:#929da7;stroke-width:1}
-.obxa-shell .lp-knob:hover .lp-knob-body{stroke:#9bbbd2!important}
+.obxa-shell .pn-knob .oi-knob-label{color:#a8c4d8;font-size:6.5px;letter-spacing:.07em;max-width:66px}
+.obxa-shell .oi-knob-svg{overflow:visible;background:radial-gradient(circle at 50% 50%,#34414e 0 35%,#101820 36% 44%,transparent 45%);border-radius:50%}
+.obxa-shell .oi-knob-ring-track,.obxa-shell .oi-knob-ring-leds{display:none}
+.obxa-shell .oi-knob-body{fill:#1c2025!important;stroke:#06090d!important;stroke-width:2.5}.obxa-shell .oi-knob-flute{stroke:#89939c;stroke-width:.85;stroke-opacity:.55}
+.obxa-shell .oi-knob-pointer{stroke:#e9eef1!important;stroke-width:3!important}.obxa-shell .oi-knob-pointer-dot{fill:#e9eef1!important}.obxa-shell .oi-knob-cap{fill:#343d46;stroke:#929da7;stroke-width:1}
+.obxa-shell .oi-knob:hover .oi-knob-body{stroke:#9bbbd2!important}
 .obxa-shell .pn-select{color:#8fb6d1;font-size:7px}.obxa-shell .pn-select select{min-width:112px;color:#e1edf6;border-color:#44627a;background:linear-gradient(#1c2b38,#0a121a)}
 .obxa-shell .pn-button{color:#d9e7f0;border-color:#486a84;background:linear-gradient(#253748,#0f1923);min-height:25px;font-size:7px;letter-spacing:.06em}.obxa-shell .pn-button.lit{color:#07121b;border-color:#9dc9e8;background:linear-gradient(#b2d9f2,#5f9cc5)}
 .obxa-switch-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;width:100%}
 .obxa-envelope-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
 .obxa-envelope{min-width:0;padding:9px 10px 8px;border:1px solid #44627a;border-radius:3px;background:linear-gradient(145deg,#1c2a37,#101923)}
 .obxa-envelope h3{margin:0 0 8px;color:#9fc3df;font-size:8px;letter-spacing:.15em}.obxa-envelope .pn-knobs{justify-content:space-around}
-.obxa-shell .pn-keybed{width:100%;margin-top:12px;border-color:#4d6478;background:linear-gradient(#1b2936,#080d13);box-shadow:inset 0 1px #ffffff18,0 8px 20px #0009}.obxa-shell .pn-keybed .lp-keyboard{height:124px}
+.obxa-shell .pn-keybed{width:100%;margin-top:12px;border-color:#4d6478;background:linear-gradient(#1b2936,#080d13);box-shadow:inset 0 1px #ffffff18,0 8px 20px #0009}.obxa-shell .pn-keybed .oi-keyboard{height:124px}
 .obxa-shell .pn-footer{margin-top:10px;color:#7e9db4;border-color:#47799a66;text-align:center;font:7px 'DM Mono',monospace;letter-spacing:.13em}
 .obxa-shell .pn-display{border-color:#05090d;background:#07131b;color:#9de0f4}.obxa-shell .pn-midi{color:#8aabc1}.obxa-shell .pn-midi.is-on{color:#82e6a8}
 @media(max-width:1000px){.obxa-top{grid-template-columns:1fr}.obxa-shell{width:calc(100vw - 18px)}}
-@media(max-width:760px){.obxa-shell{padding:10px 9px 12px;border-left-width:6px;border-right-width:6px}.obxa-header{align-items:flex-start}.obxa-brand__logo{width:150px}.obxa-envelope-grid{grid-template-columns:1fr}.obxa-shell .pn-knobs{gap:8px}.obxa-shell .pn-keybed .lp-keyboard{height:96px}}
+@media(max-width:760px){.obxa-shell{padding:10px 9px 12px;border-left-width:6px;border-right-width:6px}.obxa-header{align-items:flex-start}.obxa-brand__logo{width:150px}.obxa-envelope-grid{grid-template-columns:1fr}.obxa-shell .pn-knobs{gap:8px}.obxa-shell .pn-keybed .oi-keyboard{height:96px}}
 @media(max-width:440px){.obxa-brand{min-width:0}.obxa-shell .pn-header-right{width:100%;margin-left:0}.obxa-shell .pn-display{width:100%}}
 /* Modulation panel: four functional groups with consistent alignment. */
 .obxa-shell .pn-body.obxa-modulation-layout{display:block;width:100%}
@@ -74,7 +74,7 @@
 .obxa-voice-card__number{color:#9fc2dc;font:700 7px/1 'DM Mono',monospace;letter-spacing:.12em}
 .obxa-voice-card .pn-button{width:100%;padding-inline:3px;font-size:6px}
 .obxa-voice-card .pn-knob{width:100%;min-width:0;display:flex;justify-content:center}
-.obxa-voice-card .pn-knob .lp-knob-label{font-size:6px}
+.obxa-voice-card .pn-knob .oi-knob-label{font-size:6px}
 .obxa-voice-card .pn-knob.is-unavailable{opacity:.32}
 @media(max-width:1000px){
  .obxa-voice-grid{grid-template-columns:repeat(4,minmax(0,1fr))}

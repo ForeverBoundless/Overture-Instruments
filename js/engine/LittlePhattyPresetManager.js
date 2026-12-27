@@ -1,20 +1,20 @@
 /**
- * PresetManager.js
+ * LittlePhattyPresetManager.js
  *
- * Bridges the static factory preset data to the live AudioEngine/Voice
+ * Bridges the static factory preset data to the live LittlePhattyEngine/Voice
  * parameters, and handles user preset persistence via localStorage
  * (save/load/rename/delete/import/export as JSON), plus auto-saving the
  * last session so reloading the page restores where the user left off.
  */
 
-import { PRESETS, getPreset } from '../data/presets.js';
+import { PRESETS, getPreset } from '../data/littlePhattyPresets.js';
 
 const STORAGE_KEY_USER_PRESETS = 'littlePhatty.userPresets';
 const STORAGE_KEY_LAST_SESSION = 'littlePhatty.lastSession';
 
-export class PresetManager {
+export class LittlePhattyPresetManager {
   /**
-   * @param {import('./AudioEngine.js').AudioEngine} engine
+   * @param {import('./LittlePhattyEngine.js').LittlePhattyEngine} engine
    * @param {(preset:object)=>void} [onApply] - callback fired after a preset is applied, so UI can sync knob positions.
    */
   constructor(engine, onApply) {

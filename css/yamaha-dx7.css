@@ -82,21 +82,21 @@ body.pn-body { flex-wrap: nowrap; justify-content: flex-start; }
 .dx7-keys { position: absolute; }
 .dx7-keys .pn-keybed { position: absolute; inset: 0; display: block; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; }
 .dx7-keys .pn-keybed > div:last-child { position: absolute; left: 13.07%; width: 81.15%; top: 11.5%; height: 86.4%; background: #050404; box-shadow: 0 0 0 .2cqw #050404; }
-.dx7-keys .pn-keybed .lp-keyboard { height: 100%; }
-.dx7-keys .lp-key-white { background: linear-gradient(180deg, #d8cfb8 0, #f1ead8 9%, #f7f2e4 100%); border: 0; border-right: .09cqw solid #3a342b; border-radius: 0 0 .18cqw .18cqw; box-shadow: inset 0 -.35cqw .1cqw #0000001f; padding-bottom: .4cqw; }
-.dx7-keys .lp-key-black { height: 63%; background: linear-gradient(90deg, #050505, #262422 22%, #151413 75%, #030303); box-shadow: .15cqw .25cqw .35cqw #000a, inset 0 -.8cqw .15cqw #ffffff14; }
-.dx7-keys .lp-key-white.active { background: linear-gradient(180deg, #a9dcd3, #74cbbc); box-shadow: inset 0 -.15cqw .1cqw #0000002b; }
-.dx7-keys .lp-key-black.active { background: linear-gradient(180deg, #27766b, #55c3b3); }
-.dx7-keys .lp-key-label { display: none; }
+.dx7-keys .pn-keybed .oi-keyboard { height: 100%; }
+.dx7-keys .oi-key-white { background: linear-gradient(180deg, #d8cfb8 0, #f1ead8 9%, #f7f2e4 100%); border: 0; border-right: .09cqw solid #3a342b; border-radius: 0 0 .18cqw .18cqw; box-shadow: inset 0 -.35cqw .1cqw #0000001f; padding-bottom: .4cqw; }
+.dx7-keys .oi-key-black { height: 63%; background: linear-gradient(90deg, #050505, #262422 22%, #151413 75%, #030303); box-shadow: .15cqw .25cqw .35cqw #000a, inset 0 -.8cqw .15cqw #ffffff14; }
+.dx7-keys .oi-key-white.active { background: linear-gradient(180deg, #a9dcd3, #74cbbc); box-shadow: inset 0 -.15cqw .1cqw #0000002b; }
+.dx7-keys .oi-key-black.active { background: linear-gradient(180deg, #27766b, #55c3b3); }
+.dx7-keys .oi-key-label { display: none; }
 .dx7-keys .pn-wheels { position: static; }
-.dx7-keys .lp-wheel { position: absolute; top: 30.6%; height: 39.6%; width: 1.55%; display: block; margin: 0; padding: 0; touch-action: none; cursor: ns-resize; }
-.dx7-keys .lp-wheel-pitch { left: 4.7%; }
-.dx7-keys .lp-wheel-mod { left: 8.7%; }
-.dx7-keys .lp-wheel-housing { width: 100%; height: 100%; padding: 0; margin: 0; border: 0; border-radius: .15cqw; background: #050404; box-shadow: inset 0 0 .5cqw #000, 0 0 0 .09cqw #ffffff1a; }
-.dx7-keys .lp-wheel-track { position: relative; width: 100%; height: 100%; background: none; border: 0; box-shadow: none; overflow: visible; }
-.dx7-keys .lp-wheel-thumb { position: absolute; left: 12%; width: 76%; height: 16%; margin: 0; transform: translateY(-50%); display: flex; flex-direction: column; justify-content: space-evenly; border-radius: .15cqw; background: linear-gradient(#1d1a18, #4a443f 50%, #171412); box-shadow: 0 .2cqw .3cqw #000; }
-.dx7-keys .lp-wheel-grip { width: 100%; height: 1px; margin: 0; background: #0009; }
-.dx7-keys .lp-wheel-label { display: none; }
+.dx7-keys .oi-wheel { position: absolute; top: 30.6%; height: 39.6%; width: 1.55%; display: block; margin: 0; padding: 0; touch-action: none; cursor: ns-resize; }
+.dx7-keys .oi-wheel-pitch { left: 4.7%; }
+.dx7-keys .oi-wheel-mod { left: 8.7%; }
+.dx7-keys .oi-wheel-housing { width: 100%; height: 100%; padding: 0; margin: 0; border: 0; border-radius: .15cqw; background: #050404; box-shadow: inset 0 0 .5cqw #000, 0 0 0 .09cqw #ffffff1a; }
+.dx7-keys .oi-wheel-track { position: relative; width: 100%; height: 100%; background: none; border: 0; box-shadow: none; overflow: visible; }
+.dx7-keys .oi-wheel-thumb { position: absolute; left: 12%; width: 76%; height: 16%; margin: 0; transform: translateY(-50%); display: flex; flex-direction: column; justify-content: space-evenly; border-radius: .15cqw; background: linear-gradient(#1d1a18, #4a443f 50%, #171412); box-shadow: 0 .2cqw .3cqw #000; }
+.dx7-keys .oi-wheel-grip { width: 100%; height: 1px; margin: 0; background: #0009; }
+.dx7-keys .oi-wheel-label { display: none; }
 
 /* Librarian tray */
 .dx7-tray { --ink: #e8e6e1; --muted: #9b968d; --card: #1a1816; --edge: #35312d; display: grid; gap: 10px; margin-top: 6px; color: var(--ink); }

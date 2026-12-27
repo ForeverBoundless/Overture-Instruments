@@ -3,8 +3,8 @@
  *
  * A realistic hardware-style rotary knob rendered in SVG: a fluted dark
  * knob body, a bright indicator line, and a surrounding LED ring that fills
- * proportionally to value (matching the Little Phatty's signature "one
- * knob + LED ring" parameter display).
+ * proportionally to value (a "knob + LED
+ * ring" parameter display).
  *
  * Interaction:
  *   - drag vertically (or radially) to change value
@@ -17,7 +17,7 @@
 
 const MIN_ANGLE = -132; // degrees, matches typical hardware knob sweep
 const MAX_ANGLE = 132;
-const LED_COUNT = 15; // ring segments, echoing the Little Phatty's LED-ring value display
+const LED_COUNT = 15; // segments in the value ring
 
 let uidCounter = 0;
 
@@ -59,7 +59,7 @@ export class Knob {
 
   _buildDOM() {
     const wrap = document.createElement('div');
-    wrap.className = 'lp-knob';
+    wrap.className = 'oi-knob';
     wrap.style.setProperty('--knob-size', `${this.size}px`);
     wrap.tabIndex = 0;
     wrap.setAttribute('role', 'slider');
@@ -70,7 +70,7 @@ export class Knob {
     const svgNS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(svgNS, 'svg');
     svg.setAttribute('viewBox', '0 0 100 100');
-    svg.classList.add('lp-knob-svg');
+    svg.classList.add('oi-knob-svg');
 
     // Radial gradient def for the knob body's machined-metal shading.
     // (SVG `fill` cannot take a raw CSS radial-gradient() - it needs a
@@ -100,14 +100,14 @@ export class Knob {
 
     // LED ring track (dim, always visible).
     const ringTrack = document.createElementNS(svgNS, 'path');
-    ringTrack.classList.add('lp-knob-ring-track');
+    ringTrack.classList.add('oi-knob-ring-track');
     ringTrack.setAttribute('d', this._arcPath(MIN_ANGLE, MAX_ANGLE, 44));
     svg.appendChild(ringTrack);
 
     // LED ring fill (lit segments), built as discrete segments to match
     // the hardware's actual discrete-LED ring rather than a smooth arc.
     const ringGroup = document.createElementNS(svgNS, 'g');
-    ringGroup.classList.add('lp-knob-ring-leds');
+    ringGroup.classList.add('oi-knob-ring-leds');
     this._ledEls = [];
     for (let i = 0; i < LED_COUNT; i++) {
       const t = i / (LED_COUNT - 1);
@@ -118,7 +118,7 @@ export class Knob {
       dot.setAttribute('cx', 50 + r * Math.cos(rad));
       dot.setAttribute('cy', 50 + r * Math.sin(rad));
       dot.setAttribute('r', 2.6);
-      dot.classList.add('lp-knob-led');
+      dot.classList.add('oi-knob-led');
       ringGroup.appendChild(dot);
       this._ledEls.push(dot);
     }
@@ -130,12 +130,12 @@ export class Knob {
     body.setAttribute('cy', 50);
     body.setAttribute('r', 30);
     body.setAttribute('fill', `url(#${gradId})`);
-    body.classList.add('lp-knob-body');
+    body.classList.add('oi-knob-body');
     svg.appendChild(body);
 
     // Flutes (small radial grooves around the body edge for a machined look).
     const fluteGroup = document.createElementNS(svgNS, 'g');
-    fluteGroup.classList.add('lp-knob-flutes');
+    fluteGroup.classList.add('oi-knob-flutes');
     const fluteCount = 24;
     for (let i = 0; i < fluteCount; i++) {
       const a = (i / fluteCount) * 360 * (Math.PI / 180);
@@ -144,26 +144,26 @@ export class Knob {
       line.setAttribute('y1', 50 + 26 * Math.sin(a));
       line.setAttribute('x2', 50 + 29.5 * Math.cos(a));
       line.setAttribute('y2', 50 + 29.5 * Math.sin(a));
-      line.classList.add('lp-knob-flute');
+      line.classList.add('oi-knob-flute');
       fluteGroup.appendChild(line);
     }
     svg.appendChild(fluteGroup);
 
     // Indicator line (rotates with value) with a small pointer cap.
     this._pointerGroup = document.createElementNS(svgNS, 'g');
-    this._pointerGroup.classList.add('lp-knob-pointer-group');
+    this._pointerGroup.classList.add('oi-knob-pointer-group');
     const pointer = document.createElementNS(svgNS, 'line');
     pointer.setAttribute('x1', 50);
     pointer.setAttribute('y1', 50);
     pointer.setAttribute('x2', 50);
     pointer.setAttribute('y2', 24);
-    pointer.classList.add('lp-knob-pointer');
+    pointer.classList.add('oi-knob-pointer');
     this._pointerGroup.appendChild(pointer);
     const pointerDot = document.createElementNS(svgNS, 'circle');
     pointerDot.setAttribute('cx', 50);
     pointerDot.setAttribute('cy', 24);
     pointerDot.setAttribute('r', 2.2);
-    pointerDot.classList.add('lp-knob-pointer-dot');
+    pointerDot.classList.add('oi-knob-pointer-dot');
     this._pointerGroup.appendChild(pointerDot);
     svg.appendChild(this._pointerGroup);
 
@@ -172,13 +172,13 @@ export class Knob {
     cap.setAttribute('cx', 50);
     cap.setAttribute('cy', 50);
     cap.setAttribute('r', 6);
-    cap.classList.add('lp-knob-cap');
+    cap.classList.add('oi-knob-cap');
     svg.appendChild(cap);
 
     wrap.appendChild(svg);
 
     const labelEl = document.createElement('div');
-    labelEl.className = 'lp-knob-label';
+    labelEl.className = 'oi-knob-label';
     labelEl.textContent = this.label;
     wrap.appendChild(labelEl);
 
@@ -211,7 +211,7 @@ export class Knob {
       fineMode = e.button === 2;
       startY = e.clientY;
       startValue = this.value;
-      this._wrap.classList.add('lp-knob-dragging');
+      this._wrap.classList.add('oi-knob-dragging');
       window.addEventListener('pointermove', onPointerMove);
       window.addEventListener('pointerup', onPointerUp);
       e.preventDefault();
@@ -227,7 +227,7 @@ export class Knob {
 
     const onPointerUp = () => {
       dragging = false;
-      this._wrap.classList.remove('lp-knob-dragging');
+      this._wrap.classList.remove('oi-knob-dragging');
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
     };

@@ -26,16 +26,7 @@ function buildTile(instrument) {
   tile.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); select(); } });
   tile.querySelector('.instrument-launch-button').addEventListener('click', (event) => {
     event.stopPropagation();
-    if (instrument.id === 'little-phatty') { window.location.assign('/html/little-phatty'); return; }
-    if (instrument.id === 'sub-37') { window.location.assign('/html/sub37'); return; }
-    if (instrument.id === 'prophet-10') { window.location.assign('/html/prophet10'); return; }
-    if (instrument.id === 'nord-c2d') { window.location.assign('/html/nord-c2d'); return; }
-    if (instrument.route) { window.location.assign(instrument.route); return; }
-    if (instrument.route) { window.location.assign(instrument.route); return; }
-    if (instrument.route) { window.location.assign(instrument.route); return; }
-    if (instrument.route) { window.location.assign(instrument.route); return; }
-    if (instrument.route) { window.location.assign(instrument.route); return; }
-    document.dispatchEvent(new CustomEvent('launcher:launch', { detail: instrument }));
+    window.location.assign(instrument.route);
   });
   tile.classList.add('is-entering');
   const finishEntry = (event) => {

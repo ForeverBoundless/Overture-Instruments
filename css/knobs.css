@@ -2,7 +2,7 @@
    knobs.css — Rotary knob, LED ring, and pitch/mod wheel styling.
    ===================================================================== */
 
-.lp-knob {
+.oi-knob {
   --knob-size: 54px;
   width: var(--knob-size);
   display: flex;
@@ -16,61 +16,61 @@
   padding: 2px;
 }
 
-.lp-knob-svg {
+.oi-knob-svg {
   width: var(--knob-size);
   height: var(--knob-size);
   overflow: visible;
 }
 
 /* LED ring track: faint always-visible groove the LEDs sit in. */
-.lp-knob-ring-track {
+.oi-knob-ring-track {
   fill: none;
   stroke: rgba(0, 0, 0, 0.18);
   stroke-width: 2;
   stroke-linecap: round;
 }
 
-.lp-knob-led {
+.oi-knob-led {
   fill: var(--led-off);
   transition: fill 0.06s ease, filter 0.06s ease;
 }
 
-.lp-knob-led.lit {
+.oi-knob-led.lit {
   fill: var(--led-on);
   filter: drop-shadow(0 0 2px var(--led-on-glow));
 }
 
 /* Knob body: dark, subtly domed, machined-metal look via layered radial gradients. */
-.lp-knob-body {
+.oi-knob-body {
   /* fill is set inline via the per-instance <radialGradient> in Knob.js */
   stroke: #07080a;
   stroke-width: 1.35;
   filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.48));
 }
 
-.lp-knob-flute {
+.oi-knob-flute {
   stroke: rgba(0, 0, 0, 0.5);
   stroke-width: 0.6;
 }
 
-.lp-knob-pointer {
+.oi-knob-pointer {
   stroke: #f4f4f4;
   stroke-width: 2.4;
   stroke-linecap: round;
   filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.6));
 }
 
-.lp-knob-pointer-dot {
+.oi-knob-pointer-dot {
   fill: #f4f4f4;
 }
 
-.lp-knob-cap {
+.oi-knob-cap {
   fill: #2e2f34;
   stroke: rgba(255, 255, 255, 0.08);
   stroke-width: 0.5;
 }
 
-.lp-knob-label {
+.oi-knob-label {
   font-family: var(--font-display);
   font-size: 9.5px;
   font-weight: 700;
@@ -82,15 +82,15 @@
   max-width: calc(var(--knob-size) + 14px);
 }
 
-.lp-knob:hover .lp-knob-body {
+.oi-knob:hover .oi-knob-body {
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5)) brightness(1.08);
 }
 
-.lp-knob-dragging .lp-knob-body {
+.oi-knob-dragging .oi-knob-body {
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5)) brightness(1.18);
 }
 
-.lp-knob-dragging {
+.oi-knob-dragging {
   cursor: grabbing;
 }
 
@@ -100,7 +100,7 @@
    lighting.
    --------------------------------------------------------------------- */
 
-.lp-wheel {
+.oi-wheel {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -108,7 +108,7 @@
   width: 46px;
 }
 
-.lp-wheel-housing {
+.oi-wheel-housing {
   width: 40px;
   height: 150px;
   background: linear-gradient(90deg, #0c0d0f 0%, #1a1b1e 50%, #0c0d0f 100%);
@@ -120,7 +120,7 @@
   overflow: hidden;
 }
 
-.lp-wheel-housing::before {
+.oi-wheel-housing::before {
   /* Blue backlight bleeding from the wheel slot, characteristic of the hardware. */
   content: '';
   position: absolute;
@@ -129,13 +129,13 @@
   pointer-events: none;
 }
 
-.lp-wheel-track {
+.oi-wheel-track {
   position: relative;
   width: 100%;
   height: 100%;
 }
 
-.lp-wheel-thumb {
+.oi-wheel-thumb {
   position: absolute;
   left: 0;
   width: 100%;
@@ -153,18 +153,18 @@
   border-bottom: 1px solid rgba(0, 0, 0, 0.4);
 }
 
-.lp-wheel-grip {
+.oi-wheel-grip {
   width: 70%;
   height: 1.5px;
   background: rgba(120, 170, 255, 0.55);
   border-radius: 1px;
 }
 
-.lp-wheel.active .lp-wheel-thumb {
+.oi-wheel.active .oi-wheel-thumb {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6), 0 0 16px rgba(90, 150, 255, 1);
 }
 
-.lp-wheel-label {
+.oi-wheel-label {
   font-family: var(--font-display);
   font-size: 10px;
   font-weight: 700;
@@ -174,7 +174,7 @@
 }
 
 /* Center detent mark for the pitch wheel only, showing the spring-return zero point. */
-.lp-wheel-pitch .lp-wheel-housing::after {
+.oi-wheel-pitch .oi-wheel-housing::after {
   content: '';
   position: absolute;
   left: 4px;
@@ -189,12 +189,10 @@
 /* Performance: SVG filters are re-rasterised on every knob move. Replace the
    per-LED and per-body drop-shadows with cheap stroke/opacity glow instead,
    and promote the pointer group so rotation stays on the compositor. */
-.lp-knob-led, .lp-knob-led.lit, .lp-knob-body, .lp-knob:hover .lp-knob-body, .lp-knob-dragging .lp-knob-body,
-.little-phatty-body .lp-knob-led.lit, .little-phatty-body .lp-knob, .sub37-shell .lp-knob-body, .s37-knob .lp-knob { filter: none !important; }
-.lp-knob-led { transition: none; }
-.lp-knob-led.lit { stroke: var(--led-on-glow); stroke-width: 2.2; stroke-opacity: .55; paint-order: stroke; }
-.little-phatty-body .lp-knob-led.lit { stroke: #ff9a1a; }
-.lp-knob-body { stroke-width: 2; }
-.lp-knob:hover .lp-knob-body { stroke: #15171b; }
-.lp-knob-dragging .lp-knob-body { stroke: #2a2d33; }
-.lp-knob-svg { will-change: transform; }
+.oi-knob-led, .oi-knob-led.lit, .oi-knob-body, .oi-knob:hover .oi-knob-body, .oi-knob-dragging .oi-knob-body, .sub37-shell .oi-knob-body, .s37-knob .oi-knob { filter: none !important; }
+.oi-knob-led { transition: none; }
+.oi-knob-led.lit { stroke: var(--led-on-glow); stroke-width: 2.2; stroke-opacity: .55; paint-order: stroke; }
+.oi-knob-body { stroke-width: 2; }
+.oi-knob:hover .oi-knob-body { stroke: #15171b; }
+.oi-knob-dragging .oi-knob-body { stroke: #2a2d33; }
+.oi-knob-svg { will-change: transform; }

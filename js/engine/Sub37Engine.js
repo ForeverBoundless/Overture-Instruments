@@ -2,7 +2,7 @@
  * Sub37Engine
  *
  * A dedicated browser voice for the Sub 37.  It deliberately does not reuse
- * AudioEngine's Little Phatty performance rules: the Sub has two LFOs, two
+ * LittlePhattyEngine's Little Phatty performance rules: the Sub has two LFOs, two
  * modulation busses, a selectable-slope ladder filter and a two-note
  * paraphonic mode in which the VCOs have independent pitches but still share
  * the filter and amplifier envelopes.

@@ -1,7 +1,7 @@
 .eight-shell { --pn-shell: #202a31; --pn-shell-edge: #64737a; --pn-section: #11191e; --pn-border: #3e535b; --pn-accent: #8be8d1; --pn-accent-glow: rgba(139,232,209,.42); --pn-display-bg: #061614; --pn-display-ink: #8be8d1; }
 .eight-shell .pn-brand img { width: 108px; height: 22px; object-fit: contain; }.eight-shell .pn-model b { color: #e3f2ed; }.eight-shell .pn-section h2 { color: #9ad6c9; }
 .eight-global { grid-template-columns: 1.4fr 1.7fr 1.5fr; }.eight-voice-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; }.eight-voice-grid .pn-section { min-width: 0; }.eight-voice-grid .pn-section h2 { font-size: 10px; }.eight-voice-grid .pn-knobs { gap: 4px; }.eight-voice-grid .pn-knob { transform: scale(.88); transform-origin: top center; margin-inline: -3px; }
-.eight-shell .pn-keybed { border-color: #5c7e7b; background: #d8ded8; }.eight-shell .lp-key-white { background: linear-gradient(#f7f8ed,#b9c6be); }.eight-shell .lp-key-black { background: linear-gradient(#26353a,#0c1317); }
+.eight-shell .pn-keybed { border-color: #5c7e7b; background: #d8ded8; }.eight-shell .oi-key-white { background: linear-gradient(#f7f8ed,#b9c6be); }.eight-shell .oi-key-black { background: linear-gradient(#26353a,#0c1317); }
 @media (max-width: 1100px) { .eight-global { grid-template-columns: repeat(2,minmax(0,1fr)); }.eight-voice-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 650px) { .eight-global,.eight-voice-grid { grid-template-columns: 1fr; } }
 .eight-shell {
@@ -41,7 +41,7 @@
 .eight-voice-grid .pn-section h2 span { font-size: 7px; }
 .eight-voice-grid .pn-knobs { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); justify-items: center; gap: 9px 3px; }
 .eight-voice-grid .pn-knob { transform: none; margin: 0; min-width: 0; }
-.eight-voice-grid .pn-knob .lp-knob-label { max-width: 66px; font-size: 6px; }
+.eight-voice-grid .pn-knob .oi-knob-label { max-width: 66px; font-size: 6px; }
 .eight-shell .pn-section { background: linear-gradient(150deg, rgba(34,50,57,.95), rgba(12,19,24,.98)); }
 .eight-shell .pn-section h2 { border-bottom-color: rgba(139,232,209,.18); }
 .eight-shell .pn-select select { border-color: #45636a; background: #071419; }
@@ -103,7 +103,7 @@
   border-bottom-color: rgba(65,58,47,.2);
 }
 .eight-shell .pn-section h2 span { color: #777062; }
-.eight-shell .pn-knob .lp-knob-label {
+.eight-shell .pn-knob .oi-knob-label {
   color: #514c42;
 }
 .eight-shell .pn-select {
@@ -140,11 +140,11 @@
   background: linear-gradient(180deg,#292824,#0b0b0a);
   box-shadow: inset 0 1px rgba(255,255,255,.12),0 9px 24px #0008;
 }
-.eight-shell .pn-keybed .lp-keyboard { background: #171614; }
-.eight-shell .lp-key-white {
+.eight-shell .pn-keybed .oi-keyboard { background: #171614; }
+.eight-shell .oi-key-white {
   background: linear-gradient(100deg,#cfc8b9 0%,#f8f5eb 9%,#f0ede3 58%,#d4cdbc 100%);
 }
-.eight-shell .lp-key-black {
+.eight-shell .oi-key-black {
   background: linear-gradient(100deg,#090909 0%,#292824 48%,#050505 100%);
 }
 .eight-shell .pn-footer {

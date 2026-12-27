@@ -7,6 +7,10 @@
 - `js/data/`: factory/original Overture sound data and canonical public instrument metadata.
 - `js/omni/`: OMNI's module catalogue, patch schema, templates, validation, live graph, and front-panel editor.
 
+## Instrument pages
+
+Every instrument is a self-contained page: `html/<name>.html` loads its own stylesheet(s) from `css/` and one page controller from `js/`, which builds the faceplate and drives that instrument's engine from `js/engine/`. `index.html` is only the site's home page, and `library.html` links to each instrument through the `route` in `js/data/instruments.js`. The Little Phatty, for example, is `html/little-phatty.html`, `js/little-phatty.js`, `js/shared/littlePhattyPanel.js`, `css/little-phatty.css`, and `js/engine/LittlePhattyEngine.js` with its preset manager.
+
 ## OMNI lifecycle
 
 `LiveGraph.build()` snapshots a patch, queues the request, and gives it a monotonically increasing generation. If a module creation awaits (for example, an AudioWorklet load) and a newer patch supersedes it, the obsolete build is disposed without replacing the active graph. A successful build reconciles modules by id/type/parameters: unchanged instances survive, changed modules are prepared before commit, and only edges adjacent to replaced modules (or explicitly changed edges) are disconnected/recreated. A failed or superseded preparation is disposed without changing the active graph.

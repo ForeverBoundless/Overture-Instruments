@@ -99,7 +99,7 @@ class Sub37 {
     this.pendingMidiNotes.clear();
     this.midiHeld.clear();
     this.arp.notes = [];
-    this.keyboard.el.querySelectorAll('.lp-key.active').forEach((key) => key.classList.remove('active'));
+    this.keyboard.el.querySelectorAll('.oi-key.active').forEach((key) => key.classList.remove('active'));
     if (this.engine.started) this.engine.allNotesOff();
   }
 

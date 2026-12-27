@@ -1,25 +1,20 @@
-// interact.mjs — exercises actual behaviors, not just construction:
+// Exercises the Little Phatty's behaviour, not just its construction:
 // legato-only glide, pitch/mod wheel semantics, octave clamping, preset
-// switching, and MIDI message handling. Fails loudly (throws / non-zero
-// exit) the moment any assertion doesn't hold.
+// switching, panel selection and MIDI message handling. Fails loudly (throws /
+// non-zero exit) the moment any assertion doesn't hold.
 
-import './harness-setup.mjs';
+import './dom-shim.mjs';
 
-await import('./js/engine/app.js');
+await import('../../js/little-phatty.js');
 document.dispatchEvent('DOMContentLoaded');
 
 const app = window.__littlePhattyApp;
 if (!app) throw new Error('App instance was not exposed on window.__littlePhattyApp');
 
-// The instrument library emits a deliberate launch event after a user has
-// selected a tile and clicked Launch.  That click is the user gesture that
-// unlocks Web Audio in the real application.
-document.dispatchEvent('launcher:launch', {});
-// unlock() is async (awaits engine.start()); give its microtasks a tick to
-// finish before asserting on state.
-await new Promise((resolve) => setTimeout(resolve, 20));
-if (!app.engine.started) throw new Error('Engine did not start after simulated launcher launch');
-console.log('PASS: engine starts after a deliberate launcher launch');
+// The power screen's click is the user gesture that unlocks Web Audio.
+await app._unlockAudio();
+if (!app.engine.started) throw new Error('Engine did not start after power on');
+console.log('PASS: engine starts after power on');
 
 function assert(cond, msg) {
   if (!cond) throw new Error('FAIL: ' + msg);
@@ -81,7 +76,7 @@ function assert(cond, msg) {
   // with a zero time-constant by checking osc frequency was set, not ramped -
   // our mock AudioParam can't distinguish ramp-vs-set, so instead we assert
   // at the engine level that _heldNotes started this trigger from empty,
-  // which is exactly the condition AudioEngine.noteOn uses to skip glide.
+  // which is exactly the condition LittlePhattyEngine.noteOn uses to skip glide.
   engine.noteOn('C5');
   assert(engine._heldNotes.length === 1 && engine._heldNotes[0].note === 'C5', 'fresh trigger after full release starts a clean new held-note stack');
   engine.noteOff('C5');
@@ -128,25 +123,58 @@ function assert(cond, msg) {
   app._loadFactoryPreset(8); // "SUB BASS"
   assert(app.presetManager.currentPresetId === 8, 'preset manager tracks loaded preset id');
   assert(Math.abs(app.engine.voice._baseCutoffHz - 700) < 0.01, `SUB BASS cutoff applied to live voice (got ${app.engine.voice._baseCutoffHz})`);
-  assert(app.knobs.cutoff.value === 700, 'cutoff knob position synced to loaded preset');
+  assert(app.params.cutoff.value === 700, 'cutoff value synced to loaded preset');
 
   app._loadFactoryPreset(27); // "ACID GRIND"
   assert(Math.abs(app.engine.voice.filter.getResonance() - 0.82) < 0.001, `ACID GRIND resonance applied (got ${app.engine.voice.filter.getResonance()})`);
 }
 
 // ---------------------------------------------------------------------
-// 5. SYNC button no longer references the removed dead knob (regression
-//    test for the bug found during review).
+// 5. Panel switches: sync, output on/off, fine tune, and the mod wheel
+//    leaving the chosen LFO waveform alone (regression test).
 // ---------------------------------------------------------------------
 {
-  assert(app.knobs.osc2Ratio === undefined, 'sanity: no osc2Ratio knob exists (by design)');
-  // Directly exercise the voice methods the SYNC button calls, the way the
-  // button's click handler does, to confirm no crash results.
-  app.engine.voice.setOsc2SyncEnabled(true);
-  app.engine.voice.setOsc2Ratio(2);
-  app.engine.voice.setOsc2SyncEnabled(false);
-  app.engine.voice.setOsc2Ratio(1);
-  console.log('PASS: SYNC on/off path runs without referencing a nonexistent knob');
+  app._setSync(true);
+  app._setSync(false);
+  assert(app._syncOn === false, 'sync switches on and off');
+
+  app.engine.setOutputEnabled(false);
+  assert(app.engine.masterGain.gain.value === 0, 'OUTPUT off mutes the instrument');
+  app.engine.setMasterVolume(0.5);
+  assert(app.engine.masterGain.gain.value === 0, 'turning VOLUME keeps a switched-off output muted');
+  app.engine.setOutputEnabled(true);
+  assert(app.engine.masterGain.gain.value === 0.5, 'OUTPUT on restores the volume');
+
+  app.engine.setFineTuneCents(900);
+  assert(app.engine._fineTuneCents === 300, 'fine tune is limited to three semitones');
+  app.engine.setFineTuneCents(0);
+
+  app._setSource('square');
+  const waveform = app.engine.lfos.main.getWaveform ? app.engine.lfos.main.getWaveform() : app.engine.lfos.main.waveform;
+  app.engine.setModWheel(0.6);
+  const after = app.engine.lfos.main.getWaveform ? app.engine.lfos.main.getWaveform() : app.engine.lfos.main.waveform;
+  assert(waveform === 'square' && after === 'square', 'moving the mod wheel keeps the selected LFO waveform');
+  app.engine.setModWheel(0);
+}
+
+// ---------------------------------------------------------------------
+// 5b. One knob per section: every parameter is reachable and MIDI MAP keeps
+//     the ids it saved for the earlier panel.
+// ---------------------------------------------------------------------
+{
+  const targets = app._midiTargets();
+  assert(targets.length === 27 && new Set(targets.map((t) => t.id)).size === 27, '27 uniquely identified MIDI MAP targets');
+  ['FILTER::CUTOFF', 'GLIDE', 'ENVELOPE GENERATORS::ATTACK#2', 'OUTPUT::VOLUME'].forEach((id) => {
+    assert(targets.some((t) => t.id === id), `saved MIDI assignment id ${id} still resolves`);
+  });
+  Object.entries(app.params).forEach(([key, param]) => {
+    if (param.section === 'output') return;
+    app._selectParameter(key, false);
+    const encoder = app._encoders[param.section];
+    encoder.knob.setValue(1);
+    if (param.value !== param.max) throw new Error(`FAIL: the ${param.section} knob does not reach ${key}`);
+  });
+  console.log('PASS: every sound parameter can be edited from its section knob');
 }
 
 // ---------------------------------------------------------------------
@@ -172,7 +200,7 @@ function assert(cond, msg) {
   app.engine.voice.setKeyTrackAmount(0.5);
   app.engine.noteOn('C5', 0.9); // well above C4 reference -> should raise cutoff
   const cutoffWithTracking = app.engine.voice.filter.getCutoff();
-  app.engine.voice.setBaseCutoff(app.knobs.cutoff.value); // simulate turning the Cutoff knob mid-note
+  app.engine.voice.setBaseCutoff(app.params.cutoff.value); // simulate turning the Cutoff knob mid-note
   const cutoffAfterKnobTurn = app.engine.voice.filter.getCutoff();
   assert(Math.abs(cutoffWithTracking - cutoffAfterKnobTurn) < 1, `turning Cutoff knob mid-note preserves key-tracking offset (before=${cutoffWithTracking.toFixed(1)}, after=${cutoffAfterKnobTurn.toFixed(1)})`);
   app.engine.noteOff('C5');
@@ -185,7 +213,7 @@ function assert(cond, msg) {
 // ---------------------------------------------------------------------
 {
   const seen = [];
-  const mgr = new (await import('./js/engine/MidiManager.js')).MidiManager({
+  const mgr = new (await import('../../js/engine/MidiManager.js')).MidiManager({
     onNoteOn: (n, v) => seen.push(['on', n, v]),
     onNoteOff: (n) => seen.push(['off', n]),
     onPitchBend: (range, norm) => seen.push(['bend', range, norm]),

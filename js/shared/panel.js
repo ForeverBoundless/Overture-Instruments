@@ -129,7 +129,7 @@ export function performance(parent, { octaves = 4, startOctave = 2, notes = null
     const key = e.key.toLowerCase();
     if (pitchWheel && key === 'tab') { e.preventDefault(); if (!e.repeat) pitchWheel.setExternalValue(1); return; }
     if (pitchWheel && e.key === 'Shift' && e.location === 1) { if (!e.repeat) pitchWheel.setExternalValue(-1); return; }
-    if (modWheel && (key === 'arrowup' || key === 'arrowdown') && !e.target?.closest?.('.lp-knob, .lp-wheel, button, [role=slider]')) { e.preventDefault(); modWheel.setExternalValue(clamp(modWheel.value + (key === 'arrowup' ? 0.05 : -0.05), 0, 1)); return; }
+    if (modWheel && (key === 'arrowup' || key === 'arrowdown') && !e.target?.closest?.('.oi-knob, .oi-wheel, button, [role=slider]')) { e.preventDefault(); modWheel.setExternalValue(clamp(modWheel.value + (key === 'arrowup' ? 0.05 : -0.05), 0, 1)); return; }
     if (e.key === 'Escape') { allOff(); return; }
     if (e.repeat) return;
     if (octaveShift && (key === '-' || key === '_')) { compOct = clamp(compOct - 1, -3, 3); return; }

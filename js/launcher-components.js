@@ -1,8 +1,6 @@
 /*
- * The launch experience uses Google's Material Web implementation instead
- * of hand-rolled imitation controls.  The synth itself intentionally keeps
- * bespoke controls: a generic button/slider kit cannot reproduce the
- * physical Little Phatty panel's interaction and proportions.
+ * Library page entry point. Launch buttons use Google's Material Web
+ * component; each instrument builds its own panel on its own page.
  */
 import './library.js?v=20261119-tile-consistency-r1';
 

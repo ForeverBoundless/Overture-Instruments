@@ -1045,7 +1045,7 @@ class OmniApp {
     this.keyboard.setKeyActive(visualNote || midiNoteName(midi), false);
     this.live?.noteOff(midi, channel);
   }
-  allOff() { this.live?.allOff(); this.keyboardPointerNotes.clear(); this._stopModWheelRamp(); this.keyboard.el.querySelectorAll('.lp-key.active').forEach((k) => k.classList.remove('active')); }
+  allOff() { this.live?.allOff(); this.keyboardPointerNotes.clear(); this._stopModWheelRamp(); this.keyboard.el.querySelectorAll('.oi-key.active').forEach((k) => k.classList.remove('active')); }
 
   _bindMidi() {
     this.midi = new MidiManager({

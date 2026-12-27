@@ -1,9 +1,8 @@
 /**
  * Wheel.js
  *
- * Pitch bend and modulation wheels, styled after the Little Phatty's
- * blue-backlit wheel housings (a signature visual feature borrowed from
- * the Voyager). Both wheels are driven identically by mouse drag, MIDI,
+ * Pitch bend and modulation wheels, shared by every instrument with
+ * performance wheels; each instrument page themes the housing itself. Both wheels are driven identically by mouse drag, MIDI,
  * and computer keyboard, but differ in release behavior:
  *
  *   PitchWheel (spring-loaded): value snaps back to 0 (center) whenever the
@@ -16,22 +15,22 @@
 
 function buildWheelDOM(label) {
   const wrap = document.createElement('div');
-  wrap.className = 'lp-wheel';
+  wrap.className = 'oi-wheel';
   wrap.tabIndex = 0;
   wrap.setAttribute('role', 'slider');
   wrap.setAttribute('aria-label', label);
 
   const housing = document.createElement('div');
-  housing.className = 'lp-wheel-housing';
+  housing.className = 'oi-wheel-housing';
 
   const track = document.createElement('div');
-  track.className = 'lp-wheel-track';
+  track.className = 'oi-wheel-track';
 
   const thumb = document.createElement('div');
-  thumb.className = 'lp-wheel-thumb';
+  thumb.className = 'oi-wheel-thumb';
   for (let i = 0; i < 5; i++) {
     const grip = document.createElement('div');
-    grip.className = 'lp-wheel-grip';
+    grip.className = 'oi-wheel-grip';
     thumb.appendChild(grip);
   }
 
@@ -40,7 +39,7 @@ function buildWheelDOM(label) {
   wrap.appendChild(housing);
 
   const labelEl = document.createElement('div');
-  labelEl.className = 'lp-wheel-label';
+  labelEl.className = 'oi-wheel-label';
   labelEl.textContent = label;
   wrap.appendChild(labelEl);
 
@@ -114,7 +113,7 @@ export class PitchWheel extends WheelBase {
    */
   constructor(opts = {}) {
     super('Pitch', opts);
-    this.el.classList.add('lp-wheel-pitch');
+    this.el.classList.add('oi-wheel-pitch');
     this.returnTimeMs = opts.returnTimeMs ?? 90;
     this._returnRAF = null;
     this._render();
@@ -178,7 +177,7 @@ export class ModWheel extends WheelBase {
    */
   constructor(opts = {}) {
     super('Mod', opts);
-    this.el.classList.add('lp-wheel-mod');
+    this.el.classList.add('oi-wheel-mod');
     this.value = 0; // defaults fully down (no mod), per spec
     this._render();
   }
