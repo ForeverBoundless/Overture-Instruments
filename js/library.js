@@ -122,6 +122,9 @@ page.innerHTML = `<div class="launcher-ambient launcher-ambient--one" aria-hidde
     });
   }
 }
+// Looping effects start once the entrance animations have finished.
+page.classList.add('is-loading');
+setTimeout(() => page.classList.remove('is-loading'), 1600);
 const grid = page.querySelector('.instrument-grid');
 const searchableInstruments = INSTRUMENTS.map((instrument) => {
   const tile = buildTile(instrument);

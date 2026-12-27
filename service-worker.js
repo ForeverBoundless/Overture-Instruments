@@ -1,4 +1,4 @@
-const CACHE = 'overture-shell-v200';
+const CACHE = 'overture-shell-v201';
 const APP_SHELL = [
   '/account',
   '/login',
@@ -52,9 +52,9 @@ const APP_SHELL = [
   '/css/udo-super-8.css?v=20261217-super8-compact-r1',
   '/css/ob-xa.css?v=20261123-hardware-panel-r1',
   '/css/library.css?v=20261117-amber-signal-r1',
-  '/css/library.css?v=20261119-tile-consistency-r1',
-  '/js/library.js?v=20261119-tile-consistency-r1',
-  '/js/launcher-components.js?v=20261119-tile-consistency-r1',
+  '/css/library.css?v=20261227-load',
+  '/js/library.js?v=20261227-load',
+  '/js/launcher-components.js?v=20261227-load',
   '/css/knobs.css',
   '/css/korg-ms-20.css?v=20261219-faceplate-r1',
   '/css/mellotron-m400.css',
