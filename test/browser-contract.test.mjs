@@ -1204,7 +1204,7 @@ test('Community preview recording opens from the click gesture and has a direct-
   assert.match(app, /link\.rel = 'opener'/);
   assert.match(page, /community\.js\?v=20261224-recorder-popup-r1/);
   assert.match(page, /community\.css\?v=20261224-recorder-fallback-r1/);
-  assert.match(worker, /overture-shell-v196/);
+  assert.match(worker, /overture-shell-v197/);
   assert.match(worker, /community\.js\?v=20261224-recorder-popup-r1/);
   assert.match(worker, /community\.css\?v=20261224-recorder-fallback-r1/);
   assert.match(styles, /\.community-recorder-fallback/);
@@ -1248,5 +1248,5 @@ test('Sequential Pro 3 modulation matrix matches the faceplate and remains respo
   const asset = '/css/sequential-pro-3.css?v=20261216-pro3-mod-matrix-r1';
   assert.ok(page.includes(asset));
   assert.ok(worker.includes(asset));
-  assert.match(worker, /overture-shell-v196/);
+  assert.match(worker, /overture-shell-v197/);
 });

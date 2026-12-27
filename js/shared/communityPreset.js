@@ -486,7 +486,7 @@ const EMULATOR_TOPBAR_INFO = {
         ['Shape the sound', 'Set the oscillators and mixer, then the ladder filter and its slope, and the filter and amplifier envelopes (delay, attack, hold, decay, sustain, release, with optional LOOP). Each MOD bus sends a source to a destination by a set amount. Drag a knob up or down, right-drag for fine adjustment, use the mouse wheel to nudge it, or double-click to reset it.'],
         ['Arpeggiator', 'Turn ON, choose a pattern, rate and range, and use LATCH to keep it running after you let go. SYNC follows MIDI clock.'],
         ['Sequencer', 'Select a step, turn on REC and play notes to fill steps in order. REST and TIE change the selected step, CLEAR empties the sequence, PAGE moves through the 64 steps and PLAY runs it.'],
-        ['Programs and MIDI', 'Choose a program from the BANK / PRESET list; INIT resets the panel. MIDI notes, pitch bend, mod wheel, sustain, volume, program changes, controller messages and clock are supported.']
+        ['Programs and MIDI', 'Choose a program from the BANK / PRESET list; INIT resets the panel. SAVE stores the panel, arpeggiator and sequence as a named program in this browser; saved programs appear at the top of the list, and DELETE removes the one that is loaded. MIDI notes, pitch bend, mod wheel, sustain, volume, program changes, controller messages and clock are supported.']
       ]
     }
   },

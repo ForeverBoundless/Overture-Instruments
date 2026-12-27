@@ -4,6 +4,7 @@ import { PitchWheel, ModWheel } from '../ui/Wheel.js';
 import { Sub37Engine } from './engine/Sub37Engine.js';
 import { MidiManager, midiNoteName } from './engine/MidiManager.js';
 import { SUB37_PRESETS } from './data/sub37Presets.js';
+import { PresetStore } from './shared/presetStore.js';
 import { consumeCommunityInstrumentPreset, createCommunityShareButton, clearCommunitySource } from './shared/communityPreset.js';
 
 const KEY_TO_NOTE = { a: 'C3', w: 'C#3', s: 'D3', e: 'D#3', d: 'E3', f: 'F3', t: 'F#3', g: 'G3', y: 'G#3', h: 'A3', u: 'A#3', j: 'B3', k: 'C4', o: 'C#4', l: 'D4', p: 'D#4', ';': 'E4', "'": 'F4' };
@@ -18,8 +19,12 @@ function validateCommunitySub37(data) {
   return JSON.parse(JSON.stringify(data));
 }
 
+const USER_PREFIX = 'u:';
+
 class Sub37 {
   constructor() {
+    this.userStore = new PresetStore({ key: 'overture.sub37.programs', validate: validateCommunitySub37 });
+    this.userProgramId = null;
     this.engine = new Sub37Engine();
     this.knobs = {};
     this.buttons = {};
@@ -233,26 +238,39 @@ class Sub37 {
   _buildPerformanceRow() {
     const row = document.createElement('div'); row.className = 's37-row s37-performance';
     const program = this._section('PROGRAMMING');
-    const bank = this._selector('BANK / PRESET', SUB37_PRESETS.map((preset) => ({ value: preset.id, label: `${preset.bank}.${String(preset.slot)}  ${preset.name}` })), 0, (value) => this._applyPreset(Number(value)));
+    const bank = this._selector('BANK / PRESET', SUB37_PRESETS.map((preset) => ({ value: preset.id, label: `${preset.bank}.${String(preset.slot)}  ${preset.name}` })), 0, (value) => (value.startsWith(USER_PREFIX) ? this._applyUserProgram(value.slice(USER_PREFIX.length)) : this._applyPreset(Number(value))));
     this.presetSelect = bank; program.body.appendChild(bank);
     const presetNode = bank.querySelector('select');
     presetNode.dataset.overturePresetSelector = 'true';
     presetNode.getCommunityPresetSelection = () => {
+      const saved = this.userStore.get(this.userProgramId);
+      if (saved) return { kind: 'user', id: saved.id, value: USER_PREFIX + saved.id, name: saved.name };
       const preset = SUB37_PRESETS.find((item) => String(item.id) === String(presetNode.value));
       return preset ? { kind: 'factory', value: String(preset.id), index: SUB37_PRESETS.indexOf(preset), name: preset.name } : null;
     };
     presetNode.restoreCommunityPresetSelection = (selection) => {
+      if (selection.kind === 'user') {
+        const saved = this.userStore.get(selection.id) || this.userStore.items.find((item) => item.name === selection.name);
+        if (!saved) return false;
+        this.userProgramId = saved.id;
+        this.currentPreset = clamp(Number(saved.data.id) || 0, 0, SUB37_PRESETS.length - 1);
+        presetNode.value = USER_PREFIX + saved.id;
+        return true;
+      }
       const preset = SUB37_PRESETS.find((item, index) =>
         String(item.id) === String(selection.value)
         || (selection.name && item.name === selection.name)
         || (Number.isInteger(selection.index) && index === selection.index && (!selection.name || item.name === selection.name)));
       if (!preset) return false;
+      this.userProgramId = null;
       presetNode.value = String(preset.id);
       this.currentPreset = SUB37_PRESETS.indexOf(preset);
       return true;
     };
     const programButtons = document.createElement('div'); programButtons.className = 's37-button-grid';
     programButtons.append(this._button('PRESET', () => this._showMessage('PRESET MODE')), this._button('PANEL', () => this._showMessage('PANEL MODE')), this._button('SAVE', () => this._savePatch()), this._button('INIT', () => this._initPatch())); program.body.appendChild(programButtons);
+    this.deleteButton = this._button('DELETE', () => this._deletePatch()); this.deleteButton.hidden = true; programButtons.appendChild(this.deleteButton);
+    this._renderUserPrograms();
     createCommunityShareButton(program.body, {
       instrumentId: 'sub-37', className: 's37-button',
       getData: () => this._captureCommunityPatch(),
@@ -338,7 +356,7 @@ class Sub37 {
     const defaults = which === 'filter' ? [0, 0.004, 0, 0.32, 0.28, 0.34] : [0, 0.004, 0, 0.26, 0.72, 0.3];
     const keys = ['delay', 'attack', 'hold', 'decay', 'sustain', 'release']; const labels = ['DELAY', 'ATTACK', 'HOLD', 'DECAY', 'SUSTAIN', 'RELEASE'];
     keys.forEach((key, index) => this._knob(row, `${which}${key}`, labels[index], 0, key === 'sustain' ? 1 : 10, defaults[index], (v) => this.engine.setEnvelope(which, { [key]: v }), key === 'sustain', (v) => key === 'sustain' ? `${Math.round(v * 100)}%` : `${v.toFixed(2)}s`));
-    const loop = this._toggle('LOOP', false, (on) => this.engine.setEnvelope(which, { loop: on })); section.body.append(row, loop); return section.section;
+    const loop = this._toggle('LOOP', false, (on) => this.engine.setEnvelope(which, { loop: on })); this.buttons[`${which}Loop`] = loop; section.body.append(row, loop); return section.section;
   }
 
   _outputSection() {
@@ -391,7 +409,8 @@ class Sub37 {
         this.displayTop.textContent = `COMMUNITY · ${this.communityPreset.title}`.slice(0, 22);
         this.displayBottom.textContent = 'COMMUNITY PRESET';
         this.communityPreset = null;
-      } else this._applyPreset(this.currentPreset);
+      } else if (this.userProgramId) this._applyUserProgram(this.userProgramId);
+      else this._applyPreset(this.currentPreset);
       power.classList.add('sub37-power-off');
       this._showMessage('AUDIO READY');
       // Sound any MIDI keys that are still held from before power-on.
@@ -403,10 +422,38 @@ class Sub37 {
   _applyPreset(index) {
     clearCommunitySource();
     this.communityPreset = null;
+    this.userProgramId = null;
     const preset = SUB37_PRESETS[clamp(index, 0, SUB37_PRESETS.length - 1)];
     this.currentPreset = preset.id;
     this.presetSelect?.setValue(String(preset.id), true);
+    this.deleteButton.hidden = true;
     this._applyPatch(preset);
+  }
+
+  _applyUserProgram(id) {
+    const saved = this.userStore.get(id);
+    if (!saved) { this._applyPreset(this.currentPreset); return; }
+    clearCommunitySource();
+    this.communityPreset = null;
+    this.userProgramId = saved.id;
+    this.currentPreset = clamp(Number(saved.data.id) || 0, 0, SUB37_PRESETS.length - 1);
+    this.presetSelect.setValue(USER_PREFIX + saved.id, true);
+    this.deleteButton.hidden = false;
+    this._applyPatch({ ...saved.data, name: saved.name, bank: undefined, slot: undefined, initialized: false });
+  }
+
+  _renderUserPrograms() {
+    const select = this.presetSelect.querySelector('select');
+    select.querySelector('optgroup')?.remove();
+    if (this.userStore.items.length) {
+      const group = document.createElement('optgroup');
+      group.label = 'SAVED PROGRAMS';
+      this.userStore.items.forEach((item) => {
+        const option = document.createElement('option'); option.value = USER_PREFIX + item.id; option.textContent = item.name; group.appendChild(option);
+      });
+      select.prepend(group);
+    }
+    select.value = this.userProgramId ? USER_PREFIX + this.userProgramId : String(this.currentPreset);
   }
 
   _applyPatch(preset) {
@@ -415,7 +462,10 @@ class Sub37 {
     ['filter', 'amp'].forEach((which) => ['delay', 'attack', 'hold', 'decay', 'sustain', 'release'].forEach((key) => set(`${which}${key}`, preset[`${which}Env`][key])));
     this.modSelectors?.[0]?.source.setValue(preset.mod1.source, true); this.modSelectors?.[0]?.destination.setValue(preset.mod1.destination, true); this.modSelectors?.[1]?.source.setValue(preset.mod2.source, true); this.modSelectors?.[1]?.destination.setValue(preset.mod2.destination, true); this.buttons.duo.setValue(preset.duo, true); this.buttons.sync.setValue(preset.sync, true);
     this.engine.setOscillator(0, { shape: preset.osc1Shape, level: preset.osc1Level, semitones: preset.osc1Semitones ?? 0, fineCents: preset.osc1FineCents ?? 0 }); this.engine.setOscillator(1, { shape: preset.osc2Shape, level: preset.osc2Level, semitones: preset.osc2Semitones, fineCents: preset.osc2FineCents ?? 0 }); this.engine.setMixer({ sub: preset.subLevel, noise: preset.noiseLevel }); this.engine.setFilter({ cutoff: preset.cutoff, resonance: preset.resonance, drive: preset.drive, keyTrack: preset.keyTrack, envAmount: preset.filterEnvAmount }); this.engine.setEnvelope('filter', preset.filterEnv); this.engine.setEnvelope('amp', preset.ampEnv); this.engine.setLFO(0, { rate: preset.lfo1Rate, waveform: preset.lfo1Wave }); this.engine.setLFO(1, { rate: preset.lfo2Rate }); this.engine.setModulation(0, preset.mod1); this.engine.setModulation(1, preset.mod2); this.engine.setDuoMode(preset.duo); this.engine.voice?.setOsc2SyncEnabled(preset.sync);
-    const extra = preset.communityState || {};
+    // Factory programs carry no values for these, so they return to panel defaults
+    // instead of keeping whatever the previously loaded program left behind.
+    const extra = { osc1Octave: 8, osc2Octave: 8, fineTune: 0, filterSlope: 24, feedback: 0, filterLoop: false, ampLoop: false,
+      lfoWaves: [preset.lfo1Wave || 'triangle', 'triangle'], ...preset.communityState };
     if (extra.osc1Octave !== undefined) { this.osc0Octave?.setValue(String(extra.osc1Octave), true); this.engine.setOscillator(0, { octave: Number(extra.osc1Octave) }); }
     if (extra.osc2Octave !== undefined) { this.osc1Octave?.setValue(String(extra.osc2Octave), true); this.engine.setOscillator(1, { octave: Number(extra.osc2Octave) }); }
     if (extra.fineTune !== undefined) { this.knobs.fine?.setValue(extra.fineTune, true); this.engine.setFineTune(extra.fineTune); }
@@ -425,6 +475,14 @@ class Sub37 {
     if (extra.bendRange !== undefined) { this.knobs.bendRange?.setValue(extra.bendRange, true); this.engine.setPitchBendRange(extra.bendRange); }
     if (extra.masterVolume !== undefined) { this.knobs.volume?.setValue(extra.masterVolume, true); this.engine.setMasterVolume(extra.masterVolume); }
     if (extra.filterSlope !== undefined) this.slopeSelect?.setValue(String(extra.filterSlope), true), this.engine.setFilter({ slope: Number(extra.filterSlope) });
+    this.knobs.feedback?.setValue(extra.feedback, true);
+    // Feedback is applied on top of the program's drive, so only when it is up.
+    if (extra.feedback > 0) this.engine.setMixer({ feedback: extra.feedback });
+    ['filter', 'amp'].forEach((which) => {
+      const loop = !!extra[`${which}Loop`];
+      this.buttons[`${which}Loop`]?.setValue(loop, true);
+      this.engine.setEnvelope(which, { loop });
+    });
     if (Array.isArray(extra.lfoWaves)) extra.lfoWaves.forEach((wave, i) => {
       this.lfoWaveSelectors?.[i]?.setValue(wave, true);
       this.engine.setLFO(i, { waveform: wave });
@@ -484,14 +542,58 @@ class Sub37 {
       fineTune: value('fine', 0), glideTime: value('glide', .12), glideEnabled: !!this.buttons.glide?.getValue?.(),
       legato: !!this.buttons.legato?.getValue?.(), bendRange: value('bendRange', 2), masterVolume: value('volume', .24),
       filterSlope: Number(selected(this.slopeSelect, 24)), lfoWaves: (this.lfoWaveSelectors || []).map((control) => selected(control, 'triangle')),
+      feedback: value('feedback', 0), filterLoop: !!this.buttons.filterLoop?.getValue?.(), ampLoop: !!this.buttons.ampLoop?.getValue?.(),
       arp: { ...this.arp, notes: [] }, sequence: this.sequence.map((step) => ({ ...step })),
     };
+    const saved = this.userStore.get(this.userProgramId);
+    if (saved) patch.name = saved.name;
     return validateCommunitySub37(patch);
   }
 
   _initPatch() { this._applyPreset(255); this._showMessage('PANEL INITIALIZED'); }
-  _savePatch() { this._showMessage('PATCH SAVED LOCALLY'); }
-  _showMessage(message) { this.displayBottom.textContent = message; clearTimeout(this.messageTimer); this.messageTimer = setTimeout(() => { const preset = SUB37_PRESETS[this.currentPreset]; this.displayBottom.textContent = preset?.initialized ? 'INIT PRESET' : 'PANEL ACTIVE'; }, 1200); }
+  /** Stores the whole panel, arpeggiator and sequence as a named program in this browser. */
+  _savePatch() {
+    const loaded = this.userStore.get(this.userProgramId);
+    const entered = window.prompt('Save program as:', loaded?.name ?? 'My program');
+    if (entered === null) return;
+    const name = entered.trim().slice(0, 40);
+    if (!name) { this._showMessage('NOT SAVED - NO NAME'); return; }
+    this.userStore.items = this.userStore._load(); // pick up saves made in other tabs
+    const existing = this.userStore.items.find((item) => item.name === name);
+    if (existing && existing.id !== loaded?.id && !window.confirm(`Replace the saved program "${name}"?`)) return;
+    let item;
+    try { item = this.userStore.save(name, this._captureCommunityPatch(), existing?.id ?? null); }
+    catch (error) { window.alert(error.message); this._showMessage('SAVE FAILED'); return; }
+    // PresetStore ignores storage errors, so read back what actually reached the browser.
+    const stored = this.userStore._load().find((entry) => entry.id === item.id);
+    if (!stored || JSON.stringify(stored.data) !== JSON.stringify(item.data)) {
+      this.userStore.items = this.userStore._load();
+      this._renderUserPrograms();
+      window.alert('This browser would not store the program. Its storage may be full or blocked.');
+      this._showMessage('SAVE FAILED');
+      return;
+    }
+    clearCommunitySource();
+    this.userProgramId = item.id;
+    this._renderUserPrograms();
+    this.deleteButton.hidden = false;
+    this.displayTop.textContent = item.name.slice(0, 22);
+    this._showMessage('PROGRAM SAVED');
+  }
+
+  _deletePatch() {
+    const saved = this.userStore.get(this.userProgramId);
+    if (!saved || !window.confirm(`Delete the saved program "${saved.name}"? This cannot be undone.`)) return;
+    this.userStore.items = this.userStore._load();
+    this.userStore.remove(saved.id);
+    this.userProgramId = null;
+    this.deleteButton.hidden = true;
+    this._renderUserPrograms();
+    // The panel is left as it is, so the sound can still be saved again.
+    this.displayTop.textContent = 'UNSAVED PROGRAM';
+    this._showMessage('PROGRAM DELETED');
+  }
+  _showMessage(message) { this.displayBottom.textContent = message; clearTimeout(this.messageTimer); this.messageTimer = setTimeout(() => { const preset = this.userProgramId ? null : SUB37_PRESETS[this.currentPreset]; this.displayBottom.textContent = preset?.initialized ? 'INIT PRESET' : 'PANEL ACTIVE'; }, 1200); }
   _waveType(value) { return ['TRIANGLE', 'SAW', 'SQUARE', 'PULSE'][Math.min(3, Math.floor(value * 4))]; }
   _setOctave(value) { this.engine.setOctaveShift(value); this._renderOctave(); }
   _renderOctave() { const value = this.engine.octaveShift; this.octaveReadout.textContent = `KB OCT ${value > 0 ? '+' : ''}${value}`; }
