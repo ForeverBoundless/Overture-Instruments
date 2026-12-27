@@ -403,9 +403,9 @@ test('Community instrument patches receive automatic previews and clear upload m
     readFile(new URL('../css/community.css', import.meta.url), 'utf8'),
     readFile(new URL('../service-worker.js', import.meta.url), 'utf8'),
   ]);
-  assert.match(app, /async function generateCommunityInstrumentPreview\\(instrumentId, patchData\\)/);
-  assert.match(app, /return generateInstrumentPreview\\(instrumentId, patchData\\)/);
-  assert.match(renderer, /export async function generateInstrumentPreview\\(instrumentId, patch\\)/);
+  assert.match(app, /async function generateCommunityInstrumentPreview\(instrumentId, patchData\)/);
+  assert.match(app, /return generateInstrumentPreview\(instrumentId, patchData\)/);
+  assert.match(renderer, /export async function generateInstrumentPreview\(instrumentId, patch\)/);
   assert.match(app, /auto-preview-/);
   assert.match(app, /existingPreviewIsGenerated/);
   assert.match(app, /validateUserAudioFile/);

@@ -110,7 +110,8 @@
       if (toggle.parentElement !== parent || toggle.nextSibling !== accountSlot) {
         parent.insertBefore(toggle, accountSlot);
       }
-      toggle.classList.remove('site-theme-toggle--floating', 'site-theme-toggle--omni');
+      toggle.classList.toggle('site-theme-toggle--omni', Boolean(appBar));
+      toggle.classList.remove('site-theme-toggle--floating');
       setMenuStyle(true);
       return;
     }

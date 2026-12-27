@@ -3925,3 +3925,6 @@ html[data-theme="light"] #omni-root .ofp-component .ofp-segment:not(.is-on) {bac
 #omni-root .ofp-component--module .ofp-component__title {flex:0 0 auto}
 #omni-root .ofp-component--module .ofp-strip,#omni-root .ofp-component--module .ofp-seq__grid {min-height:0;flex:1 1 auto}
 #omni-root .ofp-component__title {flex:0 0 auto}
+
+/* Keep the OMNI-specific marker stable while the switch sits in the account dropdown. */
+#omni-root .omni-topbar .site-theme-toggle--omni { flex-shrink: 0; }
