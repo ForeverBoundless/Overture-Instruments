@@ -105,3 +105,19 @@ html[data-theme="light"] body main .community-feature-region::before { display: 
 .omni-weave { display: none; }
 html[data-theme="light"] .omni-weave { display: block; height: 144px; background: url("/ui/Art/omni-weave.svg?v=2") repeat-x left bottom; }
 html[data-theme="light"] body main .feature-section--omni { border-top: 0 !important; margin-top: 0 !important; }
+
+/* About "still in progress" copy: darker */
+html[data-theme="light"] body .next-section .next-heading p { color: #222 !important; -webkit-text-fill-color: #222 !important; opacity: 1 !important; }
+
+/* OMNI band with a cyan wordmark. A filtered section can't hold colour, so the band
+   is painted directly and everything except the heading is inverted. */
+html[data-theme="light"] body main section#omni { filter: none !important; background: #1f1f1f !important; }
+html[data-theme="light"] :is(#omni, #omni :has(#omni-title)) > :not(#omni-title, :has(#omni-title)) { filter: grayscale(1) invert(.88) !important; }
+html[data-theme="light"] body main section#omni #omni-title .omni-intro { color: #e0e0e0 !important; -webkit-text-fill-color: #e0e0e0 !important; }
+html[data-theme="light"] body main section#omni #omni-title .omni-title-word { color: #7de4ff !important; -webkit-text-fill-color: #7de4ff !important; }
+html[data-theme="light"] body main section#omni #omni-title .omni-title-word img {
+  filter: none !important; background: #7de4ff !important; object-position: -9999px 0;
+  -webkit-mask: url("/ui/Logos/OvertureLogo.png") center / contain no-repeat; mask: url("/ui/Logos/OvertureLogo.png") center / contain no-repeat;
+}
+html[data-theme="light"] body main section#omni #omni-title .go-arrow { background: transparent !important; border-color: #555 !important; color: #e0e0e0 !important; }
+html[data-theme="light"] body main section#omni #omni-title .go-arrow svg { stroke: #e0e0e0 !important; }
