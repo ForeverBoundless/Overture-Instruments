@@ -1,0 +1,66 @@
+/* Monochrome light mode: white and dark charcoal, no colour, no glow.
+   Loaded last. Everything is scoped to light theme, so dark mode is untouched.
+   Colour is kept in the OMNI editor, emulator pages and documentation
+   (the latter two do not load this file), and in the lab plots. */
+
+/* Variables */
+html[data-theme="light"]:not(.omni-editor-mode) {
+  --bg: #fff; --bg-raised: #fff; --panel: #fff; --ink: #222; --muted: #555; --faint: #777;
+  --theme-bg: #fff; --theme-surface: #fff; --theme-ink: #222; --theme-muted: #555;
+  --theme-border: #ddd; --theme-sheen: transparent; --line: #ddd; --line-strong: #bbb;
+  --amber: #222; --amber-bright: #222; --cyan: #222; --green: #222;
+  --card-bg: #fff; --card-shadow: none;
+  --oi-panel-background: #fff; --oi-panel-background-soft: #fff; --oi-panel-border: #ddd;
+  --oi-panel-shadow: none; --oi-panel-shadow-soft: none; --oi-control-background: #fff;
+  --oi-control-border: #bbb; --oi-button-background: #fff; --oi-button-ink: #222;
+  --oi-button-hover-background: #f2f2f2; --oi-primary-border: #222; --oi-primary-ink: #fff;
+  --oi-primary-background: #222; --oi-primary-hover-background: #444; --oi-focus: #222;
+}
+
+/* Safety net: desaturate anything with hard-coded colour (logos, photos, canvases).
+   A filter on the root element does not disturb fixed positioning. */
+html[data-theme="light"]:not(.omni-editor-mode):not(:has(body[data-lab])) { filter: grayscale(1); background: #fff !important; }
+html[data-theme="light"] body[data-lab] :is(.site-header, .site-footer, .lab-controls, .lab-explain, .lab-tasks, .ex-head, .ex-eyebrow) { filter: grayscale(1); }
+
+/* No glows or shadows */
+html[data-theme="light"]:not(.omni-editor-mode) :is(*, *::before, *::after) { box-shadow: none !important; text-shadow: none !important; }
+html[data-theme="light"]:not(.omni-editor-mode) :is(.hx-logo, .hx-logo *, .instrument-tile, .resource-highlight__text, em) { filter: none !important; animation-name: none !important; }
+
+/* Decorative washes, glows, textures and ambient motion */
+html[data-theme="light"]:not(.omni-editor-mode) :is(
+  .site-noise, .hero-fish-scale-art, .omni-fish-scale-art, .idea-fluid__glow, .instrument-tile__glow,
+  .about-hero__glow, .about-hero__grid, .login-ambient),
+html[data-theme="light"]:not(.omni-editor-mode) :is(.hero--split, .feature-section, .community-feature-region, .community-shell, .account-shell, .ex-page, .about-hero, .founder-section, .process-section, .next-section)::before,
+html[data-theme="light"]:not(.omni-editor-mode) :is(.hero--split, .feature-section, .community-shell, .account-shell, .ex-page, .about-hero)::after,
+html[data-theme="light"]:not(.omni-editor-mode) .story-layout::before,
+html[data-theme="light"]:not(.omni-editor-mode) .story-layout::after,
+html[data-theme="light"].omni-launcher-mode body.omni-page::before { display: none !important; }
+
+/* Flat white surfaces */
+html[data-theme="light"]:not(.omni-editor-mode) :is(
+  body, main, .site-header, .site-footer, .launcher-footer, .hero, .feature-section, .community-feature-region,
+  .home-coming-soon, .launcher-coming-soon, .launcher-hero, .about-hero, .founder-section, .process-section, .next-section) { background: #fff !important; }
+html[data-theme="light"]:not(.omni-editor-mode) :is(
+  .header-account-menu__panel, .ex-card, .community-toolbar, .community-setup, .community-card, .instrument-tile,
+  .library-search__field, .hero-stat, .next-card, .about-cta, .about-carousel, .rig-frame, .account-card,
+  .lab-plot, .lab-controls, .lab-explain, .lab-tasks, .omni-patch-card, input:not([type="range"]), select, textarea) {
+  background: #fff !important; border-color: #ddd !important;
+}
+
+/* Charcoal type and buttons */
+html[data-theme="light"]:not(.omni-editor-mode) :is(h1, h2, h3, h1 *, h2 *, .hero-stat strong, .resource-highlight__text) {
+  color: #222 !important; -webkit-text-fill-color: #222 !important; background-image: none !important;
+}
+html[data-theme="light"]:not(.omni-editor-mode) :is(.button--primary, .community-button--primary) {
+  background: #222 !important; border-color: #222 !important; color: #fff !important;
+}
+html[data-theme="light"]:not(.omni-editor-mode) :is(.button--primary, .community-button--primary) * { color: #fff !important; }
+html[data-theme="light"]:not(.omni-editor-mode) :is(.button--primary, .button--outline)::before { display: none !important; }
+
+/* OMNI wordmark panel (the ocean itself is greyed in js/omni-ocean.js) */
+html[data-theme="light"].omni-launcher-mode .omni-shell .omni-wordmark-hero { background: #fff !important; border-color: #ddd !important; }
+
+/* Accent words in headings: beat the theme's outlined-highlight rules */
+html[data-theme="light"][data-theme="light"]:not(.omni-editor-mode) body :is(h1, h2) :is(em, span) {
+  color: #222 !important; -webkit-text-fill-color: #222 !important; -webkit-text-stroke: 0 !important; animation: none !important;
+}

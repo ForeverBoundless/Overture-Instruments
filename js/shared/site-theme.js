@@ -40,7 +40,7 @@
       meta.name = 'theme-color';
       document.head.appendChild(meta);
     }
-    if (meta) meta.setAttribute('content', next === 'light' ? '#e8edf3' : '#0b0e13');
+    if (meta) meta.setAttribute('content', next === 'light' ? '#ffffff' : '#0b0e13');
     if (persist) {
       try { localStorage.setItem(KEY, next); } catch (_err) { /* Keep this session usable if storage is blocked. */ }
     }

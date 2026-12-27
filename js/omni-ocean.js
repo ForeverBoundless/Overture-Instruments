@@ -12,6 +12,10 @@ const LAYERS = [
   { rest: .87, amp: 2.6, length: 30, speed: -1.25, dark: '#0a3d60', light: '#38b4d9' },
   { rest: .94, amp: 2.0, length: 40, speed: 1.6, dark: '#072a46', light: '#4fd2f0' },
 ];
+// Light mode draws the same sea in greys.
+const GREYS = [
+  ['#8a8a8a', '#b4b4b4'], ['#767676', '#a4a4a4'], ['#626262', '#949494'], ['#4e4e4e', '#848484'], ['#383838', '#747474'],
+];
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
 function attach(hero, touch = hero) {
@@ -39,11 +43,13 @@ function attach(hero, touch = hero) {
 
   const draw = (time) => {
     const t = time / 1000;
+    const mono = document.documentElement.dataset.theme === 'light';
+    const ink = (colour, grey) => (mono ? grey : colour);
     ctx.clearRect(0, 0, cols, rows);
     for (const [x, y, phase] of stars) {
       const shine = Math.sin(t * 1.6 + phase);
-      if (shine > .1) dot(x, y, '#bff1ff', shine * .7);
-      if (shine > .93) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) dot(x + dx, y + dy, '#7de4ff', .4);
+      if (shine > .1) dot(x, y, ink('#bff1ff', '#bbbbbb'), shine * .7);
+      if (shine > .93) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) dot(x + dx, y + dy, ink('#7de4ff', '#cccccc'), .4);
     }
     LAYERS.forEach((layer, index) => {
       for (let x = 0; x < cols; x += 1) {
@@ -59,16 +65,16 @@ function attach(hero, touch = hero) {
         for (let y = Math.max(0, crest); y < rows; y += 1) {
           const depth = y - crest;
           const lit = depth === 0 || (depth < 7 && BAYER[(x & 3) + (y & 3) * 4] > depth * 2.4);
-          dot(x, y, lit ? layer.light : layer.dark);
+          dot(x, y, lit ? ink(layer.light, GREYS[index][1]) : ink(layer.dark, GREYS[index][0]));
         }
         // Foam breaks along the top of each swell, with spray above the nearest ones.
         if (height > layer.amp * .72) {
-          dot(x, crest, '#e9fbff');
-          if ((x + index) % 2 === 0) dot(x, crest + 1, '#aeeaff');
+          dot(x, crest, ink('#e9fbff', '#e8e8e8'));
+          if ((x + index) % 2 === 0) dot(x, crest + 1, ink('#aeeaff', '#c4c4c4'));
           const spray = Math.sin(x * 12.9898 + Math.floor(t * 6) * 4.1 + index);
-          if (spray > .86) dot(x, crest - 2 - Math.floor((spray - .86) * 30), '#d8f7ff', .8);
+          if (spray > .86) dot(x, crest - 2 - Math.floor((spray - .86) * 30), ink('#d8f7ff', '#aaaaaa'), .8);
         } else if (steep > .9 && x % 3 === 0) {
-          dot(x, crest, '#aeeaff', .75);
+          dot(x, crest, ink('#aeeaff', '#c4c4c4'), .75);
         }
       }
       // Glints of the wordmark's light on the water.
@@ -76,7 +82,7 @@ function attach(hero, touch = hero) {
       for (let n = 0; n < 9; n += 1) {
         const y = Math.round(rows * layer.rest) + 3 + (n % 4) * 2;
         const x = Math.round(middle + Math.sin(t * (1 + n * .13) + n * 2.4 + index) * (6 + n * 2.6));
-        if (Math.sin(t * 3 + n + index * 2) > .2 && y < rows) { dot(x, y, '#9ff0ff', .7); dot(x + 1, y, '#9ff0ff', .45); }
+        if (Math.sin(t * 3 + n + index * 2) > .2 && y < rows) { dot(x, y, ink('#9ff0ff', '#d0d0d0'), .7); dot(x + 1, y, ink('#9ff0ff', '#d0d0d0'), .45); }
       }
     });
     ctx.globalAlpha = 1;
@@ -95,6 +101,7 @@ function attach(hero, touch = hero) {
   watcher.observe(hero);
   touch.addEventListener('pointermove', (event) => { pointer = (event.clientX - hero.getBoundingClientRect().left) / CELL; });
   touch.addEventListener('pointerleave', () => { pointer = null; });
+  window.addEventListener('overture:themechange', () => draw(still ? 2400 : performance.now()));
   if (still) draw(2400); else window.requestAnimationFrame(frame);
 }
 
