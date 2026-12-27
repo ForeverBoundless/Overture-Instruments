@@ -36,8 +36,6 @@ html[data-theme="light"]:not(.omni-editor-mode) :is(
   .about-hero__glow, .about-hero__grid, .login-ambient),
 html[data-theme="light"]:not(.omni-editor-mode) :is(.hero--split, .community-feature-region, .community-shell, .account-shell, .ex-page, .about-hero, .founder-section, .process-section, .next-section)::before,
 html[data-theme="light"]:not(.omni-editor-mode) :is(.hero--split, .community-shell, .account-shell, .ex-page, .about-hero)::after,
-html[data-theme="light"]:not(.omni-editor-mode) .story-layout::before,
-html[data-theme="light"]:not(.omni-editor-mode) .story-layout::after,
 html[data-theme="light"].omni-launcher-mode body.omni-page::before { display: none !important; }
 
 /* Flat white surfaces */
