@@ -1,4 +1,4 @@
-const CACHE = 'overture-shell-v202';
+const CACHE = 'overture-shell-v203';
 const APP_SHELL = [
   '/account',
   '/login',
@@ -12,10 +12,10 @@ const APP_SHELL = [
   '/omni',
   '/omni/documentation',
   '/js/omni-launcher.js?v=20261119-front-panel-r18',
-  '/js/omni.js?v=20261119-front-panel-r17',
+  '/js/omni.js?v=20261227-framing',
   '/css/omni.css?v=20261119-front-panel-r17',
   '/css/omni-documentation.css?v=20261120-omni-docs-r6',
-  '/js/omni/front-panel.js?v=20261119-front-panel-r15',
+  '/js/omni/front-panel.js?v=20261227-framing',
   '/js/omni/graph.js?v=20261119-front-panel-r2',
   '/js/omni/templates.js?v=20261119-front-panel-r2',
   '/css/omni-launcher.css?v=20261118-rename-modal-blue-r2',

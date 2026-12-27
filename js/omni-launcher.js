@@ -789,7 +789,7 @@ async function bootLauncher() {
 }
 
 if (isEditor) {
-  import('./omni.js?v=20261119-front-panel-r17');
+  import('./omni.js?v=20261227-framing');
 } else {
   void bootLauncher();
 }

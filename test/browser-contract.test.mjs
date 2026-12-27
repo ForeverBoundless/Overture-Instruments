@@ -1029,7 +1029,7 @@ test('Every non-Prophet emulator toolbar shows live MIDI status, Help and Commun
   assert.match(toolbar, /\.oi-emulator-help__close/);
   assert.match(toolbar, /\.oi-emulator-topbar__help/);
   assert.match(toolbar, /html\[data-theme="light"\] \.oi-emulator-help/);
-  assert.match(worker, /emulator-topbar\.css\?v=20261116-r3/);
+  assert.match(worker, /emulator-topbar\.css\?v=20261227-help/);
   assert.match(worker, /overture-shell-v\d+/);
 });
 
@@ -1093,7 +1093,7 @@ test('OMNI organ card exposes nine linked drawbars and a wider layout', async ()
   assert.ok(styles.includes('.omni-module--organ {width:440px'));
   assert.ok(styles.includes('grid-template-columns:repeat(9,minmax(0,1fr))'));
   assert.ok(page.includes('omni.css?v=20261119-front-panel-r17'));
-  assert.ok(worker.includes('omni.js?v=20261119-front-panel-r17'));
+  assert.ok(worker.includes('omni.js?v=20261227-framing'));
 });
 
 test('Experiments sliders use OMNI styling with green accents in both themes', async () => {
@@ -1132,7 +1132,7 @@ test('OMNI organ starter templates expand their layout and preview to fit the dr
   assert.ok(templates.includes("T('Nord Rotary Registration'"));
   assert.ok(templates.includes("T('Organ & Mellotron Layers'"));
   assert.ok(app.includes('templates.js?v=20261119-front-panel-r2'));
-  assert.ok(launcher.includes('omni.js?v=20261119-front-panel-r17'));
+  assert.ok(launcher.includes('omni.js?v=20261227-framing'));
   assert.ok(page.includes('omni-launcher.js?v=20261119-front-panel-r18'));
   assert.match(worker, /overture-shell-v\d+/);
   assert.ok(worker.includes('templates.js?v=20261119-front-panel-r2'));
@@ -1195,7 +1195,7 @@ test('Community preview recording opens from the click gesture and has a direct-
   assert.match(app, /link\.rel = 'opener'/);
   assert.match(page, /community\.js\?v=20261224-recorder-popup-r1/);
   assert.match(page, /community\.css\?v=20261224-recorder-fallback-r1/);
-  assert.match(worker, /overture-shell-v198/);
+  assert.match(worker, /overture-shell-v\d+/);
   assert.match(worker, /community\.js\?v=20261224-recorder-popup-r1/);
   assert.match(worker, /community\.css\?v=20261224-recorder-fallback-r1/);
   assert.match(styles, /\.community-recorder-fallback/);
@@ -1239,5 +1239,5 @@ test('Sequential Pro 3 modulation matrix matches the faceplate and remains respo
   const asset = '/css/sequential-pro-3.css?v=20261216-pro3-mod-matrix-r1';
   assert.ok(page.includes(asset));
   assert.ok(worker.includes(asset));
-  assert.match(worker, /overture-shell-v198/);
+  assert.match(worker, /overture-shell-v\d+/);
 });

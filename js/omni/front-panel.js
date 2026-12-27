@@ -520,6 +520,30 @@ export class FrontPanelEditor {
     });
   }
 
+  // Opening view: zoom in on the placed controls and centre them. Runs once and
+  // does not commit, so simply looking at a patch never marks it as changed.
+  frameControls() {
+    const view = this.viewport;
+    if (this.framed || !view || !view.clientWidth) return;
+    this.framed = true;
+    const items = this.state.components.filter((item) => !item.hidden);
+    const left = items.length ? Math.min(...items.map((item) => item.x)) : 0;
+    const top = items.length ? Math.min(...items.map((item) => item.y)) : 0;
+    const width = items.length ? Math.max(...items.map((item) => item.x + item.w)) - left : this.state.width;
+    const height = items.length ? Math.max(...items.map((item) => item.y + item.h)) - top : this.state.height;
+    const fit = Math.min(1, Math.max(100, view.clientWidth - 48) / this.state.width, Math.max(100, view.clientHeight - 48) / this.state.height);
+    const wanted = Math.min((view.clientWidth - 64) / width, (view.clientHeight - 64) / height, 1.5);
+    this.state.zoom = clamp(wanted / fit, 1, 2.5);
+    // "safe" keeps the left and top edges reachable when the panel overflows.
+    view.style.justifyContent = 'safe center';
+    view.style.alignItems = 'safe center';
+    this.scaleFaceplate();
+    const box = this.faceplate.getBoundingClientRect();
+    const frame = view.getBoundingClientRect();
+    view.scrollLeft += box.left + (left + width / 2) * this.currentScale - (frame.left + view.clientWidth / 2);
+    view.scrollTop += box.top + (top + height / 2) * this.currentScale - (frame.top + view.clientHeight / 2);
+  }
+
   fitToViewport() {
     this.state.zoom = 1;
     this.scaleFaceplate();

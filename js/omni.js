@@ -644,7 +644,7 @@ class OmniApp {
   ensureFrontPanelEditor() {
     if (this.frontPanelEditor) return Promise.resolve(this.frontPanelEditor);
     if (!this.frontPanelEditorPromise) {
-      this.frontPanelEditorPromise = import('./omni/front-panel.js?v=20261119-front-panel-r15')
+      this.frontPanelEditorPromise = import('./omni/front-panel.js?v=20261227-framing')
         .then(({ FrontPanelEditor }) => {
           if (typeof FrontPanelEditor !== 'function') throw new Error('The front-panel editor module did not export its editor.');
           const root = document.getElementById('omni-root');
@@ -693,7 +693,7 @@ class OmniApp {
         return;
       }
       editor.el.hidden = false;
-      requestAnimationFrame(() => editor.scaleFaceplate());
+      requestAnimationFrame(() => { editor.scaleFaceplate(); editor.frameControls(); });
       if (announce) this.msg('Front-end design workspace.');
     }).catch((error) => {
       if (this.workspaceView !== 'front') return;
