@@ -424,7 +424,7 @@ test('Community instrument patches receive automatic previews and clear upload m
   assert.match(page, /id="community-content-confirmation"/);
   assert.doesNotMatch(page, /community-content-confirmation" required/);
   assert.match(app, /checkbox\.required = hasUploadedAudio/);
-  assert.match(app, /label\.hidden = !hasUploadedAudio/);
+  assert.match(app, /if \(!hasUploadedAudio\) checkbox\.checked = false/);
   assert.match(page, /Inappropriate, abusive, hateful, sexual, threatening, or infringing audio will be removed/);
   assert.match(css, /community-warning-tooltip/);
   assert.match(css, /\.community-warning-wrap:focus-within/);
