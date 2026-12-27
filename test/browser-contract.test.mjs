@@ -430,7 +430,7 @@ test('Community instrument patches receive automatic previews and clear upload m
   assert.match(css, /\.community-warning-wrap:focus-within/);
   assert.match(worker, /overture-shell-v\d+/);
   assert.match(worker, /instrumentPreview\.js/);
-  assert.match(worker, /20261112-auto-preview-r1/);
+  assert.match(worker, /20261217-user-wavetable-r2/);
 });
 
 
