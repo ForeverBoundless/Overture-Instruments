@@ -1,4 +1,4 @@
-const CACHE = 'overture-shell-v194';
+const CACHE = 'overture-shell-v195';
 const APP_SHELL = [
   '/account',
   '/login',
@@ -82,6 +82,7 @@ const APP_SHELL = [
   '/css/site-theme.css?v=20261117-inter-type-r1',
   '/css/sub37.css?v=20261209-performance-lighting-r1',
   '/css/yamaha-dx7.css',
+  '/css/yamaha-dx7.css?v=20261225-faceplate-r1',
   '/experiments',
   '/experiments/beats-lab',
   '/experiments/envelope-lab',
@@ -225,6 +226,8 @@ const APP_SHELL = [
   '/js/shared/workletEngine.js',
   '/js/sub37.js',
   '/js/yamaha-dx7.js',
+  '/js/yamaha-dx7.js?v=20261225-faceplate-r1',
+  '/js/dx7/faceplate.js',
   '/library',
   '/manifest.webmanifest',
   '/omni',

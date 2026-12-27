@@ -506,12 +506,13 @@ const EMULATOR_TOPBAR_INFO = {
     title: 'YAMAHA DX7',
     detail: 'SIX-OPERATOR FM DIGITAL SYNTHESIZER',
     help: {
-      summary: 'The DX7 creates sounds through frequency modulation (FM). Each of its six operators can act as a carrier or modulator, and the algorithm determines how they are connected.',
+      summary: 'The DX7 builds sounds with frequency modulation (FM). Six operators act as carriers or modulators, and one of 32 algorithms decides how they connect. The panel works like the real one: a few mode switches change what the 32 numbered switches do.',
       sections: [
-        ['Play notes', 'Use the on-screen keyboard, a MIDI controller, or the computer-keyboard note row: A W S E D F T G Y H U J K O L P ; and apostrophe. Use the octave controls to move the range when needed.'],
-        ['Build an FM sound', 'Choose an algorithm, then set each operator’s frequency, level and envelope. A carrier contributes directly to the sound; a modulator changes another operator’s frequency and therefore its harmonic content.'],
-        ['Envelopes and modulation', 'Edit each operator’s rate/level envelope to control how its sound changes over time. Modulation sensitivity and pitch settings affect how the patch responds to performance controls.'],
-        ['MIDI', 'MIDI notes and the instrument’s supported performance controls are received automatically when a controller is connected. Power on the instrument before expecting sound.']
+        ['Play notes and voices', 'Use the on-screen keys, a MIDI controller, or the computer keys A through apostrophe. Press MEMORY SELECT INTERNAL or CARTRIDGE, then a numbered switch, to call up one of 32 voices.'],
+        ['Edit a voice', 'Press EDIT/COMPARE, then a switch to choose the parameter named in violet above it. Press it again to step through parameters that share a switch. Set the value with DATA ENTRY or NO and YES. Switches 1 to 6 turn operators on and off, OPERATOR SELECT picks the operator being edited, and EDIT/COMPARE again plays the unedited voice.'],
+        ['Function settings', 'Press FUNCTION, then a switch to use the brown legend under it: tuning, poly or mono, pitch bend, portamento, MIDI channel, controller ranges and destinations, edit recall, voice init and cartridge save or load.'],
+        ['Store and name', 'Memory protect is on at start-up: press a MEMORY PROTECT switch, then NO. To store, press STORE, MEMORY SELECT, then a number. To copy an envelope, press STORE while editing, then an operator number. To name a voice, choose switch 32, press EDIT/COMPARE once to type characters and again to finish.'],
+        ['Librarian and MIDI', 'The tray under the instrument saves, imports, exports and shares voices and shows the operators. MIDI notes, bend, wheels, sustain, aftertouch, volume and program changes are received when a controller is connected. Power on the instrument before expecting sound.']
       ]
     }
   },
