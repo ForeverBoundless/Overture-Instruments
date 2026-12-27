@@ -1,4 +1,4 @@
-const CACHE = 'overture-shell-v201';
+const CACHE = 'overture-shell-v202';
 const APP_SHELL = [
   '/account',
   '/login',
@@ -24,7 +24,7 @@ const APP_SHELL = [
   '/css/contributions.css?v=20261116-community-purple',
   '/js/contributions.js?v=20261102-profile-3',
   '/js/contributions.js?v=20261112-community-edit-r1',
-  '/css/emulator-topbar.css?v=20261116-r3',
+  '/css/emulator-topbar.css?v=20261227-help',
   '/js/shared/supabase-config.js',
   '/js/shared/account-shell.js?v=20261102-contributions-menu',
   '/js/shared/supabaseClient.js',

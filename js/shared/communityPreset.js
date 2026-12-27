@@ -765,7 +765,7 @@ function placeCommunityButtonInEmulatorTopbar(button, instrumentId) {
     const stylesheet = document.createElement('link');
     stylesheet.id = 'oi-emulator-topbar-styles';
     stylesheet.rel = 'stylesheet';
-    stylesheet.href = '/css/emulator-topbar.css?v=20261116-r3';
+    stylesheet.href = '/css/emulator-topbar.css?v=20261227-help';
     document.head.appendChild(stylesheet);
   }
 
