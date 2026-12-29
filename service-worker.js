@@ -1,4 +1,4 @@
-const CACHE = 'overture-shell-v219';
+const CACHE = 'overture-shell-v220';
 const APP_SHELL = [
   '/css/omni-ocean.css?v=20261224-r1',
   '/js/omni-ocean.js?v=20261224-r2',
@@ -74,10 +74,10 @@ const APP_SHELL = [
   '/css/udo-super-8.css?v=20261217-super8-compact-r1',
   '/css/ob-xa.css?v=20261123-hardware-panel-r1',
   '/css/library.css?v=20261117-amber-signal-r1',
-  '/css/library.css?v=20261229-showcase',
-  '/js/library.js?v=20261229-showcase',
-  '/js/library-showcase.js?v=20261229-showcase',
-  '/js/launcher-components.js?v=20261229-showcase',
+  '/css/library.css?v=20261229-arrows',
+  '/js/library.js?v=20261229-arrows',
+  '/js/library-showcase.js?v=20261229-arrows',
+  '/js/launcher-components.js?v=20261229-arrows',
   '/css/knobs.css',
   '/css/korg-ms-20.css?v=20261219-faceplate-r1',
   '/css/mellotron-m400.css',

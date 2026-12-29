@@ -17,7 +17,10 @@ const INTERVAL_MS = 6000;
 export function mountShowcase(root) {
   const items = FEATURED.map((item) => ({ ...item, route: INSTRUMENTS.find((entry) => entry.id === item.id).route }));
 
-  root.innerHTML = `<div class="showcase__stage">${items.map((item, i) => `<a class="showcase__slide" href="${item.route}" tabindex="-1" aria-hidden="true"><img src="/ui/Photos/showcase/${item.image}.webp" alt="" decoding="async"${i ? ' loading="lazy"' : ''}></a>`).join('')}</div>
+  root.innerHTML = `<div class="showcase__viewport"><div class="showcase__stage">${items.map((item, i) => `<a class="showcase__slide" href="${item.route}" tabindex="-1" aria-hidden="true"><img src="/ui/Photos/showcase/${item.image}.webp" alt="" decoding="async"${i ? ' loading="lazy"' : ''}></a>`).join('')}</div>
+      <button type="button" class="showcase__arrow showcase__arrow--prev" aria-label="Previous instrument"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" class="showcase__arrow showcase__arrow--next" aria-label="Next instrument"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
     <div class="showcase__caption">
       <div><p class="showcase__eyebrow">Now featuring</p><p class="showcase__title"></p><p class="showcase__specs"></p></div>
       <a class="showcase__play">Play it <span aria-hidden="true">→</span></a>
@@ -60,6 +63,10 @@ export function mountShowcase(root) {
   root.addEventListener('focusout', () => { focused = false; schedule(); });
   reducedMotion.addEventListener('change', schedule);
   dots.forEach((dot, i) => dot.addEventListener('click', () => { show(i); schedule(); }));
+
+  const step = (delta) => { show((current + delta + items.length) % items.length); schedule(); };
+  root.querySelector('.showcase__arrow--prev').addEventListener('click', () => step(-1));
+  root.querySelector('.showcase__arrow--next').addEventListener('click', () => step(1));
 
   show(0);
   schedule();

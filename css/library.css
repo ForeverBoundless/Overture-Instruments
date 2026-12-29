@@ -4028,6 +4028,18 @@ html[data-theme="light"] .instrument-tile--ob-xa .instrument-tile__hint { color:
 .showcase__slide.is-active { opacity: 1; visibility: visible; }
 .showcase__slide img { display: block; max-width: 100cqw; max-height: 100cqh; width: auto; height: auto; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; box-shadow: 0 26px 60px rgba(0,0,0,.6), 0 0 80px rgba(255,159,10,.14); transform: rotateY(-9deg) rotateX(3deg); transition: transform .4s cubic-bezier(.2,.8,.2,1); }
 .showcase__slide:hover img { transform: rotateY(-3deg) rotateX(1deg) scale(1.02); }
+.showcase__viewport { position: relative; }
+.showcase__arrow { position: absolute; top: 50%; display: grid; width: 34px; height: 34px; padding: 0; place-items: center; transform: translateY(-50%); border: 1px solid rgba(255,255,255,.14); border-radius: 50%; color: #fff; background: rgba(9,12,17,.55); opacity: .5; cursor: pointer; transition: opacity .2s, border-color .2s; }
+.showcase__arrow--prev { left: -44px; }
+.showcase__arrow--next { right: -44px; }
+.showcase__arrow svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.showcase:hover .showcase__arrow { opacity: .8; }
+.showcase .showcase__arrow:hover, .showcase .showcase__arrow:focus-visible { opacity: 1; border-color: #ff9f0a; }
+html[data-theme="light"] .showcase__arrow { border-color: rgba(43,59,78,.25); color: #283646; background: rgba(255,255,255,.8); }
+@media (max-width: 1240px) {
+  .showcase__arrow--prev { left: -8px; }
+  .showcase__arrow--next { right: -8px; }
+}
 .showcase__caption { display: flex; gap: 16px; align-items: flex-end; justify-content: space-between; margin-top: 24px; }
 .showcase__caption p { margin: 0; }
 .showcase__caption .showcase__eyebrow { margin-bottom: 6px; color: #ffcb87; font-size: 10px; font-weight: 750; letter-spacing: .16em; text-transform: uppercase; }
