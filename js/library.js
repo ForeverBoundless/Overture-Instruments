@@ -1,5 +1,5 @@
 import { INSTRUMENTS } from './data/instruments.js';
-import { mountShowcase } from './library-showcase.js?v=20261229-wave';
+import { mountShowcase } from './library-showcase.js?v=20261229-wave-amber';
 
 const normalizeSearchText = (value) => String(value ?? '')
   .normalize('NFKD')

@@ -4071,13 +4071,13 @@ html[data-theme="light"] .showcase__dots button[aria-current="true"] { backgroun
 .launcher-hero::after {
   content: "";
   position: absolute;
-  top: 120px;
+  top: 16px;
   bottom: -330px;
   width: min(160px, calc((100vw - 100%) / 2 - 8px));
-  background: #7de4ff;
-  -webkit-mask: url("/ui/Art/library-wave.svg") right center / contain no-repeat;
-  mask: url("/ui/Art/library-wave.svg") right center / contain no-repeat;
-  opacity: .5;
+  background: #ff9f0a;
+  -webkit-mask: url("/ui/Art/library-wave.svg?v=2") center / 100% 100% no-repeat;
+  mask: url("/ui/Art/library-wave.svg?v=2") center / 100% 100% no-repeat;
+  opacity: .6;
   pointer-events: none;
 }
 .launcher-hero::before { right: 100%; }
