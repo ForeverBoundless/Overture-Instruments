@@ -455,3 +455,8 @@ html[data-theme="light"] .hx-lockup .limits-letter { filter: drop-shadow(0 0 4px
 html[data-theme="light"] body main .omni-shore { background-image: url("/ui/Art/ocean-fade-light.svg"); filter: none !important; }
 html body main .feature-section--omni { border-bottom: 0 !important; margin-bottom: 0 !important; }
 html body main .feature-section--experiments { border-top: 0 !important; }
+
+/* Homepage headings below the hero share the "Introducing" spacing. The OMNI wordmark keeps its own. */
+body :is(h2, h3):not(.hero *),
+body :is(h2, h3):not(.hero *) *:not(.omni-headline, .omni-headline *) { letter-spacing: -.045em !important; }
+#omni-title .omni-headline { letter-spacing: -.07em; }
