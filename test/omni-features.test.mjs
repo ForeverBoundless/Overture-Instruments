@@ -32,10 +32,10 @@ test('OMNI chord interval sliders expose the complete ±32-semitone range', asyn
   assert.ok((await readFile(new URL('../js/omni/graph.js', import.meta.url), 'utf8')).includes(`from './modules.js?v=20261118-organ-drawbar-r1'`));
   assert.ok(worker.includes(`/js/omni/graph.js?v=20261223-panel-r1`));
   assert.ok(worker.includes(`/js/omni/modules.js?v=20261118-organ-drawbar-r1`));
-  assert.ok(page.includes('omni.css?v=20261225-panel-r2'));
+  assert.ok(page.includes('omni.css?v=20261228-menu-layer-r1'));
   assert.ok(page.includes('omni-launcher.js?v=20261223-panel-r1'));
   assert.match(worker, /overture-shell-v\d+/);
-  assert.ok(worker.includes('/css/omni.css?v=20261225-panel-r2'));
+  assert.ok(worker.includes('/css/omni.css?v=20261228-menu-layer-r1'));
   assert.ok(worker.includes('/js/omni-launcher.js?v=20261223-panel-r1'));
 });
 
@@ -107,10 +107,10 @@ test('OMNI performance deck keeps octave controls in the keyboard header and giv
   assert.match(css, /grid-template-columns:88px minmax\(0,1fr\)/);
   assert.match(css, /\.omni-keys \.oi-keyboard[^}]*width:100%/);
   assert.match(css, /\.omni-keys \.oi-keyboard[^}]*min-width:520px/);
-  assert.match(page, /omni\.css\?v=20261225-panel-r2/);
+  assert.match(page, /omni\.css\?v=20261228-menu-layer-r1/);
   assert.match(page, /omni-launcher\.js\?v=20261223-panel-r1/);
   assert.match(worker, /overture-shell-v\d+/);
-  assert.match(worker, /omni\.css\?v=20261225-panel-r2/);
+  assert.match(worker, /omni\.css\?v=20261228-menu-layer-r1/);
   assert.ok(worker.includes('/js/omni-launcher.js?v=20261223-panel-r1'));
 });
 
@@ -243,7 +243,7 @@ test('OMNI wordmark explicitly uses Inter Variable', async () => {
   const page = await readFile(new URL('../omni.html', import.meta.url), 'utf8');
   const worker = await readFile(new URL('../service-worker.js', import.meta.url), 'utf8');
   assert.match(css, /\.omni-logo-wording strong\s*\{[^}]*font-family:\s*'Inter Variable'/s);
-  assert.match(page, /omni\.css\?v=20261225-panel-r2/);
+  assert.match(page, /omni\.css\?v=20261228-menu-layer-r1/);
   assert.match(worker, /overture-shell-v\d+/);
 });
 
@@ -447,9 +447,8 @@ test('OMNI theme control is stable and front-panel code stays outside the engine
   assert.equal(initialDependencies.includes('front-panel.js'), false);
   assert.ok(source.includes("import('./omni/front-panel.js?v=20261227-framing')"));
   assert.ok(theme.includes("toggle.addEventListener('click', () => setTheme(getTheme() === 'light' ? 'dark' : 'light', true));"));
-  assert.ok(theme.includes('toggle.nextSibling !== accountSlot'));
-  assert.ok(theme.includes('parent.insertBefore(toggle, accountSlot);'));
-  assert.ok(theme.includes("toggle.classList.toggle('site-theme-toggle--omni', Boolean(appBar));"));
+  assert.ok(theme.includes('if (toggle.nextSibling !== logout) logout.parentElement.insertBefore(toggle, logout);'));
+  assert.equal(theme.includes('splitNavigation'), false);
   assert.ok(editor.includes("if (this.app.workspaceView !== 'front' && !this.previewFaceplate) return;"));
   assert.ok(editor.includes("refreshModuleReferences() {\n    if (this.app.workspaceView !== 'front' && !this.previewFaceplate) return;"));
   assert.ok(css.includes('#omni-root .omni-topbar .site-theme-toggle--omni'));
@@ -544,7 +543,7 @@ test('OMNI front-panel workspaces and precision design tools are integrated', as
   assert.match(source, /this\.midiMapButton\.hidden = view === 'front'/);
   assert.match(source, /frontPanelCommandMenus\.forEach/);
   assert.match(source, /\['Calibrated dial','dial'\]/);
-  assert.match(theme, /accountSlot/);
+  assert.match(theme, /header-account-logout/);
   assert.match(css, /\.ofp-dial__face/);
   assert.match(css, /\.ofp-stage-zoom-button/);
   assert.match(css, /text-align:right!important/);
@@ -577,7 +576,7 @@ test('OMNI front-panel workspaces and precision design tools are integrated', as
   assert.match(css, /\.ofp-measurements/);
   assert.match(css, /\.ofp-layers-panel/);
   assert.match(css, /html\[data-theme="light"\].*ofp-library/);
-  assert.match(page, /omni\.css\?v=20261225-panel-r2/);
+  assert.match(page, /omni\.css\?v=20261228-menu-layer-r1/);
   assert.match(launcher, /omni\.js\?v=20261227-framing/);
   assert.match(worker, /overture-shell-v\d+/);
   assert.match(worker, /front-panel\.js\?v=20261227-framing/);

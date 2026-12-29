@@ -1,4 +1,4 @@
-const CACHE = 'overture-shell-v211';
+const CACHE = 'overture-shell-v212';
 const APP_SHELL = [
   '/css/omni-ocean.css?v=20261224-r1',
   '/js/omni-ocean.js?v=20261224-r2',
@@ -27,7 +27,7 @@ const APP_SHELL = [
   '/omni/documentation',
   '/js/omni-launcher.js?v=20261223-panel-r1',
   '/js/omni.js?v=20261227-framing',
-  '/css/omni.css?v=20261225-panel-r2',
+  '/css/omni.css?v=20261228-menu-layer-r1',
   '/css/omni-documentation.css?v=20261225-omni-docs-r7',
   '/js/omni/front-panel.js?v=20261227-framing',
   '/js/omni/panel/schema.js?v=20261223-panel-r1',
@@ -60,7 +60,7 @@ const APP_SHELL = [
   '/css/visual-refresh.css?v=20261221-r3',
   '/ui/Art/overture-fish-scales.svg',
   '/css/about.css?v=20261221-fish-scale-art-r1',
-  '/css/site-theme.css?v=20261227-top-nav-r1',
+  '/css/site-theme.css?v=20261228-nav-restore-r1',
   '/css/brand.css',
   '/css/experiments.css',
   '/css/experiments.css?v=20261118-green-sliders-r1',
@@ -101,8 +101,8 @@ const APP_SHELL = [
   '/css/site-footer.css',
   '/css/site-theme-polish.css?v=20261117-inter-type-r1',
   '/css/site-theme-polish.css?v=20261117-inter-type-r1',
-  '/css/site-theme.css?v=20261227-top-nav-r1',
-  '/css/site-theme.css?v=20261227-top-nav-r1',
+  '/css/site-theme.css?v=20261228-nav-restore-r1',
+  '/css/site-theme.css?v=20261228-nav-restore-r1',
   '/css/sub37.css?v=20261209-performance-lighting-r1',
   '/css/yamaha-dx7.css',
   '/css/yamaha-dx7.css?v=20261225-faceplate-r1',

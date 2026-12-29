@@ -3928,3 +3928,7 @@ html[data-theme="light"] #omni-root .ofp-component .ofp-segment:not(.is-on) {bac
 
 /* Keep the OMNI-specific marker stable while the switch sits in the account dropdown. */
 #omni-root .omni-topbar .site-theme-toggle--omni { flex-shrink: 0; }
+
+/* Keep the account dropdown above the command bar and workspace. */
+#omni-root .omni-app-header { z-index: 25; }
+#omni-root .omni-app-header > .omni-topbar { z-index: 30; }
