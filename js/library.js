@@ -40,7 +40,7 @@ function buildTile(instrument) {
 }
 
 import './shared/supabase-config.js';
-import './shared/account-shell.js?v=20261102-contributions-menu';
+import './shared/account-shell.js?v=20261228-account-menu-r1';
 
 const page = document.getElementById('launcher-page');
 page.innerHTML = `<div class="launcher-ambient launcher-ambient--one" aria-hidden="true"></div><div class="launcher-ambient launcher-ambient--two" aria-hidden="true"></div><div class="launcher-noise" aria-hidden="true"></div><header class="site-header" id="top">

@@ -5,6 +5,18 @@ let accountClient = null;
 
 const initials = (value) => String(value || 'OI').trim().split(/[\\s._-]+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase() || 'OI';
 
+// Every row in the account dropdown is an icon followed by a Title Case label.
+const MENU_ICONS = {
+  settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"></path><circle cx="15" cy="7" r="2"></circle><circle cx="9" cy="17" r="2"></circle>',
+  contributions: '<path d="M12 3 3 8l9 5 9-5-9-5Z"></path><path d="m3 13 9 5 9-5"></path>',
+  logout: '<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"></path>',
+};
+
+function setMenuItem(item, icon, text) {
+  item.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${MENU_ICONS[icon]}</svg><span></span>`;
+  item.querySelector('span').textContent = text;
+}
+
 function safeAvatarUrl(value) {
   if (typeof value !== 'string' || !value.trim()) return '';
   try {
@@ -68,17 +80,17 @@ function ensureAccountMenu(anchor) {
     accountSettings = document.createElement('a');
     accountSettings.className = 'header-account-menu__link header-account-menu__link--settings';
     accountSettings.href = '/account';
-    accountSettings.textContent = 'Account Settings';
+    setMenuItem(accountSettings, 'settings', 'Account Settings');
 
     contributions = document.createElement('a');
     contributions.className = 'header-account-menu__link header-account-menu__link--contributions';
     contributions.href = '/contributions';
-    contributions.textContent = 'My Contributions';
+    setMenuItem(contributions, 'contributions', 'My Contributions');
 
     logout = document.createElement('button');
     logout.type = 'button';
     logout.className = 'header-account-logout';
-    logout.textContent = 'Log Out';
+    setMenuItem(logout, 'logout', 'Log Out');
 
     status = document.createElement('p');
     status.className = 'header-account-menu__status';
@@ -121,7 +133,7 @@ function ensureAccountMenu(anchor) {
 
     logout.addEventListener('click', async () => {
       logout.disabled = true;
-      logout.textContent = 'Signing out…';
+      setMenuItem(logout, 'logout', 'Signing Out…');
       status.textContent = '';
       try {
         const supabase = accountClient;
@@ -132,7 +144,7 @@ function ensureAccountMenu(anchor) {
         status.textContent = error?.message || 'Could not sign out. Please try again.';
       } finally {
         logout.disabled = false;
-        logout.textContent = 'Log Out';
+        setMenuItem(logout, 'logout', 'Log Out');
       }
     });
   }
@@ -183,7 +195,7 @@ function setHeaderAccount(anchor, user, profile) {
   toggle.hidden = false;
   menu.hidden = false;
   logout.disabled = false;
-  logout.textContent = 'Log Out';
+  setMenuItem(logout, 'logout', 'Log Out');
   status.textContent = '';
   anchor.href = '/account';
   anchor.classList.add('is-signed-in');

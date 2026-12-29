@@ -1,5 +1,5 @@
 import '../shared/supabase-config.js';
-import '../shared/account-shell.js';
+import '../shared/account-shell.js?v=20261228-account-menu-r1';
 
 /**
  * experiments/labs.js - Overture Experiments: four interactive sound labs sharing

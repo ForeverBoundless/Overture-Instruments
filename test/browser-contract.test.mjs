@@ -514,14 +514,14 @@ test('The shared account menu works across site, OMNI, Library and all experimen
   assert.ok(theme.includes('.header-account-wrap.is-signed-in:focus-within .header-account-menu'));
   assert.equal(brand.includes('Shared Overture account control'), false);
   assert.ok(omni.includes('/css/site-theme.css'));
-  assert.ok(omni.includes('account-shell.js?v=20261102-contributions-menu'));
-  assert.ok(library.includes('account-shell.js?v=20261102-contributions-menu'));
+  assert.ok(omni.includes('account-shell.js?v=20261228-account-menu-r1'));
+  assert.ok(library.includes('account-shell.js?v=20261228-account-menu-r1'));
   assert.match(worker, /overture-shell-v\d+/);
-  assert.ok(worker.includes('account-shell.js?v=20261102-contributions-menu'));
+  assert.ok(worker.includes('account-shell.js?v=20261228-account-menu-r1'));
   for (const page of experimentPages) {
     const html = await readFile(new URL(`../experiments/${page}.html`, import.meta.url), 'utf8');
     assert.ok(html.includes('supabase-config.js'), `${page} should load the Supabase config`);
-    assert.ok(html.includes('account-shell.js?v=20261102-contributions-menu'), `${page} should load the shared account controller`);
+    assert.ok(html.includes('account-shell.js?v=20261228-account-menu-r1'), `${page} should load the shared account controller`);
   }
 });
 
@@ -537,7 +537,7 @@ test('Account menu contains Settings, Contributions and Log Out in the requested
   assert.ok(settings >= 0 && settings < contributions && contributions < logout);
   assert.ok(shell.includes("accountSettings.href = '/account'"));
   assert.ok(shell.includes("contributions.href = '/contributions'"));
-  assert.ok(shell.includes("logout.textContent = 'Log Out'"));
+  assert.ok(shell.includes("setMenuItem(logout, 'logout', 'Log Out')"));
   assert.ok(theme.includes('.header-account-menu__link'));
 });
 
