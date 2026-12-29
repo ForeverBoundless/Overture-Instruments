@@ -1,4 +1,4 @@
-const CACHE = 'overture-shell-v217';
+const CACHE = 'overture-shell-v218';
 const APP_SHELL = [
   '/css/omni-ocean.css?v=20261224-r1',
   '/js/omni-ocean.js?v=20261224-r2',
@@ -235,7 +235,7 @@ const APP_SHELL = [
   '/js/shared/midiRecorder.js',
   '/js/shared/panel.js',
   '/css/home.css?v=20261117-omni-denser-lines-r1',
-  '/js/home.js?v=20261221-no-rainbow-sequence',
+  '/js/home.js?v=20261228-mission-spread-r1',
   '/js/shared/contact.js?v=20261029-modalfix',
   '/css/library.css',
   '/css/panel.css?v=20261118-centered-r1',

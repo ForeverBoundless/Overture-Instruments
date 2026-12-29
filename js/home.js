@@ -285,9 +285,9 @@
         const spread = Math.sqrt(Math.random());
         particles.push({
           x: -width * (.35 + Math.random() * .9),
-          y: height * (.18 + Math.random() * .67),
+          y: height * (.04 + Math.random() * .92),
           targetX: width * (.18 + Math.cos(angle) * spread * .43),
-          targetY: height * (.54 + Math.sin(angle) * spread * .31),
+          targetY: height * (.5 + Math.sin(angle) * spread * .47),
           phase: Math.random() * Math.PI * 2,
           speed: .35 + Math.random() * .65,
           size: .55 + Math.random() * 1.45,
