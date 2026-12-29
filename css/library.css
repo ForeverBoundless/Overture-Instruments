@@ -4065,3 +4065,27 @@ html[data-theme="light"] .showcase__dots button[aria-current="true"] { backgroun
 @media (prefers-reduced-motion: reduce) {
   .showcase__slide, .showcase__slide img { transition: none; }
 }
+
+/* Slim pixel waveforms flanking the hero, breaking apart into the instrument grid. */
+.launcher-hero::before,
+.launcher-hero::after {
+  content: "";
+  position: absolute;
+  top: 120px;
+  bottom: -330px;
+  width: min(160px, calc((100vw - 100%) / 2 - 8px));
+  background: #7de4ff;
+  -webkit-mask: url("/ui/Art/library-wave.svg") right center / contain no-repeat;
+  mask: url("/ui/Art/library-wave.svg") right center / contain no-repeat;
+  opacity: .5;
+  pointer-events: none;
+}
+.launcher-hero::before { right: 100%; }
+.launcher-hero::after { left: 100%; transform: scaleX(-1); }
+html[data-theme="light"] .launcher-hero::before,
+html[data-theme="light"] .launcher-hero::after { background: #222; opacity: .8; }
+/* The side margins are too narrow below this width. */
+@media (max-width: 1359px) {
+  .launcher-hero::before,
+  .launcher-hero::after { display: none; }
+}
