@@ -829,8 +829,8 @@ test('Granular lab initializes without AudioContext and its note keys start/stop
   assert.match(granular, /this\.keyInput\(this\.controls,m=>this\.noteOn\(m\),m=>this\.noteOff\(m\)\)/);
   assert.match(granular, /this\.noteRate=Math\.pow\(2,\(midi-45\)\/12\)/);
   assert.match(granular, /source\.playbackRate\.value=\(this\.p\.reverse\?-1:1\)\*rate/);
-  assert.match(page, /labs\.js\?v=20261118-green-sliders-r1/);
-  assert.match(worker, /labs\.js\?v=20261118-green-sliders-r1/);
+  assert.match(page, /labs\.js\?v=20261229-titles/);
+  assert.match(worker, /labs\.js\?v=20261229-titles/);
 });
 
 test('Community audio confirmation stays visible with readable styling and is required only when audio is attached', async () => {

@@ -211,7 +211,6 @@ html[data-theme="light"] .feature-section--omni .omni-chips span {
 .lab-diagram {
   border-radius:var(--oi-panel-radius);
 }
-html[data-theme="light"] .ex-card span.ex-num,
 html[data-theme="light"] .ex-note,
 html[data-theme="light"] .lab-back,
 html[data-theme="light"] .lab-hint,

@@ -76,10 +76,8 @@ html[data-theme="light"] .ex-page--site { --pr-accent: #177343; }
 .ex-page--site .ex-card::before, .ex-page--site .ex-card::after { display: none; }
 .ex-page--site .ex-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--pr-accent) 55%, transparent); box-shadow: 0 18px 40px rgba(0,0,0,.24); }
 .ex-page--site .ex-card > * { grid-column: 1 / -1; }
-.ex-page--site .ex-card > .ex-glyph { grid-column: 1; grid-row: 1 / span 2; width: 56px; height: 56px; padding: 9px; border: 1px solid color-mix(in srgb, var(--pr-accent) 35%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--pr-accent) 10%, transparent); fill: none; stroke: var(--pr-accent); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.ex-page--site .ex-card .ex-num { grid-column: 2; grid-row: 1; align-self: end; margin: 0 0 5px; }
-.ex-page--site .ex-card .ex-num::after { display: none; }
-.ex-page--site .ex-card h2 { grid-column: 2; grid-row: 2; align-self: start; margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -.02em; }
+.ex-page--site .ex-card > .ex-glyph { grid-column: 1; grid-row: 1; width: 56px; height: 56px; padding: 9px; border: 1px solid color-mix(in srgb, var(--pr-accent) 35%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--pr-accent) 10%, transparent); fill: none; stroke: var(--pr-accent); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.ex-page--site .ex-card h2 { grid-column: 2; grid-row: 1; align-self: center; margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -.02em; }
 .ex-page--site .ex-card p { margin: 18px 0 14px; color: var(--pr-muted); font-size: 13px; line-height: 1.65; }
 .ex-page--site .ex-card ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; padding: 0; list-style: none; }
 .ex-page--site .ex-card li { margin: 0; padding: 5px 10px; border: 1px solid var(--pr-line); border-radius: 999px; font-size: 11px; line-height: 1.3; }

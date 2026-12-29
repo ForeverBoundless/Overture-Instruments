@@ -53,8 +53,6 @@ html[data-theme="light"] .ex-hero-art__orbit--two {border-color:rgba(41,139,91,.
 .ex-card::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .8; background: radial-gradient(circle at 80% 0%, rgba(130,230,168,.1), transparent 45%), repeating-linear-gradient(135deg, transparent 0 23px, rgba(255,255,255,.016) 24px, transparent 25px); }
 .ex-card > * { position: relative; }
 .ex-card:hover, .ex-card:focus-visible { transform: translateY(-4px); border-color: rgba(130,230,168,.4); box-shadow: 0 32px 85px rgba(0,0,0,.32), 0 0 40px rgba(130,230,168,.06); }
-.ex-card span.ex-num { display: flex; align-items: center; gap: 10px; color: #778293; font-family: var(--font-mono); font-size: 8px; font-weight: 400; letter-spacing: .14em; }
-.ex-card span.ex-num::after { content: ''; width: 37px; height: 1px; background: linear-gradient(90deg, var(--cyan), rgba(125,228,255,0)); }
 .ex-card h2 { margin: 2px 0 0; font-size: clamp(22px, 2vw, 26px); font-weight: 500; letter-spacing: -.04em; line-height: 1.05; }
 .ex-card p { margin: 0; color: #aab4c3; font-size: 12px; line-height: 1.8; }
 .ex-card ul { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; color: #d9dfe9; font-size: 10px; }

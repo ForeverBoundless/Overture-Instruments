@@ -375,7 +375,6 @@ html[data-theme="light"] :is(.ex-card,.lab-plot,.lab-controls,.lab-explain,.lab-
 }
 html[data-theme="light"] .ex-card::before { opacity: .42; background: radial-gradient(circle at 80% 0%, rgba(130,230,168,.12), transparent 48%), repeating-linear-gradient(135deg, transparent 0 23px, rgba(43,59,78,.025) 24px, transparent 25px); }
 html[data-theme="light"] .ex-card:hover { border-color: rgba(24,128,77,.3) !important; box-shadow: 0 22px 48px rgba(45,60,81,.14) !important; }
-html[data-theme="light"] .ex-card span.ex-num { color: #657488 !important; }
 html[data-theme="light"] .lab-control-head { color: #29394a !important; }
 html[data-theme="light"] .lab-control-head output { color: #087caa !important; }
 html[data-theme="light"] .lab-chip {
@@ -677,9 +676,6 @@ html[data-theme="light"] .launcher-coming-soon::before {
 @keyframes launcher-coming-soon-pulse-light {
   0%,100% { opacity:.86; box-shadow:0 0 0 7px rgba(173,95,0,.08),inset 0 0 13px rgba(173,95,0,.14); }
   50% { opacity:1; box-shadow:0 0 0 9px rgba(173,95,0,.13),inset 0 0 20px rgba(173,95,0,.24),0 0 13px rgba(173,95,0,.17); }
-}
-html[data-theme="light"] .ex-card span.ex-num::after {
-  background: linear-gradient(90deg,#087f9f,rgba(8,127,159,0)) !important;
 }
 html[data-theme="light"] .experiments-panel-head {
   border-bottom-color: rgba(22,119,71,.17) !important;

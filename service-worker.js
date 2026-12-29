@@ -1,8 +1,8 @@
-const CACHE = 'overture-shell-v223';
+const CACHE = 'overture-shell-v224';
 const APP_SHELL = [
   '/css/omni-ocean.css?v=20261224-r1',
   '/js/omni-ocean.js?v=20261224-r2',
-  '/css/pages-rehaul.css?v=20261228-avatar-r1',
+  '/css/pages-rehaul.css?v=20261229-titles',
   '/css/home-rehaul.css?v=20261228-heading-spacing-r1',
   '/js/home-rehaul.js?v=20261223-r1',
   '/ui/Logos/marquee/korg.png',
@@ -53,7 +53,7 @@ const APP_SHELL = [
   '/js/data/communityInstruments.js',
   '/js/shared/communityPreset.js',
   '/js/shared/instrumentPreview.js?v=20261217-user-wavetable-r2',
-  '/js/experiments/labs.js?v=20261118-green-sliders-r1',
+  '/js/experiments/labs.js?v=20261229-titles',
   '/',
   '/about',
   '/css/about.css',
