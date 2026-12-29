@@ -134,7 +134,7 @@ html[data-theme="light"] .vp-white { fill: #fdfeff; stroke: rgba(43,59,78,.28); 
 .omni-row--intro { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
 .omni-row--panel { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); margin-top: clamp(0px, 1vw, 12px); }
 .omni-row--panel { padding-top: 24px; }
-.feature-section--omni .omni-intro { display: block; }
+.feature-section--omni .omni-intro { display: block; letter-spacing: -.045em; }
 .feature-section--omni .feature-copy h2 .omni-headline { display: flex; align-items: center; margin: 4px 0 6px; }
 .feature-section--omni .feature-copy h2 .omni-title-word { font-size: clamp(76px, 9.4vw, 138px); line-height: .92; }
 .feature-section--omni .omni-headline .go-arrow { flex: 0 0 auto; font-size: 16px; }
