@@ -47,7 +47,7 @@ body .account-shell { width: min(980px, calc(100% - 40px)); margin-inline: auto;
 .account-shell .account-profile-heading p:last-child { margin: 0; color: var(--pr-muted); }
 .account-shell .account-panel { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 36px; align-items: start; margin: 0 0 18px; padding: 30px; border: 1px solid var(--pr-line); border-radius: 18px; background: var(--pr-panel); box-shadow: none; }
 .account-shell .account-profile-preview { display: flex; flex-direction: column; align-items: center; gap: 14px; margin: 0; padding: 6px 0; border: 0; text-align: center; }
-.account-shell .account-profile-preview .account-avatar { width: 104px; height: 104px; border: 2px solid color-mix(in srgb, #7de4ff 55%, transparent); border-radius: 50%; font-size: 28px; }
+.account-shell .account-profile-preview .account-avatar { width: 104px; height: 104px; flex: 0 0 104px; border: 2px solid color-mix(in srgb, #7de4ff 55%, transparent); border-radius: 50%; font-size: 28px; }
 .account-shell .account-profile-preview strong { display: block; font-size: 17px; }
 .account-shell .account-profile-preview div:last-child > span { display: block; color: var(--pr-muted); font-size: 12px; }
 .account-shell .account-panel-heading { margin: 0; }
