@@ -101,3 +101,42 @@ html[data-theme="light"] .ex-page--site { --pr-accent: #177343; }
 
 /* In the stacked form row the hint must not stretch. */
 @media (max-width: 600px) { .account-shell .account-form-row .account-hint { flex: 0 0 auto; } }
+
+/* Pixel oscilloscope traces flanking the Experiments hero: sine, triangle,
+   square and sawtooth scrolling past like a live signal. */
+.ex-page--site .ex-hero { position: relative; }
+.ex-page--site .ex-hero::before,
+.ex-page--site .ex-hero::after {
+  content: "";
+  position: absolute;
+  top: -26px;
+  bottom: -14px;
+  width: min(220px, calc(50vw - 400px));
+  background: var(--pr-accent);
+  -webkit-mask-image: url("/ui/Art/experiments-scope.svg"), linear-gradient(transparent, #000 18%, #000 82%, transparent);
+  mask-image: url("/ui/Art/experiments-scope.svg"), linear-gradient(transparent, #000 18%, #000 82%, transparent);
+  -webkit-mask-size: 220px 340px, 100% 100%;
+  mask-size: 220px 340px, 100% 100%;
+  -webkit-mask-repeat: repeat-y, no-repeat;
+  mask-repeat: repeat-y, no-repeat;
+  -webkit-mask-position: center 0, center;
+  mask-position: center 0, center;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  opacity: .7;
+  pointer-events: none;
+  animation: ex-scope 17s steps(68) infinite;
+}
+.ex-page--site .ex-hero::before { right: calc(50% + 400px); }
+.ex-page--site .ex-hero::after { left: calc(50% + 400px); transform: scaleX(-1); }
+@keyframes ex-scope {
+  to { -webkit-mask-position: center 340px, center; mask-position: center 340px, center; }
+}
+@media (max-width: 1179px) {
+  .ex-page--site .ex-hero::before,
+  .ex-page--site .ex-hero::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ex-page--site .ex-hero::before,
+  .ex-page--site .ex-hero::after { animation: none; }
+}

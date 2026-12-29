@@ -1,8 +1,9 @@
-const CACHE = 'overture-shell-v224';
+const CACHE = 'overture-shell-v225';
 const APP_SHELL = [
   '/css/omni-ocean.css?v=20261224-r1',
   '/js/omni-ocean.js?v=20261224-r2',
-  '/css/pages-rehaul.css?v=20261229-titles',
+  '/css/pages-rehaul.css?v=20261229-scope',
+  '/ui/Art/experiments-scope.svg',
   '/css/home-rehaul.css?v=20261228-heading-spacing-r1',
   '/js/home-rehaul.js?v=20261223-r1',
   '/ui/Logos/marquee/korg.png',
