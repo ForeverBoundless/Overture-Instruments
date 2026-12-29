@@ -346,7 +346,6 @@ html[data-theme="light"] #launcher-page {
 html[data-theme="light"] :is(.launcher-ambient,.launcher-noise) { opacity: .035 !important; }
 html[data-theme="light"] .launcher-hero__description { color: #536172 !important; }
 html[data-theme="light"] .launcher-hero__description b { color: #333333 !important; }
-html[data-theme="light"] .launcher-brand-slot { border-color: rgba(43,59,78,.12) !important; background: rgba(255,255,255,.33) !important; }
 html[data-theme="light"] .instrument-tile {
   color: #333333 !important; border-color: rgba(43,59,78,.14) !important;
   background: linear-gradient(145deg, rgba(250,252,254,.96), rgba(225,232,240,.96)) !important;
@@ -728,7 +727,6 @@ html[data-theme="light"] :is(
   .omni-logo-mark img,
   .omni-patch-heading__brand img,
   .experiments-panel-monogram img,
-  .launcher-brand-slot img,
   .launcher-hero__o-icon,
   .home-coming-soon__o-icon,
   .launcher-coming-soon__o-icon

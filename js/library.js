@@ -1,4 +1,5 @@
 import { INSTRUMENTS } from './data/instruments.js';
+import { mountShowcase } from './library-showcase.js?v=20261229-showcase';
 
 const normalizeSearchText = (value) => String(value ?? '')
   .normalize('NFKD')
@@ -72,31 +73,7 @@ page.innerHTML = `<div class="launcher-ambient launcher-ambient--one" aria-hidde
     </p>
   </div>
 
-  <div class="launcher-brand-grid" aria-label="Emulated instrument brands">
-    <div class="launcher-brand-slot">
-      <img src="/ui/Logos/Moog_Music_logo.png" alt="Moog">
-    </div>
-
-    <div class="launcher-brand-slot">
-      <img src="/ui/Logos/Roland_logo.png" alt="Roland">
-    </div>
-
-    <div class="launcher-brand-slot">
-      <img src="/ui/Logos/Sequential_logo.png" alt="Sequential">
-    </div>
-
-    <div class="launcher-brand-slot">
-      <img src="/ui/Logos/Yamaha_logo.png" alt="Yamaha">
-    </div>
-
-    <div class="launcher-brand-slot">
-      <img src="/ui/Logos/Nord_logo.png" alt="Nord">
-    </div>
-
-    <div class="launcher-brand-slot">
-      <img src="/ui/Logos/Korg_logo.png" alt="Korg">
-    </div>
-  </div>
+  <div class="showcase" role="group" aria-roledescription="carousel" aria-label="Featured instruments"></div>
 </section><section class="library-search library-search--entering" role="search" aria-label="Search the instrument library">
   <div class="library-search__field">
     <label class="library-search__label" for="instrument-search">Search instruments</label>
@@ -122,6 +99,7 @@ page.innerHTML = `<div class="launcher-ambient launcher-ambient--one" aria-hidde
     });
   }
 }
+mountShowcase(page.querySelector('.showcase'));
 // Looping effects start once the entrance animations have finished.
 page.classList.add('is-loading');
 setTimeout(() => page.classList.remove('is-loading'), 1600);
