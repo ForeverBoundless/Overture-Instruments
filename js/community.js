@@ -1192,6 +1192,30 @@ async function reviewReport(report, action, button) {
   }
 }
 
+// ?publish=1 must land on the publishing form. Account and moderator content can
+// load above it afterwards, so hold the form in place until the visitor takes over.
+function openPublishFromLink() {
+  const panel = byId('community-publish-panel');
+  panel.hidden = false;
+  window.history.scrollRestoration = 'manual';
+  const align = () => {
+    if (!panel.hidden) panel.scrollIntoView({ behavior: 'instant', block: 'start' });
+  };
+  const listeners = new AbortController();
+  const observer = new ResizeObserver(align);
+  const release = () => {
+    observer.disconnect();
+    listeners.abort();
+  };
+  ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((type) => {
+    window.addEventListener(type, release, { passive: true, signal: listeners.signal });
+  });
+  observer.observe(panel.parentElement);
+  window.addEventListener('load', align, { signal: listeners.signal });
+  window.setTimeout(release, 15000);
+  align();
+}
+
 async function initialise() {
   if (!supabaseConfigured) {
     renderAccount(null);
@@ -1219,7 +1243,7 @@ async function initialise() {
       message('community-publish-status', 'Editing the existing Community item. Its description, tags, visibility and preview will be retained.');
     }
   }
-  if (new URLSearchParams(window.location.search).get('publish') === '1') setPublishOpen(true);
+  if (new URLSearchParams(window.location.search).get('publish') === '1') openPublishFromLink();
   byId('community-publish-open').addEventListener('click', () => setPublishOpen(true));
   byId('community-publish-close').addEventListener('click', () => setPublishOpen(false));
   byId('community-publish-form').addEventListener('submit', publishItem);

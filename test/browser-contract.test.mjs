@@ -893,7 +893,7 @@ test('Community supports short direct instrument-output preview recordings', asy
   assert.match(page, /community-record-preview/);
   assert.match(page, /community-recorded-preview/);
   assert.match(worker, /overture-shell-v\d+/);
-  assert.match(worker, /20261224-recorder-popup-r1/);
+  assert.match(worker, /20261228-publish-link-r1/);
   assert.equal(emulators.every((source) => source.includes('getAudioOutput:')), true,
     'all 14 emulator pages must expose their final output node to the recorder');
 });
@@ -1158,9 +1158,9 @@ test('Community feed defers patch JSON and avoids continuous full-page gradient 
   assert.doesNotMatch(styles, /animation:\s*community-signal-drift/);
   assert.doesNotMatch(styles, /@keyframes community-signal-drift/);
   assert.match(page, /community\.css\?v=20261224-recorder-fallback-r1/);
-  assert.match(page, /community\.js\?v=20261224-recorder-popup-r1/);
+  assert.match(page, /community\.js\?v=20261228-publish-link-r1/);
   assert.match(worker, /community\.css\?v=20261224-recorder-fallback-r1/);
-  assert.match(worker, /community\.js\?v=20261224-recorder-popup-r1/);
+  assert.match(worker, /community\.js\?v=20261228-publish-link-r1/);
 });
 
 
@@ -1177,7 +1177,7 @@ test('Community defers OMNI and instrument audio engines, and loads contact vend
   assert.doesNotMatch(page, /cdn\.jsdelivr\.net\/npm\/\@emailjs\/browser/);
   assert.doesNotMatch(page, /cdn\.jsdelivr\.net\/npm\/dompurify/);
   assert.match(contact, /Load a browser library only when it is actually needed/);
-  assert.match(page, /community\.js\?v=20261224-recorder-popup-r1/);
+  assert.match(page, /community\.js\?v=20261228-publish-link-r1/);
 });
 
 
@@ -1195,10 +1195,10 @@ test('Community preview recording opens from the click gesture and has a direct-
   assert.match(recorder, /showCommunityRecorderFallback\(url, token\)/);
   assert.match(app, /state\.previewRecorderWindow && event\.source !== state\.previewRecorderWindow/);
   assert.match(app, /link\.rel = 'opener'/);
-  assert.match(page, /community\.js\?v=20261224-recorder-popup-r1/);
+  assert.match(page, /community\.js\?v=20261228-publish-link-r1/);
   assert.match(page, /community\.css\?v=20261224-recorder-fallback-r1/);
   assert.match(worker, /overture-shell-v\d+/);
-  assert.match(worker, /community\.js\?v=20261224-recorder-popup-r1/);
+  assert.match(worker, /community\.js\?v=20261228-publish-link-r1/);
   assert.match(worker, /community\.css\?v=20261224-recorder-fallback-r1/);
   assert.match(styles, /\.community-recorder-fallback/);
 });

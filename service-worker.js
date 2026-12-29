@@ -1,4 +1,4 @@
-const CACHE = 'overture-shell-v213';
+const CACHE = 'overture-shell-v214';
 const APP_SHELL = [
   '/css/omni-ocean.css?v=20261224-r1',
   '/js/omni-ocean.js?v=20261224-r2',
@@ -22,7 +22,7 @@ const APP_SHELL = [
   '/js/shared/account-shell.js?v=20261228-account-menu-r1',
   '/community',
   '/css/community.css?v=20261224-recorder-fallback-r1',
-  '/js/community.js?v=20261224-recorder-popup-r1',
+  '/js/community.js?v=20261228-publish-link-r1',
   '/omni',
   '/omni/documentation',
   '/js/omni-launcher.js?v=20261223-panel-r1',
