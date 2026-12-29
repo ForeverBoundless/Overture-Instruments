@@ -58,6 +58,9 @@ const FINISHES = [
 ];
 const safeColor = (value, fallback) => /^#[0-9a-f]{6}$/i.test(String(value || '')) ? value : fallback;
 
+// How far past "Fit" the front panel is magnified when it first opens.
+const OPENING_MIN_ZOOM = 1.4;
+
 export class FrontPanelEditor {
   constructor(app, root) {
     this.app = app;
@@ -533,7 +536,8 @@ export class FrontPanelEditor {
     });
   }
 
-  // Opening view: zoom in on the placed controls and centre them. Runs once and
+  // Opening view: zoom in on the placed controls (never less than
+  // OPENING_MIN_ZOOM, even on an empty panel) and centre them. Runs once and
   // does not commit, so simply looking at a patch never marks it as changed.
   frameControls() {
     const view = this.viewport;
@@ -546,7 +550,7 @@ export class FrontPanelEditor {
     const height = items.length ? Math.max(...items.map((item) => item.y + item.h)) - top : this.state.height;
     const fit = Math.min(1, Math.max(100, view.clientWidth - 48) / this.state.width, Math.max(100, view.clientHeight - 48) / this.state.height);
     const wanted = Math.min((view.clientWidth - 64) / width, (view.clientHeight - 64) / height, 1.5);
-    this.state.zoom = clamp(wanted / fit, 1, 2.5);
+    this.state.zoom = clamp(wanted / fit, OPENING_MIN_ZOOM, 2.5);
     // "safe" keeps the left and top edges reachable when the panel overflows.
     view.style.justifyContent = 'safe center';
     view.style.alignItems = 'safe center';

@@ -680,7 +680,7 @@ class OmniApp {
   ensureFrontPanelEditor() {
     if (this.frontPanelEditor) return Promise.resolve(this.frontPanelEditor);
     if (!this.frontPanelEditorPromise) {
-      this.frontPanelEditorPromise = import('./omni/front-panel.js?v=20261227-framing')
+      this.frontPanelEditorPromise = import('./omni/front-panel.js?v=20261229-zoom')
         .then(({ FrontPanelEditor }) => {
           if (typeof FrontPanelEditor !== 'function') throw new Error('The front-panel editor module did not export its editor.');
           const root = document.getElementById('omni-root');

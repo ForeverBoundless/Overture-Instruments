@@ -33,10 +33,10 @@ test('OMNI chord interval sliders expose the complete ±32-semitone range', asyn
   assert.ok(worker.includes(`/js/omni/graph.js?v=20261223-panel-r1`));
   assert.ok(worker.includes(`/js/omni/modules.js?v=20261118-organ-drawbar-r1`));
   assert.ok(page.includes('omni.css?v=20261228-menu-layer-r1'));
-  assert.ok(page.includes('omni-launcher.js?v=20261223-panel-r1'));
+  assert.ok(page.includes('omni-launcher.js?v=20261229-zoom'));
   assert.match(worker, /overture-shell-v\d+/);
   assert.ok(worker.includes('/css/omni.css?v=20261228-menu-layer-r1'));
-  assert.ok(worker.includes('/js/omni-launcher.js?v=20261223-panel-r1'));
+  assert.ok(worker.includes('/js/omni-launcher.js?v=20261229-zoom'));
 });
 
 test('OMNI exposes recording, searchable modules and editing shortcuts', async () => {
@@ -108,10 +108,10 @@ test('OMNI performance deck keeps octave controls in the keyboard header and giv
   assert.match(css, /\.omni-keys \.oi-keyboard[^}]*width:100%/);
   assert.match(css, /\.omni-keys \.oi-keyboard[^}]*min-width:520px/);
   assert.match(page, /omni\.css\?v=20261228-menu-layer-r1/);
-  assert.match(page, /omni-launcher\.js\?v=20261223-panel-r1/);
+  assert.match(page, /omni-launcher\.js\?v=20261229-zoom/);
   assert.match(worker, /overture-shell-v\d+/);
   assert.match(worker, /omni\.css\?v=20261228-menu-layer-r1/);
-  assert.ok(worker.includes('/js/omni-launcher.js?v=20261223-panel-r1'));
+  assert.ok(worker.includes('/js/omni-launcher.js?v=20261229-zoom'));
 });
 
 
@@ -128,7 +128,7 @@ test('OMNI keyboard spans five octaves and status text avoids the centered theme
   assert.match(keyboard, /const whiteKeyWidthPct = 100 \/ whiteKeys\.length;/);
   assert.match(css, /\.omni-commandbar > \.omni-status[\s\S]*text-align:right/);
   assert.match(source, /commandbar\.appendChild\(this\.status\)/);
-  assert.match(page, /omni-launcher\.js\?v=20261223-panel-r1/);
+  assert.match(page, /omni-launcher\.js\?v=20261229-zoom/);
   assert.match(worker, /overture-shell-v\d+/);
 });
 
@@ -260,7 +260,7 @@ test('OMNI performance pane can be shown/hidden from View and remembers its stat
   assert.match(source, /localStorage\.setItem\('overture\.omni\.performance-visible'/);
   assert.match(source, /this\.performanceToggleBtn\.setAttribute\('aria-pressed'/);
   assert.match(css, /#omni-root > \.omni-perf\[hidden\]\s*\{\s*display:none !important/);
-  assert.match(page, /omni-launcher\.js\?v=20261223-panel-r1/);
+  assert.match(page, /omni-launcher\.js\?v=20261229-zoom/);
   assert.match(worker, /overture-shell-v\d+/);
 });
 
@@ -323,11 +323,11 @@ test('OMNI exposes native SEM and Mellotron instrument modules and refreshes off
   assert.match(graph, /20261118-organ-drawbar-r1/);
   assert.match(templates, /SEM Warm Ensemble/);
   assert.match(templates, /Mellotron Choir/);
-  assert.match(page, /omni-launcher\.js\?v=20261223-panel-r1/);
+  assert.match(page, /omni-launcher\.js\?v=20261229-zoom/);
   assert.match(worker, /overture-shell-v\d+/);
   assert.match(worker, /OberheimEightVoiceProcessor\.js/);
   assert.match(worker, /MellotronProcessor\.js/);
-  assert.ok(worker.includes('/js/omni-launcher.js?v=20261223-panel-r1'));
+  assert.ok(worker.includes('/js/omni-launcher.js?v=20261229-zoom'));
 });
 
 
@@ -359,7 +359,7 @@ test('every OMNI module has a complete technical reference and the inspector can
   assert.match(styles, /html\[data-theme="light"\] \.omni-info-dialog/);
   assert.match(styles, /\.omni-info-dialog\s*\{/);
   assert.match(page, /omni-info\.css\?v=20261114-info-type/);
-  assert.match(page, /omni-launcher\.js\?v=20261223-panel-r1/);
+  assert.match(page, /omni-launcher\.js\?v=20261229-zoom/);
   assert.match(worker, /overture-shell-v\d+/);
   assert.match(worker, /omni-info\.css\?v=20261114-info-type/);
   assert.match(worker, /moduleInfo\.js\?v=20261117-omni-module-expansion-r3/);
@@ -445,7 +445,7 @@ test('OMNI theme control is stable and front-panel code stays outside the engine
   ]);
   const initialDependencies = source.slice(0, source.indexOf('const ['));
   assert.equal(initialDependencies.includes('front-panel.js'), false);
-  assert.ok(source.includes("import('./omni/front-panel.js?v=20261227-framing')"));
+  assert.ok(source.includes("import('./omni/front-panel.js?v=20261229-zoom')"));
   assert.ok(theme.includes("toggle.addEventListener('click', () => setTheme(getTheme() === 'light' ? 'dark' : 'light', true));"));
   assert.ok(theme.includes('if (toggle.nextSibling !== logout) logout.parentElement.insertBefore(toggle, logout);'));
   assert.equal(theme.includes('splitNavigation'), false);
@@ -577,9 +577,9 @@ test('OMNI front-panel workspaces and precision design tools are integrated', as
   assert.match(css, /\.ofp-layers-panel/);
   assert.match(css, /html\[data-theme="light"\].*ofp-library/);
   assert.match(page, /omni\.css\?v=20261228-menu-layer-r1/);
-  assert.match(launcher, /omni\.js\?v=20261227-framing/);
+  assert.match(launcher, /omni\.js\?v=20261229-zoom/);
   assert.match(worker, /overture-shell-v\d+/);
-  assert.match(worker, /front-panel\.js\?v=20261227-framing/);
+  assert.match(worker, /front-panel\.js\?v=20261229-zoom/);
   assert.match(worker, /graph\.js\?v=20261223-panel-r1/);
   assert.match(readme, /Front-end View/);
   assert.match(architecture, /OMNI front-panel studio/);

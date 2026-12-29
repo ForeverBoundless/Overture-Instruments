@@ -789,7 +789,7 @@ async function bootLauncher() {
 }
 
 if (isEditor) {
-  import('./omni.js?v=20261227-framing');
+  import('./omni.js?v=20261229-zoom');
 } else {
   void bootLauncher();
 }
