@@ -525,8 +525,8 @@ const EMULATOR_TOPBAR_INFO = {
     help: {
       summary: 'The TR-808 is a drum machine. Build a pattern on the step grid, shape each drum voice and set the tempo.',
       sections: [
-        ['Enter a pattern', 'Click a step to add or remove a hit, or Shift-click for an accented hit. The AC row accents a whole step. Turn on 32 STEPS to use BAR 2. COPY 1 → 2, CLEAR BAR and CLEAR ALL edit the pattern.'],
-        ['Shape the kit', 'Adjust each drum\'s level and voice controls. The instrument switch on some drums selects the alternate sound, such as a conga for a tom. Press ▶ or a lane name to audition it.'],
+        ['Enter a pattern', 'Pick a sound with the INSTRUMENT SELECT dial or its name plate, then press the 16 step keys. Shift-click for an accented hit; AC accents a whole step. The PATTERN CHART below shows every lane at once. Turn on 32 STEPS to use BAR 2. COPY 1 → 2, CLEAR BAR and CLEAR ALL edit the pattern.'],
+        ['Shape the kit', 'Adjust each drum\'s level and voice controls. The instrument switch on some drums selects the alternate sound, such as a conga for a tom. Press ▶, or a lane name in the pattern chart, to audition it.'],
         ['Transport', 'Power on the instrument first; browsers do not allow sound until you do. START or Space starts and stops, CONTINUE resumes, and Esc stops. TEMPO ranges from 40 to 300 BPM.'],
         ['Patterns and MIDI', 'Choose from the PRESET list. SAVE, RENAME, DELETE, EXPORT and IMPORT manage your own entries, which are kept in this browser. PANIC stops stuck notes. MIDI plays the General MIDI drum notes (high velocity adds accent), and MIDI Start, Stop, Continue and volume are recognised. MIDI clock does not set the tempo.']
       ]
