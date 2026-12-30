@@ -1,182 +1,215 @@
-.m400-shell { --pn-shell: #4a3027; --pn-shell-edge: #8c644b; --pn-section: #34231f; --pn-border: #8a6048; --pn-accent: #e8b26a; --pn-accent-glow: rgba(232,178,106,.45); --pn-display-bg: #1d0d0a; --pn-display-ink: #e6a658; }
-.m400-shell .pn-brand { align-items: center; }.m400-mark { color: #ead7b1; font: 700 15px/1 'DM Mono', monospace; letter-spacing: .18em; }
-.m400-top { grid-template-columns: 1.1fr 1.2fr 1.9fr 1.2fr; }.m400-shell .pn-section h2 { color: #e9bd7a; }
-.m400-tape-bay { min-height: 150px; display: flex; align-items: center; justify-content: space-around; padding: 18px 8px; border: 1px solid #735040; background: linear-gradient(145deg,#2c1b19,#171012); box-shadow: inset 0 0 25px #10090a; }
-.m400-reel { width: 72px; height: 72px; border: 7px solid #a4774d; border-radius: 50%; background: radial-gradient(circle,#24151a 0 7px,#b99264 8px 11px,#4a2d29 12px 23px,#c7a476 24px 29px,#29191a 30px); box-shadow: 0 0 0 3px #1a1012, 0 5px 12px #000; animation: m400-reel 3s linear infinite; }
-.m400-tape-window { display: grid; gap: 8px; text-align: center; color: #e5aa5e; font: 10px 'DM Mono',monospace; letter-spacing: .08em; }.m400-tape-window b { color: #8e6a58; font-size: 8px; }
-@keyframes m400-reel { to { transform: rotate(360deg); } }
-.m400-shell .pn-keybed { border-color: #9c7557; background: #d3c3a6; }.m400-shell .oi-key-white { background: linear-gradient(#fff9e9,#d4c3a6); }.m400-shell .oi-key-black { background: linear-gradient(#3d2524,#140d10); }
-@media (max-width: 1050px) { .m400-top { grid-template-columns: repeat(2,minmax(0,1fr)); } }.m400-shell .pn-footer { color: #c99f78; }
-.m400-shell {
-  background:
-    radial-gradient(circle at 18% 0%, rgba(232,178,106,.12), transparent 34rem),
-    linear-gradient(135deg, #211617, #0d0b10 72%);
+/* Mellotron M400: white lacquered cabinet, aluminium control plate left of the
+   keys, tall front down to the floor. The tray under the cabinet holds the
+   Overture extras (frame library, readout, memory). */
+body.m400-body {
+  --pn-accent: #e0a458; --pn-accent-glow: rgba(224,164,88,.45);
+  --pn-display-bg: #14100c; --pn-display-ink: #f0b866;
+  --m400-ink: #1d1d1b;
+  background: radial-gradient(ellipse at 50% 0%, #4a4642 0%, #24211f 45%, #121110 100%);
 }
-.m400-shell .pn-main { max-width: 1480px; }
-.m400-shell .pn-section {
-  border-color: rgba(232,178,106,.28);
-  box-shadow: 0 12px 30px rgba(0,0,0,.2), inset 0 1px rgba(255,235,197,.05);
-}
-.m400-shell .pn-section h2 { letter-spacing: .12em; text-transform: uppercase; }
-.m400-tape-bay { position: relative; overflow: hidden; }
-.m400-tape-bay::after {
-  content: 'MAGNETIC TAPE TRANSPORT / 35 NOTE RANGE';
-  position: absolute;
-  right: 12px;
-  bottom: 8px;
-  color: rgba(229,170,94,.48);
-  font: 8px 'DM Mono', monospace;
-  letter-spacing: .09em;
-}
-.m400-shell .pn-keybed { margin-top: 20px; box-shadow: 0 9px 24px #0008; }
-@media (max-width: 720px) {
-  .m400-top { grid-template-columns: 1fr; }
-  .m400-tape-bay { min-height: 124px; }
-  .m400-reel { width: 58px; height: 58px; }
-}
+.m400-page { min-width: 0; padding: clamp(6px, 1.6vw, 22px); justify-items: center; }
+.m400-instrument { width: min(100%, 1240px); min-width: 0; container-type: inline-size; }
 
-/* M400 visual pass: cabinet veneer, transport detail and a more deliberate
-   hierarchy for the three original controls and virtual tape library. */
-.m400-shell {
-  --pn-shell: #3b2925;
-  --pn-shell-edge: #9a7458;
-  --pn-section: #201719;
-  --pn-border: #765342;
-  --pn-accent: #e8b26a;
-  background:
-    radial-gradient(ellipse at 50% -20%, rgba(231,180,113,.14), transparent 45%),
-    linear-gradient(150deg,#271b1b,#0e0b0e 72%);
-  border-color: #87644d;
+/* ---------------- cabinet ---------------- */
+.m400-cabinet { position: relative; }
+.m400-lid, .m400-deck, .m400-front {
+  background-color: #ebe8df;
+  border-inline: 1px solid #b9b5aa;
 }
-.m400-shell .pn-header { min-height: 62px; align-items: center; }
-.m400-shell .pn-brand { gap: 15px; }
-.m400-mark {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  min-width: 148px;
-  min-height: 36px;
-  padding: 0 13px;
-  border: 1px solid rgba(227,192,143,.45);
-  color: #f0d5aa;
-  background: linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.18));
-  font: 800 17px/1 'DM Mono',monospace;
-  letter-spacing: .2em;
-  text-shadow: 0 1px 0 #24120e,0 0 12px rgba(232,178,106,.22);
+.m400-lid {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  height: clamp(62px, 14vh, 150px); margin-inline: 10px;
+  border-top: 1px solid #fffef8; border-radius: 9px 9px 0 0;
+  background: linear-gradient(180deg, #fbfaf5 0%, #f1eee6 40%, #e2ded4 100%);
+  box-shadow: inset 0 2px 0 #fff, 0 -1px 0 #0006;
 }
-.m400-shell .pn-model b { color: #f1d8b7; font-size: 18px; }
-.m400-shell .pn-model span { color: #b99b82; font-size: 8px; }
-.m400-top { grid-template-columns: minmax(185px,1fr) minmax(190px,1fr) minmax(220px,1.1fr) minmax(240px,1.35fr); align-items: stretch; }
-.m400-shell .pn-section { background: linear-gradient(155deg,rgba(75,49,43,.86),rgba(28,18,21,.98)); border-color: rgba(217,165,111,.3); }
-.m400-shell .pn-section h2 { color: #eac18e; border-bottom-color: rgba(232,178,106,.2); }
-.m400-shell .pn-select { min-width: 100%; }
-.m400-shell .pn-select select { min-height: 31px; color: #f2c98e; background: #170e10; border-color: #75503f; }
-.m400-monitor {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 9px;
-  padding: 10px 12px;
-  border: 1px solid rgba(219,164,104,.35);
-  border-radius: 5px;
-  background: linear-gradient(150deg,#2a1715,#110b0d);
-  box-shadow: inset 0 0 22px #080507,0 6px 18px #0004;
+.m400-lid::after { /* lid seam */
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+  background: linear-gradient(#8e8a80, #c9c5ba 60%, #fff);
 }
-.m400-monitor__eyebrow,.m400-monitor__track {
-  color: #a78367;
-  font: 8px 'DM Mono',monospace;
-  letter-spacing: .13em;
-}
-.m400-monitor__name {
-  color: #f2b967;
-  font: 700 14px 'DM Mono',monospace;
-  letter-spacing: .08em;
-  text-shadow: 0 0 9px rgba(242,185,103,.35);
-}
-.m400-transport {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 35px;
-  padding: 0 18px;
-  border: 1px solid #61402f;
-  background: linear-gradient(180deg,#1a1112,#0c080a);
-  overflow: hidden;
-}
-.m400-transport__tape {
-  position: absolute;
-  left: 27px; right: 27px; top: 50%;
-  height: 3px;
-  transform: translateY(-50%);
-  background: linear-gradient(90deg,#8d6042,#e4bd7b,#81533d);
-  box-shadow: 0 0 8px rgba(232,178,106,.35);
-}
-.m400-transport__head {
-  position: absolute; z-index: 2; left: 50%; top: 5px; bottom: 5px;
-  width: 7px; transform: translateX(-50%);
-  border: 1px solid #d0a56c; background: #4a3229;
-  box-shadow: 0 0 7px rgba(232,178,106,.3);
-}
-.m400-transport__roller {
-  position: relative; z-index: 3; width: 19px; height: 19px;
-  border: 4px solid #b68a5d; border-radius: 50%;
-  background: radial-gradient(circle,#211518 0 3px,#9b714c 4px 6px,#211518 7px);
-  box-shadow: 0 1px 4px #000;
-}
-.m400-transport__roller--right { border-color: #d1a36c; }
-.m400-shell .pn-keybed { background: linear-gradient(180deg,#33231f,#130e10); border-color: #80583e; }
-.m400-shell .pn-keybed .oi-keyboard { min-height: 112px; }
-.m400-shell .pn-footer { color: #b38b6c; }
-@media (max-width: 1100px) { .m400-top { grid-template-columns: repeat(2,minmax(0,1fr)); } }
-@media (max-width: 650px) {
-  .m400-top { grid-template-columns: 1fr; }
-  .m400-shell .pn-header-right { width: 100%; margin-left: 0; }
-  .m400-shell .pn-display { min-width: 0; flex: 1 1 180px; }
-  .m400-mark { min-width: 120px; font-size: 14px; }
-}
+.m400-badge { display: grid; justify-items: center; gap: 4px; color: var(--m400-ink); }
+.m400-badge strong { font: italic 700 clamp(30px, 4.6cqw, 58px)/1 Georgia, 'Times New Roman', serif; letter-spacing: -.02em; }
+.m400-badge span { font: 600 9px/1 'Inter Variable', Inter, sans-serif; letter-spacing: .55em; padding-left: .55em; color: #55524c; }
 
-/* Keep the complete instrument centred at every viewport width. The original
-   four-column minimums could force the top row wider than its shell. */
-.m400-page {
-  width: 100%;
-  min-width: 0;
-  padding: clamp(6px,1.2vw,16px);
-  justify-items: center;
+.m400-deck {
+  display: grid; grid-template-columns: clamp(232px, 23cqw, 282px) minmax(0, 1fr) clamp(14px, 2.6cqw, 34px);
+  align-items: stretch; padding: 12px 0 0 12px;
+  background: linear-gradient(180deg, #dcd8ce, #ece9e1 18px);
 }
-.m400-shell {
-  width: min(100%, 1420px);
-  max-width: 1420px;
-  min-width: 0;
-  margin-inline: auto;
+.m400-cheek { background: linear-gradient(90deg, #c9c5ba, #f4f2ea 35%, #e6e3da); }
+
+/* brushed aluminium control plate */
+.m400-plate {
+  display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr;
+  align-items: center; justify-items: center; gap: 4px 6px; margin-right: 12px; padding: 8px 6px 6px;
+  color: var(--m400-ink); border: 1px solid #77756f; border-radius: 3px;
+  background:
+    repeating-linear-gradient(180deg, #ffffff30 0 1px, #00000009 1px 2px, transparent 2px 3px),
+    linear-gradient(105deg, #b9bab6, #dddeda 40%, #c3c4c0 70%, #d2d3cf);
+  box-shadow: inset 0 1px #fff9, 0 2px 4px #0004;
 }
-.m400-shell .pn-header,
-.m400-shell .pn-rows,
-.m400-shell .pn-row,
-.m400-shell .pn-keybed { min-width: 0; }
-.m400-top {
-  grid-template-columns: repeat(4,minmax(0,1fr));
-  align-items: stretch;
+.m400-plate__label { font: 800 8px/1 'Inter Variable', Inter, sans-serif; letter-spacing: .14em; }
+.m400-plate__knobs { grid-column: 1 / -1; align-self: end; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+
+.m400-lamp { display: grid; justify-items: center; gap: 7px; }
+.m400-lamp i {
+  width: 18px; height: 18px; border-radius: 50%; border: 3px solid #6d6b66;
+  background: radial-gradient(circle at 35% 30%, #a2564c, #4c1712 70%);
 }
-.m400-top > * { min-width: 0; }
-.m400-shell .pn-keybed {
-  width: 100%;
-  grid-template-columns: minmax(0,1fr);
-  padding: 12px;
-  margin-inline: auto;
+.m400-lamp i.is-lit { background: radial-gradient(circle at 35% 30%, #ffd1c4, #ff3b22 45%, #a80f00); box-shadow: 0 0 10px 2px #ff452b99; }
+
+.m400-selector { display: grid; justify-items: center; gap: 2px; }
+.m400-selector__dial { position: relative; width: 92px; height: 56px; }
+.m400-selector__knob {
+  position: absolute; left: 50%; top: 22px; width: 34px; height: 34px; margin-left: -17px; padding: 0;
+  border: 3px solid #0c0c0c; border-radius: 50%; cursor: pointer;
+  background: radial-gradient(circle at 36% 30%, #55555a, #1b1b1d 60%, #0a0a0b);
+  box-shadow: 0 3px 4px #0007;
+  transition: transform .14s ease-out;
 }
-.m400-shell .pn-keybed .oi-keyboard {
-  width: 100%;
-  height: clamp(104px,13vw,154px);
-  min-height: 104px;
+.m400-selector__knob i { position: absolute; left: 50%; top: 2px; width: 3px; height: 13px; margin-left: -1.5px; border-radius: 2px; background: #f4f3ee; }
+.m400-selector__dial[data-track="0"] .m400-selector__knob { transform: rotate(-58deg); }
+.m400-selector__dial[data-track="2"] .m400-selector__knob { transform: rotate(58deg); }
+.m400-selector__stop {
+  position: absolute; width: 22px; height: 20px; padding: 0; border: 0; border-radius: 3px; cursor: pointer;
+  background: transparent; color: var(--m400-ink); font: 800 11px/20px 'Inter Variable', Inter, sans-serif;
 }
-@media (max-width: 1120px) {
-  .m400-top { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.m400-selector__stop[aria-checked="true"] { background: var(--m400-ink); color: #f4f3ee; }
+.m400-selector__stop--0 { left: 0; top: 14px; }
+.m400-selector__stop--1 { left: 35px; top: 0; }
+.m400-selector__stop--2 { right: 0; top: 14px; }
+
+.m400-dial { position: relative; display: grid; justify-items: center; width: 100%; max-width: 84px; aspect-ratio: 1; }
+.m400-dial > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.m400-dial > svg line { stroke: #2a2a28; stroke-width: 1.3; }
+.m400-dial > svg text { fill: var(--m400-ink); font: 700 9px 'Inter Variable', Inter, sans-serif; text-anchor: middle; }
+.m400-dial .oi-knob { position: absolute; left: 50%; top: 50%; width: 56%; min-width: 0; padding: 0; transform: translate(-50%, -50%); border-radius: 50%; }
+.m400-dial .oi-knob-svg { width: 100%; height: auto; aspect-ratio: 1; }
+.m400-dial .oi-knob-led, .m400-dial .oi-knob-ring-track { display: none; }
+.m400-dial .oi-knob-body, .m400-dial .oi-knob:hover .oi-knob-body, .m400-dial .oi-knob-dragging .oi-knob-body { stroke: #0b0b0c; stroke-width: 4; }
+.m400-dial .oi-knob-flute { stroke: #77777d; stroke-width: 1; }
+.m400-dial .oi-knob-pointer { stroke-width: 4.5; filter: none; }
+.m400-dial .oi-knob-cap { r: 11px; fill: #c9cac6; stroke: #8b8c88; stroke-width: 1.5; }
+.m400-dial .oi-knob-label { position: absolute; top: calc(100% + 9px); max-width: none; color: var(--m400-ink); font-size: 8px; font-weight: 800; letter-spacing: .12em; white-space: nowrap; }
+.m400-dial .oi-knob:focus-visible { outline: 2px solid #9a5b13; outline-offset: 6px; }
+
+/* keyboard set into the cabinet */
+.m400-keywell { min-width: 0; }
+.m400-keywell .pn-keybed, .m400-keywell .pn-keybed.pn-keybed--nowheels {
+  margin: 0; padding: 7px 3px 0; border: 0; border-radius: 3px 3px 0 0;
+  background: linear-gradient(#0a0a09, #1b1a18 60%, #2b2926);
+  box-shadow: inset 0 3px 6px #000, 0 0 0 1px #8d897f;
 }
-@media (max-width: 650px) {
-  .m400-page { padding: 6px; }
-  .m400-top { grid-template-columns: minmax(0,1fr); }
-  .m400-shell { padding: 8px; }
-  .m400-shell .pn-keybed { padding: 7px; }
+.m400-keywell .pn-keybed > div { min-width: 0; }
+.m400-keywell .oi-keyboard { width: 100%; height: clamp(112px, 14.6cqw, 180px); }
+.m400-keywell .oi-key-white {
+  padding-bottom: 8px; border: 0; border-inline: 1px solid #6f6a5d; border-radius: 0 0 2px 2px;
+  background: linear-gradient(180deg, #d8d4c6 0, #f7f4e8 9px, #fbf9ef 100%);
+  box-shadow: inset 0 -7px 0 #ddd8c8, inset 0 -8px 0 #fff, 0 3px 2px #0008;
+}
+.m400-keywell .oi-key-black {
+  height: 61%; border-radius: 0 0 2px 2px;
+  background: linear-gradient(90deg, #050505, #2c2b29 30%, #1a1918 70%, #050505);
+  box-shadow: inset 0 -8px 0 #3f3d39, 2px 4px 4px #0009;
+}
+.m400-keywell .oi-key-white.active { background: linear-gradient(180deg, #b7b09b, #e6dcc0); box-shadow: inset 0 -3px 0 #c4bba0, inset 0 6px 6px #0004; }
+.m400-keywell .oi-key-black.active { background: #3a3732; box-shadow: inset 0 -3px 0 #6a655a, inset 0 6px 6px #000a; }
+.m400-keywell .oi-key-label { font-size: 8px; color: #9b9583; }
+
+/* front of the cabinet, below the keyboard */
+.m400-front {
+  position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
+  height: clamp(52px, 11vh, 120px); padding: 0 22px 12px;
+  border-bottom: 2px solid #9d998f; border-radius: 0 0 4px 4px;
+  background: linear-gradient(180deg, #fdfcf8 0, #efece4 5px, #e8e5dc 70%, #d6d2c8);
+  box-shadow: 0 16px 26px #0009;
+}
+.m400-front::before { /* key slip */
+  content: ''; position: absolute; left: 0; right: 0; top: 12px; height: 1px; background: #bdb9ae; box-shadow: 0 1px #fff;
+}
+.m400-jack { display: flex; align-items: center; gap: 8px; color: #55524c; font: 700 7px 'Inter Variable', Inter, sans-serif; letter-spacing: .14em; }
+.m400-jack i { width: 16px; height: 16px; border-radius: 50%; border: 4px solid #a9aaa6; background: #060606; box-shadow: 0 1px 2px #0006; }
+.m400-maker { color: #55524c; font: 700 8px 'Inter Variable', Inter, sans-serif; letter-spacing: .24em; text-align: right; }
+.m400-feet { display: flex; justify-content: space-between; margin: 0 46px; }
+.m400-feet i { width: 52px; height: 11px; border-radius: 0 0 8px 8px; background: linear-gradient(#3b3a37, #0b0b0a); box-shadow: 0 5px 8px #000a; }
+
+/* ---------------- tape frame tray ---------------- */
+.m400-tray { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr); gap: 10px; margin-top: 16px; }
+.m400-card {
+  display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 10px 12px;
+  border: 1px solid #ffffff1c; border-radius: 8px; background: linear-gradient(#2b2825, #1c1a18);
+}
+.m400-card h2 { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0; color: #e9e5da; font-size: 10px; letter-spacing: .16em; }
+.m400-card h2 > span { color: #a39d91; font-size: 8px; font-weight: 600; letter-spacing: .1em; text-align: right; }
+.m400-card h2 > .pn-midi { font: 9px var(--font-mono); letter-spacing: 0; }
+.m400-card h2 > .pn-midi.is-on { color: #82e6a8; }
+.m400-card .pn-select { font-size: 8px; color: #a39d91; }
+.m400-card .pn-select select { width: 100%; min-width: 0; height: 28px; font-size: 11px; border-color: #5b554c; }
+
+.m400-stations { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.m400-stations button {
+  display: grid; align-content: start; justify-items: center; gap: 3px; width: 100%; height: 100%; padding: 5px 3px;
+  color: #c9c3b5; border: 1px solid #4a453e; border-radius: 3px; background: #151311; cursor: pointer;
+  font: 600 9px/1.25 'Inter Variable', Inter, sans-serif;
+}
+.m400-stations b { font-size: 11px; }
+.m400-stations button.is-selected { color: #1d1a14; border-color: #fff4d8; background: #eadfc3; }
+
+.m400-card .pn-display { min-width: 0; width: 100%; white-space: pre-wrap; }
+.m400-tape { position: relative; display: grid; grid-template-rows: repeat(3, 15px); gap: 2px; padding: 3px 0; background: #3a2417; border-radius: 2px; }
+.m400-tape span { padding-left: 8px; color: #c8a584; background: #5a3924; font: 700 9px/15px var(--font-mono); }
+.m400-tape i { /* playback head, moved across the tape by the selector */
+  position: absolute; left: 50%; width: 34px; height: 19px; margin-left: -17px; border: 2px solid #e8e9e5; border-radius: 3px;
+  background: linear-gradient(90deg, #8b8d89, #d7d8d4 50%, #8b8d89); box-shadow: 0 0 8px #f0b86688; transition: top .18s ease-out;
+}
+.m400-tape[data-track="0"] i { top: 35px; }
+.m400-tape[data-track="1"] i { top: 18px; }
+.m400-tape[data-track="2"] i { top: 1px; }
+.m400-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.m400-card--memory { position: relative; }
+.m400-card--memory .pn-body { gap: 7px; }
+.m400-card--memory .pn-body > .pn-select { width: 100%; }
+.m400-card--memory .pn-button { min-height: 26px; }
+.m400-instrument .pn-footer { margin-top: 12px; color: #a39d91; line-height: 1.7; }
+
+/* ---------------- smaller screens ---------------- */
+/* Too narrow for the plate to sit beside 47 keys: it moves above them. */
+@container (max-width: 859px) {
+  .m400-deck { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 10px 8px 0; }
+  .m400-cheek { display: none; }
+  .m400-plate { grid-template-columns: auto auto minmax(0, 1fr); grid-template-rows: auto; margin: 0; padding: 8px 10px 22px; }
+  .m400-plate__knobs { grid-column: auto; align-self: center; justify-items: center; }
+  .m400-keywell .oi-keyboard { height: clamp(96px, 18cqw, 150px); }
+  .m400-tray { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .m400-card--memory { grid-column: 1 / -1; }
+}
+@container (max-width: 520px) {
+  .m400-lid { height: 62px; margin-inline: 6px; }
+  .m400-deck { padding-inline: 4px; }
+  .m400-plate { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; gap: 8px; }
+  .m400-plate__knobs { grid-column: 1 / -1; }
+  .m400-keywell .pn-keybed, .m400-keywell .pn-keybed.pn-keybed--nowheels { padding-inline: 1px; }
+  .m400-keywell .oi-key-white { border-inline-width: .5px; }
+  .m400-keywell .oi-key-label { font-size: 6px; }
+  .m400-dial { max-width: 70px; }
+  .m400-front { height: 56px; padding-inline: 12px; }
+  .m400-maker { letter-spacing: .1em; font-size: 7px; }
+  .m400-feet { margin-inline: 24px; }
+  .m400-tray { grid-template-columns: minmax(0, 1fr); }
+}
+/* Short landscape screens: trim the lid and front so the keys stay in view. */
+@media (max-height: 560px) {
+  .m400-lid { height: 44px; }
+  .m400-badge strong { font-size: 26px; }
+  .m400-badge span { display: none; }
+  .m400-front { height: 32px; padding-bottom: 6px; }
+  .m400-front::before { top: 6px; }
+  .m400-deck { padding-top: 6px; gap: 6px; }
+  .m400-plate { padding-top: 3px; padding-bottom: 17px; }
+  .m400-dial { max-width: 62px; }
+  .m400-keywell .oi-keyboard { height: 108px; }
+}
+/* Keep the MIDI MAP tab off the top keys on portrait phones. */
+@media (max-width: 520px) {
+  body.m400-body .oi-midi-tab { top: auto; bottom: 10px; transform: none; }
 }
