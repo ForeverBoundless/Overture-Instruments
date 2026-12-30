@@ -55,21 +55,14 @@ class EightVoiceApp {
     footer(cabinet, 'EIGHT VOICE · 8 INDEPENDENT SEMs · 49 KEYS · STATE VARIABLE FILTER · ESC PANIC');
     this.fit(root);
   }
-  // The panel is drawn at its true proportions and scaled as one piece so the whole
-  // instrument, keyboard included, fits inside the window.
+  // The panel is drawn at its true proportions and scaled as one piece so its wooden
+  // ends meet the left and right edges of the window; the page scrolls vertically.
   fit(root) {
-    const resize = () => {
-      this.shell.style.zoom = '1';
-      const box = this.shell.getBoundingClientRect();
-      const top = box.top + window.scrollY;
-      const zoom = Math.min(1, (root.clientWidth - 40) / 1520, (window.innerHeight - top - 20) / box.height);
-      this.shell.style.zoom = String(Math.max(.35, zoom));
-    };
+    const resize = () => { this.shell.style.zoom = String(Math.max(.35, root.clientWidth / 1520)); };
     window.addEventListener('resize', resize);
-    // Also refit once the keyboard, fonts and shared top bar have taken their space.
-    window.addEventListener('load', resize);
-    new ResizeObserver(() => requestAnimationFrame(resize)).observe(document.body);
-    requestAnimationFrame(resize);
+    // The root narrows when a vertical scrollbar appears, without a window resize.
+    new ResizeObserver(() => requestAnimationFrame(resize)).observe(root);
+    resize();
   }
   /** Rotary or lever switch drawn over a real <select>, which stays the source of truth. */
   switchControl(parent, label, options, value, onChange, caption) {

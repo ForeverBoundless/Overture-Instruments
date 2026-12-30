@@ -2,7 +2,8 @@
    modules, the black Polyphonic Synthesizer Programmer and a 49-key bed.
    Drawn at a fixed 1520px width; the page scales the whole instrument. */
 body.eight-body { background: radial-gradient(ellipse at 50% 0, #3a352f, #0e0d0c 65%); }
-.eight-page { display: block; padding: 8px; }
+#oberheim-eight-voice-root { width: 100%; margin: 0; padding: 0; }
+.eight-page { display: block; min-height: 0; padding: 0; }
 .eight-shell.pn-shell {
   --cream: #e9e3d0; --ink: #171614; --legend: #e8e5dc;
   --pn-accent: #ff4a36; --pn-accent-glow: rgba(255,74,54,.5); --pn-display-bg: #170403; --pn-display-ink: #ff6a52; --pn-muted: #b9b6ae;
