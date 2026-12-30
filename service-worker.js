@@ -1,4 +1,4 @@
-const CACHE = 'overture-shell-v227';
+const CACHE = 'overture-shell-v228';
 const APP_SHELL = [
   '/css/omni-ocean.css?v=20261224-r1',
   '/js/omni-ocean.js?v=20261224-r2',
@@ -89,7 +89,7 @@ const APP_SHELL = [
   '/css/power-screens.css?v=20261119-emulator-power-r3',
   '/css/nord-c2d.css?v=20261221-faceplate-r3',
   '/css/oberheim-eight-voice.css',
-  '/css/oberheim-eight-voice.css?v=20261104-ivory',
+  '/css/oberheim-eight-voice.css?v=20261230-hardware',
   '/css/omni.css',
   '/css/omni.css?v=20261103-chord-sliders-32',
   '/css/omni.css?v=20261104-boot-centering',

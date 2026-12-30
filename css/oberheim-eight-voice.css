@@ -1,173 +1,144 @@
-.eight-shell { --pn-shell: #202a31; --pn-shell-edge: #64737a; --pn-section: #11191e; --pn-border: #3e535b; --pn-accent: #8be8d1; --pn-accent-glow: rgba(139,232,209,.42); --pn-display-bg: #061614; --pn-display-ink: #8be8d1; }
-.eight-shell .pn-brand img { width: 108px; height: 22px; object-fit: contain; }.eight-shell .pn-model b { color: #e3f2ed; }.eight-shell .pn-section h2 { color: #9ad6c9; }
-.eight-global { grid-template-columns: 1.4fr 1.7fr 1.5fr; }.eight-voice-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; }.eight-voice-grid .pn-section { min-width: 0; }.eight-voice-grid .pn-section h2 { font-size: 10px; }.eight-voice-grid .pn-knobs { gap: 4px; }.eight-voice-grid .pn-knob { transform: scale(.88); transform-origin: top center; margin-inline: -3px; }
-.eight-shell .pn-keybed { border-color: #5c7e7b; background: #d8ded8; }.eight-shell .oi-key-white { background: linear-gradient(#f7f8ed,#b9c6be); }.eight-shell .oi-key-black { background: linear-gradient(#26353a,#0c1317); }
-@media (max-width: 1100px) { .eight-global { grid-template-columns: repeat(2,minmax(0,1fr)); }.eight-voice-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
-@media (max-width: 650px) { .eight-global,.eight-voice-grid { grid-template-columns: 1fr; } }
-.eight-shell {
+/* Oberheim Eight Voice: walnut-ended case, two output mixers, eight cream SEM
+   modules, the black Polyphonic Synthesizer Programmer and a 49-key bed.
+   Drawn at a fixed 1520px width; the page scales the whole instrument. */
+body.eight-body { background: radial-gradient(ellipse at 50% 0, #3a352f, #0e0d0c 65%); }
+.eight-page { display: block; padding: 8px; }
+.eight-shell.pn-shell {
+  --cream: #e9e3d0; --ink: #171614; --legend: #e8e5dc;
+  --pn-accent: #ff4a36; --pn-accent-glow: rgba(255,74,54,.5); --pn-display-bg: #170403; --pn-display-ink: #ff6a52; --pn-muted: #b9b6ae;
+  width: 1520px; margin: 0 auto; padding: 0 38px; position: relative; border: 0; border-radius: 16px 16px 8px 8px;
   background:
-    radial-gradient(circle at 82% 4%, rgba(139,232,209,.1), transparent 30rem),
-    linear-gradient(135deg, #18232a, #080e13 76%);
+    repeating-linear-gradient(92deg, transparent 0 7px, rgba(20,8,2,.28) 8px 9px, transparent 11px 19px, rgba(255,190,120,.09) 21px 23px),
+    linear-gradient(90deg, #4a2812, #7b4a24 2%, #3d200e 2.6%, #3d200e 97.4%, #7b4a24 98%, #4a2812);
+  box-shadow: 0 34px 70px #000c, inset 0 2px #ffffff30, inset 0 -5px #0006;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
-.eight-shell .pn-main { max-width: 1520px; }
-.eight-shell .pn-section {
-  border-color: rgba(139,232,209,.25);
-  box-shadow: 0 12px 30px rgba(0,0,0,.22), inset 0 1px rgba(214,255,247,.05);
-}
-.eight-shell .pn-section h2 { letter-spacing: .12em; text-transform: uppercase; }
-.eight-global { align-items: stretch; }
-.eight-voice-grid .pn-section { min-height: 190px; }
-.eight-voice-grid .pn-knob { transform: scale(.94); }
-.eight-shell .pn-keybed { margin-top: 20px; box-shadow: 0 9px 24px #0008; }
-@media (max-width: 650px) {
-  .eight-voice-grid .pn-section { min-height: 0; }
-  .eight-voice-grid .pn-knob { transform: none; }
-}
+.eight-cabinet { padding: 12px 12px 6px; background: #121211; box-shadow: 0 0 0 2px #000, inset 0 1px #fff2; }
 
-/* Refined Eight Voice panel: eight distinct SEM strips, with enough room for
-   the individual oscillator, filter, pan and tuning controls. */
-.eight-shell .pn-header { align-items: center; min-height: 58px; }
-.eight-shell .pn-brand img { width: 116px; height: 26px; object-fit: contain; }
-.eight-shell .pn-model b { font-size: 18px; letter-spacing: .16em; }
-.eight-shell .pn-model span { font-size: 8px; }
-.eight-shell .pn-display { min-width: 225px; }
-.eight-global { grid-template-columns: minmax(260px,1.15fr) minmax(260px,1.25fr) minmax(320px,1.55fr); }
-.eight-global .pn-section { min-height: 168px; }
-.eight-global .pn-body { align-content: flex-start; }
-.eight-global .pn-select { min-width: 122px; }
-.eight-voice-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 9px; }
-.eight-voice-grid .pn-section { min-height: 0; padding: 10px; }
-.eight-voice-grid .pn-section h2 { display: flex; align-items: baseline; justify-content: space-between; font-size: 10px; }
-.eight-voice-grid .pn-section h2 span { font-size: 7px; }
-.eight-voice-grid .pn-knobs { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); justify-items: center; gap: 9px 3px; }
-.eight-voice-grid .pn-knob { transform: none; margin: 0; min-width: 0; }
-.eight-voice-grid .pn-knob .oi-knob-label { max-width: 66px; font-size: 6px; }
-.eight-shell .pn-section { background: linear-gradient(150deg, rgba(34,50,57,.95), rgba(12,19,24,.98)); }
-.eight-shell .pn-section h2 { border-bottom-color: rgba(139,232,209,.18); }
-.eight-shell .pn-select select { border-color: #45636a; background: #071419; }
-.eight-shell .pn-footer { padding-top: 5px; border-top: 1px solid rgba(139,232,209,.12); }
-@media (max-width: 1180px) {
-  .eight-global { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .eight-voice-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
-}
-@media (max-width: 680px) {
-  .eight-global,.eight-voice-grid { grid-template-columns: 1fr; }
-  .eight-voice-grid .pn-knobs { grid-template-columns: repeat(3,minmax(0,1fr)); }
-  .eight-shell .pn-header-right { width: 100%; margin-left: 0; }
-  .eight-shell .pn-display { min-width: 0; flex: 1 1 180px; }
-}
+/* ---------- Top deck ---------- */
+.eight-deck { display: grid; grid-template-columns: 196px repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, auto); gap: 6px; }
+.eight-mixer { grid-column: 1; display: flex; flex-direction: column; padding: 8px 8px 4px; border-radius: 3px; background: linear-gradient(#232321, #151514); box-shadow: inset 0 0 0 1px #000, inset 0 1px #fff2; color: var(--legend); }
+.eight-mixer-0 { grid-row: 1; }
+.eight-mixer-1 { grid-row: 2; }
+.eight-mixer-title { padding-bottom: 4px; border-bottom: 2px solid var(--legend); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-align: center; }
+.eight-channel { flex: 1; display: grid; grid-template-columns: 34px 1fr 1fr; align-items: center; justify-items: center; border-bottom: 1px solid #ffffff2e; }
+.eight-channel:last-child { border-bottom: 0; }
+.eight-channel b { font-size: 17px; }
+.eight-channel-head { flex: none; padding: 5px 0 1px; border: 0; font-size: 8px; font-weight: 700; letter-spacing: .1em; }
+.eight-channel .oi-knob-label { display: none; }
 
-.eight-voice-grid .pn-select { min-width: 0; flex: 1 1 86px; }
-.eight-voice-grid .pn-select select { width: 100%; min-width: 0; }
-.eight-voice-grid .pn-body > .pn-select { min-width: 88px; }
-@media (max-width: 680px) {
-  .eight-voice-grid .pn-body > .pn-select { flex: 1 1 30%; }
+/* ---------- SEM faceplates ---------- */
+.eight-shell .eight-sem.pn-section {
+  margin: 0; min-width: 0; padding: 6px 7px 5px; border: 0; border-radius: 3px; color: var(--ink);
+  background: radial-gradient(circle at 6px 6px, #555 0 2px, #222 3px, transparent 3.5px),
+    radial-gradient(circle at calc(100% - 6px) 6px, #555 0 2px, #222 3px, transparent 3.5px),
+    radial-gradient(circle at 6px calc(100% - 6px), #555 0 2px, #222 3px, transparent 3.5px),
+    radial-gradient(circle at calc(100% - 6px) calc(100% - 6px), #555 0 2px, #222 3px, transparent 3.5px),
+    linear-gradient(165deg, #f1ecdb, var(--cream) 45%, #ded7c2);
+  box-shadow: inset 0 0 0 1px #0009, inset 0 2px #fff9;
 }
+.eight-shell .eight-sem h2 { display: block; margin: 0 0 4px; padding: 0 0 2px; border: 0; color: var(--ink); font-size: 10px; font-weight: 700; letter-spacing: .2em; text-align: center; }
+.eight-shell .eight-sem h2 span { display: none; }
+.eight-shell .eight-sem .pn-body { display: grid; grid-template-columns: 1fr 1.16fr; grid-template-areas: "vco1 vcf" "vco2 vcf" "plate plate"; gap: 0; align-items: stretch; border: 2px solid var(--ink); }
+.eight-block { min-width: 0; padding: 3px 2px; }
+.eight-block h3 { margin: 0 0 2px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-align: center; }
+.eight-vco1 { grid-area: vco1; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+.eight-vco2 { grid-area: vco2; border-right: 2px solid var(--ink); }
+.eight-vcf { grid-area: vcf; }
+.eight-vco1 .eight-block-body, .eight-vco2 .eight-block-body { display: flex; align-items: center; justify-content: space-around; }
+.eight-vcf .eight-block-body { display: grid; grid-template-columns: 1fr 1fr; justify-items: center; align-items: center; row-gap: 8px; padding-top: 6px; }
+.eight-vcf .eight-switch { grid-column: 1 / -1; }
+.eight-plate { grid-area: plate; display: flex; align-items: center; gap: 8px; padding: 2px 8px; border-top: 2px solid var(--ink); }
+.eight-nameplate { flex: 1; display: grid; justify-items: center; gap: 2px; }
+.eight-nameplate img { width: 118px; mix-blend-mode: multiply; }
+.eight-nameplate span { font-size: 7px; font-weight: 700; letter-spacing: .12em; }
 
-/* Original Eight Voice finish: ivory SEM faceplates in a black road case.
-   Colour reference: photographs of the original instrument show pale panels,
-   black knobs/markings and a dark enclosure, not a teal control surface. */
-.eight-body {
-  background:
-    radial-gradient(ellipse at 50% -14%,#3a3832 0%,#1d1c19 44%,#0b0b0a 100%);
-}
-.eight-shell {
-  --pn-shell: #1d1c19;
-  --pn-shell-edge: #050505;
-  --pn-section: #e8e2d5;
-  --pn-border: #a69d8c;
-  --pn-ink: #27251f;
-  --pn-muted: #6d675c;
-  --pn-accent: #b96c3e;
-  --pn-accent-glow: rgba(185,108,62,.3);
-  --pn-display-bg: #171714;
-  --pn-display-ink: #e7b86d;
-  background:
-    linear-gradient(180deg,#292824 0%,#1b1a17 42%,#11110f 100%);
-  border-color: #090909;
-  box-shadow: 0 30px 80px #000b,inset 0 1px rgba(255,255,255,.12),inset 0 -2px #000;
-}
-.eight-shell .pn-header {
-  border-bottom-color: rgba(255,255,255,.13);
-}
-.eight-shell .pn-model b { color: #f0ece2; }
-.eight-shell .pn-model span { color: #b7afa0; }
-.eight-shell .pn-section {
-  color: #29271f;
-  border-color: #a9a08f;
-  background: linear-gradient(145deg,#f2ede2 0%,#e5dfd1 64%,#d8d0c0 100%);
-  box-shadow: inset 0 1px rgba(255,255,255,.88),inset 0 -1px rgba(74,64,49,.14),0 4px 10px rgba(0,0,0,.12);
-}
-.eight-shell .pn-section h2 {
-  color: #3c3931;
-  border-bottom-color: rgba(65,58,47,.2);
-}
-.eight-shell .pn-section h2 span { color: #777062; }
-.eight-shell .pn-knob .oi-knob-label {
-  color: #514c42;
-}
-.eight-shell .pn-select {
-  color: #575144;
-}
-.eight-shell .pn-select select {
-  color: #27251f;
-  border-color: #a49a88;
-  background: linear-gradient(180deg,#fbf8ef,#ded7c8);
-  box-shadow: inset 0 1px #fff;
-}
-.eight-shell .pn-button {
-  color: #e9e4d9;
-  border-color: #090909;
-  background: linear-gradient(#393833,#171715);
-}
-.eight-shell .pn-button.lit {
-  color: #21160e;
-  border-color: #bd7d51;
-  background: linear-gradient(#e9bc8b,#c78352);
-  box-shadow: 0 0 9px rgba(185,108,62,.24),inset 0 1px #fff8;
-}
-.eight-shell .pn-display {
-  border-color: #080807;
-  background: linear-gradient(180deg,#201d18,#0d0d0b);
-  color: #efc27d;
-  text-shadow: 0 0 7px rgba(239,194,125,.3);
-}
-.eight-shell .pn-display small { color: #ad8e61; }
-.eight-shell .pn-midi { color: #c0b8a8; }
-.eight-shell .pn-midi.is-on { color: #a7d5aa; }
-.eight-shell .pn-keybed {
-  border-color: #080807;
-  background: linear-gradient(180deg,#292824,#0b0b0a);
-  box-shadow: inset 0 1px rgba(255,255,255,.12),0 9px 24px #0008;
-}
-.eight-shell .pn-keybed .oi-keyboard { background: #171614; }
-.eight-shell .oi-key-white {
-  background: linear-gradient(100deg,#cfc8b9 0%,#f8f5eb 9%,#f0ede3 58%,#d4cdbc 100%);
-}
-.eight-shell .oi-key-black {
-  background: linear-gradient(100deg,#090909 0%,#292824 48%,#050505 100%);
-}
-.eight-shell .pn-footer {
-  color: #aaa292;
-  border-top-color: rgba(255,255,255,.12);
-}
-.eight-voice-grid .pn-section {
-  background: linear-gradient(145deg,#f4efe4,#ded7c8);
-}
-.eight-voice-grid .pn-section h2 {
-  color: #29271f;
-  border-bottom-color: rgba(58,51,42,.22);
-}
-.eight-voice-grid .pn-body > .pn-select {
-  color: #595346;
-}
-.eight-voice-grid .pn-body > .pn-select select {
-  border-color: #aaa18f;
-  color: #29271f;
-  background: linear-gradient(#fcf9f0,#ded7c8);
-}
-.eight-shell .pn-power > div {
-  border-color: rgba(235,229,216,.26);
-  background: linear-gradient(145deg,#33322d,#121210);
-}
-.eight-shell .pn-power small { color: #d49a6c; }
+/* ---------- Knobs: black skirted knobs over a printed scale ---------- */
+.eight-shell .oi-knob { min-width: 0; padding: 0; gap: 1px; }
+.eight-shell .oi-knob-label { max-width: none; white-space: nowrap; color: var(--legend); font-family: inherit; font-size: 8.5px; font-weight: 700; letter-spacing: .05em; }
+.eight-shell .eight-sem .oi-knob-label { color: var(--ink); }
+.eight-shell .oi-knob-led { display: none; }
+.eight-shell .oi-knob-ring-track { stroke: var(--legend); stroke-width: 8; stroke-linecap: butt; stroke-dasharray: 1.8 18.47; }
+.eight-shell .eight-sem .oi-knob-ring-track { stroke: var(--ink); }
+.eight-shell .oi-knob-body { r: 34px; fill: #161616; stroke: #000; stroke-width: 3; }
+.eight-shell .oi-knob-flute { display: none; }
+.eight-shell .oi-knob-cap { r: 19px; fill: #2b2b2a; stroke: #6a6a66; stroke-width: 1.5; }
+.eight-shell .oi-knob-pointer { stroke: #fff; stroke-width: 5; }
+.eight-shell .oi-knob-pointer-dot { display: none; }
+.eight-shell .oi-knob-pointer-group { filter: none; }
+.eight-shell .oi-knob:focus-visible { outline: 2px solid var(--pn-accent); }
+
+/* ---------- Lever and rotary switches ---------- */
+.eight-switch { display: grid; justify-items: center; gap: 1px; color: var(--legend); }
+.eight-sem .eight-switch { color: var(--ink); }
+.eight-switch > .pn-select { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+.eight-switch-face { position: relative; }
+.eight-switch button { padding: 0; border: 0; background: none; color: inherit; font-family: inherit; cursor: pointer; }
+.eight-switch button:focus-visible { outline: 2px solid var(--pn-accent); }
+.eight-mark { font-size: 8px; font-weight: 700; line-height: 10px; opacity: .55; }
+.eight-mark.is-on { opacity: 1; }
+.eight-caption { font-size: 8.5px; font-weight: 700; letter-spacing: .05em; }
+.eight-lever .eight-switch-face { width: 40px; display: grid; justify-items: center; }
+.eight-lever .eight-mark-0 { order: -1; }
+.eight-switch.eight-lever .eight-switch-handle { width: 20px; height: 28px; position: relative; border-radius: 50%; background: radial-gradient(circle, #111 0 5px, #c9c9c4 6px 8px, #6d6d69 9px 10px, transparent 10.5px); }
+.eight-lever .eight-switch-handle i { position: absolute; left: 7px; top: 1px; width: 6px; height: 15px; border-radius: 3px; background: linear-gradient(90deg, #777, #fafafa 45%, #888); box-shadow: 0 2px 3px #0008; }
+.eight-lever[data-position="1"] .eight-switch-handle i { top: 12px; }
+.eight-rotary .eight-switch-face { width: 96px; height: 50px; }
+.eight-switch.eight-rotary .eight-switch-handle { position: absolute; left: 31px; top: 14px; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #4a4a48, #111 70%); box-shadow: 0 3px 4px #0008; transform: rotate(-105deg); }
+.eight-rotary .eight-switch-handle i { position: absolute; left: 15.5px; top: 2px; width: 3px; height: 14px; background: #fff; }
+.eight-rotary[data-position="1"] .eight-switch-handle { transform: rotate(-35deg); }
+.eight-rotary[data-position="2"] .eight-switch-handle { transform: rotate(35deg); }
+.eight-rotary[data-position="3"] .eight-switch-handle { transform: rotate(105deg); }
+.eight-rotary .eight-mark { position: absolute; width: 20px; }
+.eight-rotary .eight-mark-0 { left: 6px; top: 29px; }
+.eight-rotary .eight-mark-1 { left: 16px; top: 3px; }
+.eight-rotary .eight-mark-2 { right: 16px; top: 3px; }
+.eight-rotary .eight-mark-3 { right: 6px; top: 29px; }
+
+/* ---------- Programmer ---------- */
+.eight-programmer { margin-top: 10px; padding: 10px 14px; border-radius: 3px; color: var(--legend); background: linear-gradient(#242422, #141413); box-shadow: inset 0 0 0 1px #000, inset 0 1px #fff3; }
+.eight-programmer-top { display: grid; grid-template-columns: 310px 320px minmax(0, 1fr); gap: 20px; align-items: center; padding-bottom: 9px; border-bottom: 2px solid var(--legend); }
+.eight-brand { display: grid; justify-items: start; gap: 3px; }
+.eight-brand img { width: 214px; filter: invert(1) grayscale(1); mix-blend-mode: screen; }
+.eight-brand b { font-size: 25px; letter-spacing: .2em; line-height: 1; }
+.eight-brand span { font-size: 9px; font-weight: 700; letter-spacing: .14em; }
+.eight-readout { display: grid; gap: 4px; justify-items: stretch; min-width: 0; }
+.eight-shell .pn-display { min-width: 0; height: 46px; overflow: hidden; border: 3px solid #050505; border-radius: 3px; }
+.eight-shell .pn-midi { font-size: 9px; text-align: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.eight-memory { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; }
+.eight-program-keys { display: grid; grid-template-columns: repeat(4, 36px); gap: 5px 8px; }
+.eight-program-key { display: grid; justify-items: center; gap: 4px; height: 36px; padding: 4px 0 2px; border: 1px solid #000; border-radius: 3px; color: #171614; background: linear-gradient(#f4f1e6, #bdb8a8); box-shadow: 0 3px #000, inset 0 1px #fff; cursor: pointer; }
+.eight-program-key:active { transform: translateY(2px); box-shadow: 0 1px #000; }
+.eight-program-key i { width: 7px; height: 7px; border-radius: 50%; background: #5a1a14; }
+.eight-program-key.is-on i { background: #ff3b25; box-shadow: 0 0 7px 2px #ff3b2599; }
+.eight-program-key b { font-size: 11px; }
+.eight-memory > .pn-body { display: grid; gap: 6px; min-width: 0; }
+.eight-memory .pn-select { color: var(--legend); font-size: 8px; }
+.eight-memory .pn-select select { width: 100%; height: 24px; font-size: 11px; }
+.eight-memory .pn-buttons { justify-content: flex-start; }
+.eight-master { display: grid; grid-template-columns: 1.62fr 1.1fr 1fr .86fr .5fr; }
+.eight-group { min-width: 0; padding: 8px 6px 0; border-left: 1px solid #ffffff55; }
+.eight-group:first-child { border-left: 0; padding-left: 0; }
+.eight-group h3 { margin: 0 0 6px; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-align: center; }
+.eight-group-body { display: flex; align-items: center; justify-content: space-around; gap: 2px; min-height: 68px; }
+.eight-group-filter .eight-rotary .eight-switch-face { width: 84px; }
+.eight-group-filter .eight-rotary .eight-switch-handle { left: 25px; }
+.eight-group-filter .eight-mark-0 { left: 0; }
+.eight-group-filter .eight-mark-1 { left: 10px; }
+.eight-group-filter .eight-mark-2 { right: 10px; }
+.eight-group-filter .eight-mark-3 { right: 0; }
+
+/* ---------- Keyboard ---------- */
+.eight-lower { margin-top: 10px; }
+.eight-shell .pn-keybed { grid-template-columns: 196px minmax(0, 1fr); gap: 6px; margin: 0; padding: 0; align-items: stretch; border: 0; border-radius: 0; background: #070707; }
+.eight-shell .pn-wheels { align-items: center; gap: 30px; border-radius: 3px; background: linear-gradient(#232321, #151514); box-shadow: inset 0 0 0 1px #000, inset 0 1px #fff2; }
+.eight-shell .pn-wheels .oi-wheel-housing { width: 34px; height: 116px; border-color: #000; box-shadow: inset 0 0 12px #000; }
+.eight-shell .pn-wheels .oi-wheel-housing::before { display: none; }
+.eight-shell .oi-wheel-thumb { background: linear-gradient(#55554f, #1b1b19); box-shadow: 0 2px 4px #000; }
+.eight-shell .oi-wheel-grip { background: #e8e5dc88; }
+.eight-shell .oi-wheel-label { color: var(--legend); }
+.eight-shell .pn-keybed .oi-keyboard { height: 190px; border-top: 7px solid #6d1510; }
+.eight-shell .oi-key-white { background: linear-gradient(#d9d5c6, #fbf8ec 12%, #f1ecdc 94%, #cfc9b8); }
+.eight-shell .oi-key-white.active { background: linear-gradient(#e4c9a0, #f2b866); }
+.eight-shell .oi-key-black.active { background: linear-gradient(#8a5a1c, #e09a35); }
+.eight-shell .pn-footer { margin: 6px 0 0; color: #8d8a82; }
