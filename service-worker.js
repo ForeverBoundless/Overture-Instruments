@@ -1,4 +1,4 @@
-const CACHE = 'overture-shell-v230';
+const CACHE = 'overture-shell-v231';
 const APP_SHELL = [
   '/css/omni-ocean.css?v=20261224-r1',
   '/js/omni-ocean.js?v=20261224-r2',
@@ -246,6 +246,7 @@ const APP_SHELL = [
   '/css/hardware-panel.css?v=20261118-centered-r1',
   '/js/shared/presetStore.js',
   '/js/shared/pwa.js',
+  '/js/shared/keyGuard.js',
   '/js/shared/hardwarePanel.js',
   '/js/shared/pro3Panel.js',
   '/js/shared/pro3Sequencer.js',
