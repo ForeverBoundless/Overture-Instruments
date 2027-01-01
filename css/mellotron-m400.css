@@ -32,11 +32,11 @@ body.m400-body {
 .m400-badge span { font: 600 9px/1 'Inter Variable', Inter, sans-serif; letter-spacing: .55em; padding-left: .55em; color: #55524c; }
 
 .m400-deck {
-  display: grid; grid-template-columns: clamp(232px, 23cqw, 282px) minmax(0, 1fr) clamp(14px, 2.6cqw, 34px);
+  display: grid; grid-template-columns: clamp(250px, 29cqw, 360px) minmax(0, 1fr) clamp(20px, 8cqw, 100px);
   align-items: stretch; padding: 12px 0 0 12px;
   background: linear-gradient(180deg, #dcd8ce, #ece9e1 18px);
 }
-.m400-cheek { background: linear-gradient(90deg, #c9c5ba, #f4f2ea 35%, #e6e3da); }
+.m400-cheek { background: linear-gradient(90deg, #c9c5ba, #f4f2ea 12px, #ebe8df); }
 
 /* brushed aluminium control plate */
 .m400-plate {
@@ -101,7 +101,7 @@ body.m400-body {
   box-shadow: inset 0 3px 6px #000, 0 0 0 1px #8d897f;
 }
 .m400-keywell .pn-keybed > div { min-width: 0; }
-.m400-keywell .oi-keyboard { width: 100%; height: clamp(112px, 14.6cqw, 180px); }
+.m400-keywell .oi-keyboard { width: 100%; height: clamp(112px, 16cqw, 200px); }
 .m400-keywell .oi-key-white {
   padding-bottom: 8px; border: 0; border-inline: 1px solid #6f6a5d; border-radius: 0 0 2px 2px;
   background: linear-gradient(180deg, #d8d4c6 0, #f7f4e8 9px, #fbf9ef 100%);
@@ -133,8 +133,14 @@ body.m400-body {
 .m400-feet { display: flex; justify-content: space-between; margin: 0 46px; }
 .m400-feet i { width: 52px; height: 11px; border-radius: 0 0 8px 8px; background: linear-gradient(#3b3a37, #0b0b0a); box-shadow: 0 5px 8px #000a; }
 
+.m400-range { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 16px; color: #a39d91; font: 800 8px 'Inter Variable', Inter, sans-serif; letter-spacing: .14em; }
+.m400-range span { margin-right: 4px; }
+.m400-range button { min-height: 26px; padding: 4px 12px; color: #c9c3b5; border: 1px solid #4a453e; border-radius: 3px; background: #151311; font: inherit; cursor: pointer; }
+.m400-range button[aria-pressed="true"] { color: #1d1a14; border-color: #fff4d8; background: #eadfc3; }
+.m400-range button:focus-visible { outline: 2px solid var(--pn-accent); outline-offset: 2px; }
+
 /* ---------------- tape frame tray ---------------- */
-.m400-tray { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr); gap: 10px; margin-top: 16px; }
+.m400-tray { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr); gap: 10px; margin-top: 12px; }
 .m400-card {
   display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 10px 12px;
   border: 1px solid #ffffff1c; border-radius: 8px; background: linear-gradient(#2b2825, #1c1a18);
@@ -173,7 +179,7 @@ body.m400-body {
 .m400-instrument .pn-footer { margin-top: 12px; color: #a39d91; line-height: 1.7; }
 
 /* ---------------- smaller screens ---------------- */
-/* Too narrow for the plate to sit beside 47 keys: it moves above them. */
+/* Too narrow for the plate to sit beside the keys: it moves above them. */
 @container (max-width: 859px) {
   .m400-deck { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 10px 8px 0; }
   .m400-cheek { display: none; }

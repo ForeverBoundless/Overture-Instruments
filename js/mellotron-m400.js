@@ -29,6 +29,13 @@ const SOUND_NAMES = [
   ['Flute', 'Oboe', 'Clarinet'],
   ['Church Organ', 'Vibraphone', 'Orchestral Bells'],
 ];
+// The hardware has 35 keys (G-F). NOTES keeps all 47, and the octave switch
+// chooses which 35 of them are on the keyboard.
+const KEYS_SHOWN = 35;
+const RANGES = [
+  { offset: 0, label: 'G2–F5' },
+  { offset: 12, label: 'G3–F6' },
+];
 const TRACK_LETTERS = ['A', 'B', 'C'];
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const DEF = { frame: 0, track: 0, volume: .72, tone: .68, pitch: 0 };
@@ -144,6 +151,7 @@ class MellotronApp {
       sustain: () => {}, allOff: () => this.engine.allNotesOff(), program: (p) => this.presets.load(`f:${p % MELLOTRON_PRESETS.length}`),
       cc: (cc, value) => { if (cc === 7) this.ui.volume.setValue(value / 127); if (cc === 74) this.ui.tone.setValue(value / 127); },
     } });
+    this.setRange(0);
     power('mellotron-power', () => this.engine.start(), () => { this.lamp.classList.add('is-lit'); this.perf.flushPending(); this.display.set('M400 READY', 'TAPE TRANSPORT ENGAGED'); });
     this.presets.load('f:0');
     const community = consumeCommunityInstrumentPreset('mellotron-m400', validate);
@@ -152,6 +160,26 @@ class MellotronApp {
       this.refresh();
       this.display.set('COMMUNITY FRAME', community.title);
     }
+  }
+  setRange(index) {
+    const { keyboard } = this.perf;
+    // A key that is about to be hidden would never receive its pointerup.
+    if (keyboard._activePointerNote) keyboard._releasePointerNote();
+    const shown = NOTES.slice(RANGES[index].offset, RANGES[index].offset + KEYS_SHOWN);
+    const whiteWidth = 100 / shown.filter((note) => !note.includes('#')).length;
+    const blackWidth = whiteWidth * 0.62;
+    const keys = new Map([...keyboard.el.children].map((key) => [key.dataset.note, key]));
+    keys.forEach((key) => { key.style.display = 'none'; });
+    let whites = 0;
+    shown.forEach((note) => {
+      const key = keys.get(note);
+      const black = note.includes('#');
+      key.style.display = '';
+      key.style.left = `${black ? whites * whiteWidth - blackWidth / 2 : whites * whiteWidth}%`;
+      key.style.width = `${black ? blackWidth : whiteWidth}%`;
+      if (!black) whites += 1;
+    });
+    this.rangeButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
   }
   set(key, value) {
     this.patch[key] = value;
@@ -209,6 +237,18 @@ class MellotronApp {
     feet.setAttribute('aria-hidden', 'true');
     el('i', '', feet); el('i', '', feet);
 
+    // The one Overture control beside the cabinet: it moves the 35 keys.
+    const range = el('div', 'm400-range', this.shell);
+    range.setAttribute('role', 'group');
+    range.setAttribute('aria-label', 'Keyboard octave');
+    el('span', '', range, 'KEYBOARD OCTAVE');
+    this.rangeButtons = RANGES.map(({ label }, i) => {
+      const button = el('button', '', range, label);
+      button.type = 'button';
+      button.addEventListener('click', () => this.setRange(i));
+      return button;
+    });
+
     // ---- Tape frame tray: Overture's library, readout and memory -----------
     const tray = el('div', 'm400-tray', this.shell);
 
@@ -248,7 +288,7 @@ class MellotronApp {
       getTitle: () => 'Mellotron M400 frame',
     });
 
-    footer(this.shell, 'M400 · 47 ON-SCREEN NOTES · G2-F6 · 35-KEY TAPE RANGE · THREE SELECTABLE TAPE TRACKS · FINITE 8-SECOND REPLAY · ESC PANIC');
+    footer(this.shell, 'M400 · 35 KEYS · OCTAVE SWITCH COVERS G2-F6 · THREE SELECTABLE TAPE TRACKS · FINITE 8-SECOND REPLAY · ESC PANIC');
     this.updateTapeReadout();
   }
   refresh() {
