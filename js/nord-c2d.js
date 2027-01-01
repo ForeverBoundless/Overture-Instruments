@@ -2,7 +2,7 @@
  *  Faceplate: a fixed 1640px-wide chassis (bordeaux wood cheeks, matt-black top panel, two 61-key waterfall manuals)
  *  that is scaled to fit the window. Layout and styling live in css/nord-c2d.css. */
 import { Keyboard } from '../ui/Keyboard.js';
-import { NordC2DEngine } from './engine/NordC2DEngine.js?v=20261231-hammond-r1';
+import { NordC2DEngine } from './engine/NordC2DEngine.js?v=20261231-hammond-r2';
 import { MidiManager } from './engine/MidiManager.js';
 import { consumeCommunityInstrumentPreset, createCommunityShareButton, clearCommunitySource } from './shared/communityPreset.js';
 
@@ -817,7 +817,7 @@ class NordC2D {
 
   _syncRotor() {
     const engine = this.engine;
-    const state = !engine.rotaryEnabled ? 'Stop' : engine.rotary ? 'Fast' : 'Slow';
+    const state = !engine.rotaryEnabled || engine.rotaryBraked ? 'Stop' : engine.rotary ? 'Fast' : 'Slow';
     Object.entries(this.rotorKeys).forEach(([name, key]) => key.set(name === state));
   }
 
@@ -859,11 +859,12 @@ class NordC2D {
   _setRotor(state) {
     const engine = this.engine;
     if (engine.model === 'Pipe') return;
-    if (state === 'Stop') engine.setRotaryEnabled(false);
+    if (state === 'Stop') engine.brakeRotary();
+    else if (engine.started) engine.setRotary(state === 'Fast');
     else {
       engine.rotary = state === 'Fast';
+      engine.rotaryBraked = false;
       engine.setRotaryEnabled(true);
-      if (engine.started) engine.setRotary(state === 'Fast');
     }
     this._syncRotor();
     this._flash(`ROTOR ${state}`);
@@ -979,6 +980,7 @@ class NordC2D {
       pipe: { stops: [...this.engine.pipe.stops], couplers: [...this.engine.pipe.couplers], tremulant: this.engine.pipe.tremulant },
       rotary: this.engine.rotary,
       rotaryEnabled: !!this.engine.rotaryEnabled,
+      rotaryBraked: !!this.engine.rotaryBraked,
       reverb: this.engine.reverb,
       drive: this.engine.drive,
       masterLevel: this.engine.masterLevel,
@@ -1019,7 +1021,9 @@ class NordC2D {
     if (engine.output) engine.output.gain.value = engine.masterLevel;
     engine.rotary = !!patch.rotary;
     engine.setRotaryEnabled(!!patch.rotaryEnabled);
+    engine.rotaryBraked = false;
     if (patch.rotaryEnabled) engine.setRotary(!!patch.rotary);
+    if (patch.rotaryBraked) engine.brakeRotary();
     engine.program.index = clamp(Number(patch.programIndex) || 1, 1, 126);
     this.octaves = [...patch.octaveShift];
     this.programName = String(title).slice(0, 40).toUpperCase();
@@ -1055,7 +1059,8 @@ class NordC2D {
       powered = true;
       await this.engine.start();
       // The rotary speed chosen before power-on is applied once the speaker exists.
-      if (this.engine.rotaryEnabled) this.engine.setRotary(this.engine.rotary);
+      if (this.engine.rotaryBraked) this.engine.brakeRotary();
+      else if (this.engine.rotaryEnabled) this.engine.setRotary(this.engine.rotary);
       this.pendingMidiNotes.forEach(({ manual, note, velocity }) => {
         if (manual === 'pedal') {
           this.engine.noteOnPedal(note, ORGAN_VELOCITY);

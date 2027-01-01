@@ -1,4 +1,4 @@
-const CACHE = 'overture-shell-v236';
+const CACHE = 'overture-shell-v237';
 const APP_SHELL = [
   '/css/omni-ocean.css?v=20261224-r1',
   '/js/omni-ocean.js?v=20261224-r2',
@@ -177,8 +177,8 @@ const APP_SHELL = [
   '/js/engine/MellotronProcessor.js?v=20261104-declick',
   '/js/engine/Noise.js',
   '/js/engine/NordC2DEngine.js',
-  '/js/engine/NordC2DEngine.js?v=20261231-hammond-r1',
-  '/js/nord-c2d.js?v=20261231-hammond-r1',
+  '/js/engine/NordC2DEngine.js?v=20261231-hammond-r2',
+  '/js/nord-c2d.js?v=20261231-hammond-r2',
   '/js/shared/instrumentPreview.js?v=20261209-organ-stops-r1',
   '/js/engine/Oscillator.js',
   '/js/engine/ParamRamp.js',

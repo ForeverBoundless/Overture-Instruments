@@ -97,6 +97,7 @@ export class NordC2DEngine {
     this.pipe = { stops: Array(21).fill(false), couplers: Array(7).fill(false), tremulant: false };
     this.rotary = false;
     this.rotaryEnabled = false;
+    this.rotaryBraked = false;
     this.reverb = 0.18;
     this.drive = 0;
     this.masterLevel = 0.55;
@@ -312,7 +313,7 @@ export class NordC2DEngine {
     // Each rotor is heard by two microphones 90 degrees apart. As the mouth
     // turns toward a microphone the path shortens (Doppler) while the level and,
     // for the horn, the treble rise.
-    const makeRotor = (source, { am, radius, treble, direction, slow, fast, up, down }) => {
+    const makeRotor = (source, { am, radius, treble, direction, slow, fast, up, down, brake }) => {
       const lfos = [-1, 1].map((side) => {
         const angle = side * Math.PI / 4;
         const lfo = ctx.createOscillator();
@@ -359,13 +360,13 @@ export class NordC2DEngine {
         lfo.start();
         return lfo;
       });
-      return { lfos, slow, fast, up, down };
+      return { lfos, slow, fast, up, down, brake };
     };
 
     // Speeds are 48/400 rpm (horn) and 40/342 rpm (drum). The time constants
     // are a third of the roughly 1 s horn and 5 s drum run-up times.
-    L.horn = makeRotor(hornBand, { am: 0.4, radius: 0.00045, treble: 4, direction: 1, slow: 0.8, fast: 6.67, up: 0.3, down: 0.33 });
-    L.drum = makeRotor(drumBand, { am: 0.25, radius: 0.00012, treble: 0, direction: -1, slow: 0.67, fast: 5.7, up: 1.8, down: 1.6 });
+    L.horn = makeRotor(hornBand, { am: 0.4, radius: 0.00045, treble: 4, direction: 1, slow: 0.8, fast: 6.67, up: 0.45, down: 0.55, brake: 0.5 });
+    L.drum = makeRotor(drumBand, { am: 0.25, radius: 0.00012, treble: 0, direction: -1, slow: 0.67, fast: 5.7, up: 1.8, down: 1.6, brake: 1.4 });
     L.wet.connect(L.output);
     L.wet.gain.value = 0;
     L.bypass.gain.value = 1;
@@ -441,9 +442,10 @@ export class NordC2DEngine {
 
   _updateLeakage() {
     if (!this.leakageGain) return;
-    const audible = this.model === 'B3' && this.manuals.some((manual) => manual.drawbars.some((value) => value < 8));
-    const amount = audible
-      ? ({ Clean: 0.00008, 'Vintage 1': 0.00035, 'Vintage 2': 0.00075, 'Vintage 3': 0.0015 }[this.crosstalk] ?? 0.00075)
+    // The generator and motor run whether or not anything is played or drawn,
+    // so a powered B3 always has a faint whine and hum.
+    const amount = this.model === 'B3'
+      ? ({ Clean: 0.0002, 'Vintage 1': 0.0012, 'Vintage 2': 0.0025, 'Vintage 3': 0.004 }[this.crosstalk] ?? 0.0025)
       : 0;
     this.leakageGain.gain.setTargetAtTime(amount, this.ctx.currentTime, 0.02);
   }
@@ -1097,12 +1099,28 @@ export class NordC2DEngine {
   setRotary(fast) {
     if (this.model === 'Pipe') return;
     this.rotary = !!fast;
+    this.rotaryBraked = false;
     if (!this.leslie) return;
     const now = this.ctx.currentTime;
+    // Coming from bypass the rotors are at rest, so they spin up from zero.
+    if (!this.rotaryEnabled) {
+      [...this.leslie.horn.lfos, ...this.leslie.drum.lfos].forEach((lfo) => lfo.frequency.setValueAtTime(0, now));
+    }
     [this.leslie.horn, this.leslie.drum].forEach(({ lfos, slow, fast: top, up, down }) => {
       lfos.forEach((lfo) => lfo.frequency.setTargetAtTime(fast ? top : slow, now, fast ? up : down));
     });
     this.setRotaryEnabled(true);
+  }
+
+  /** STOP on a spinning cabinet: the rotors coast to rest and stay in the signal path. */
+  brakeRotary() {
+    if (this.model === 'Pipe' || !this.rotaryEnabled) return;
+    this.rotaryBraked = true;
+    if (!this.leslie) return;
+    const now = this.ctx.currentTime;
+    [this.leslie.horn, this.leslie.drum].forEach(({ lfos, brake }) => {
+      lfos.forEach((lfo) => lfo.frequency.setTargetAtTime(0, now, brake));
+    });
   }
 
   setRotaryEnabled(on) {
