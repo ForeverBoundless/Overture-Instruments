@@ -107,7 +107,7 @@ test('B3 runs a 91-wheel reference bank and gives harmonics stable phase, tuning
     assert.equal(voice.partials.length, 9);
     const detunes = voice.partials.map((partial) => partial.detune);
     assert.ok(detunes.some((value) => value !== 0));
-    assert.ok(detunes.every((value) => Math.abs(value) <= 0.65));
+    assert.ok(detunes.every((value) => Math.abs(value) <= 2));
     assert.ok(voice.partials.every((partial) => partial.oscillator.started[0].offset >= 0));
     assert.ok(voice.partials.every((partial) => partial.sharedOscillator === true));
     assert.ok(voice.partials[0].gain.gain.events.filter((event) => event[0] === 'set').length > 1,
@@ -147,12 +147,12 @@ test('B3 percussion selects the second or third harmonic and supports drawbar-ni
     state.percussion = true;
     state.activeBank = 'B';
     state.percussionHarmonic = 2;
-    engine._percussion(1, 60, 1);
-    assert.ok(Math.abs(context.oscillators.at(-1).frequency.value - 2 * 261.625565) < 1);
+    engine._percussion(1, 60);
+    assert.equal(engine.percussionVoice.source, engine.tonewheelSources.get(72), 'second harmonic taps the 4\' wheel');
 
     state.percussionHarmonic = 3;
-    engine._percussion(1, 62, 1);
-    assert.ok(context.oscillators.at(-1).frequency.value > 700);
+    engine._percussion(1, 62);
+    assert.equal(engine.percussionVoice.source, engine.tonewheelSources.get(81), 'third harmonic taps the 2 2/3\' wheel');
 
     state.percussionDb9Mute = true;
     engine.noteOn(1, 'C4');
@@ -485,6 +485,107 @@ test('Pipe SW/PED and GR/PED couplers route their divisions into the pedal manua
     engine.noteOnPedal('C2');
     voice = engine.pedal.notes.get('C2');
     assert.ok(voice.partials.some((partial) => partial.stopIndex === 0));
+  } finally {
+    fixture.restore();
+  }
+});
+
+test('B3 tonewheels follow the 60 Hz generator gear train', async () => {
+  const fixture = await createEngine();
+  try {
+    const { engine } = fixture;
+    assert.ok(Math.abs(engine._tonewheelFrequency(69) - 440) < 1e-9, 'A440 is exact');
+    assert.ok(Math.abs(engine._tonewheelFrequency(24) - 20 * 85 / 104 * 2) < 1e-9);
+    assert.ok(Math.abs(engine._tonewheelFrequency(108) - 20 * 84 / 77 * 192) < 1e-9, '192-tooth top wheels');
+    for (let midi = 24; midi <= 114; midi += 1) assert.ok(Math.abs(engine._tonewheelDetune(midi)) < 2);
+  } finally {
+    fixture.restore();
+  }
+});
+
+test('B3 drawbars step by 3 dB and the manuals fold back above wheel 12', async () => {
+  const fixture = await createEngine();
+  try {
+    const { engine } = fixture;
+    for (let value = 0; value < 7; value += 1) {
+      const step = 20 * Math.log10(engine._hammondGain(value) / engine._hammondGain(value + 1));
+      assert.ok(Math.abs(step - 3) < 1e-9);
+    }
+    assert.equal(engine._hammondGain(8), 0);
+    engine.noteOn(0, 'C2');
+    assert.equal(engine.voices[0].get('C2').partials[0].wheelMidi, 36);
+  } finally {
+    fixture.restore();
+  }
+});
+
+test('B3 ignores velocity and percussion is single triggered', async () => {
+  const fixture = await createEngine();
+  try {
+    const { engine } = fixture;
+    engine.noteOn(0, 'C4', 0.1);
+    engine.noteOn(0, 'E4', 1);
+    assert.equal(engine.voices[0].get('C4').gain.gain.value, engine.voices[0].get('E4').gain.gain.value);
+
+    Object.assign(engine.manuals[1], { percussion: true, activeBank: 'B' });
+    engine.noteOn(1, 'C4');
+    const first = engine.percussionVoice;
+    engine.noteOn(1, 'E4');
+    assert.equal(engine.percussionVoice, first, 'legato notes do not retrigger');
+    engine.noteOff(1, 'C4');
+    engine.noteOff(1, 'E4');
+    assert.equal(engine.percussionVoice, null);
+  } finally {
+    fixture.restore();
+  }
+});
+
+test('B3 released contacts are unplugged from the free-running tonewheels', async () => {
+  const fixture = await createEngine();
+  try {
+    const { context, engine } = fixture;
+    const timers = [];
+    context.createConstantSource = () => {
+      const timer = { start() {}, stop() {} };
+      timers.push(timer);
+      return timer;
+    };
+    engine.noteOn(0, 'C4');
+    const [partial] = engine.voices[0].get('C4').partials;
+    const unplugged = [];
+    partial.oscillator.disconnect = (node) => unplugged.push(node);
+    engine.noteOff(0, 'C4');
+    timers.forEach((timer) => timer.onended?.());
+    assert.ok(unplugged.includes(partial.gain));
+  } finally {
+    fixture.restore();
+  }
+});
+
+test('B3 uses the sweeping scanner while combo models keep their own vibrato', async () => {
+  const fixture = await createEngine();
+  try {
+    const { engine } = fixture;
+    const taps = engine.manualBus[0].scannerTaps;
+    assert.ok(Math.abs(taps.reduce((sum, tap) => sum + tap.pickupMean, 0) - 1) < 1e-6);
+    assert.ok(taps.every((tap) => tap.pickupDepth.gain.value === 1 && tap.depth.gain.value === 0));
+    engine.setModel('VX');
+    assert.ok(taps.every((tap) => tap.pickupDepth.gain.value === 0 && tap.depth.gain.value > 0));
+    assert.ok(taps.every((tap) => tap.tap.gain.value === tap.comboWeight));
+  } finally {
+    fixture.restore();
+  }
+});
+
+test('B3 notes queued ahead of time stay closed until they start', async () => {
+  const fixture = await createEngine();
+  try {
+    const { engine } = fixture;
+    engine.noteOn(0, 'C4', 0.9, 2);
+    const voice = engine.voices[0].get('C4');
+    const firstEvent = (param) => param.events[0];
+    assert.deepEqual(firstEvent(voice.partials[0].gain.gain).slice(0, 3), ['set', 0, 2]);
+    assert.equal(firstEvent(voice.gain.gain)[2], 2);
   } finally {
     fixture.restore();
   }
