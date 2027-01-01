@@ -253,7 +253,14 @@ export class NordC2DEngine {
 
     this.expression = this.ctx.createGain();
     this.expression.gain.value = 1;
-    this.limiter.connect(this.expression);
+    const f = (type, frequency) => { const n = this.ctx.createBiquadFilter(); n.type = type; n.frequency.value = frequency; return n; };
+    this.eq = [f('lowshelf', 120), f('peaking', 900), f('highshelf', 4000)];
+    this.cab = f('lowpass', 18000);
+    this.echo = this.ctx.createDelay(2); this.echoFeedback = this.ctx.createGain(); this.echoWet = this.ctx.createGain();
+    [this.limiter, ...this.eq, this.cab, this.expression].reduce((a, b) => { a.connect(b); return b; });
+    this.cab.connect(this.echo); this.echo.connect(this.echoFeedback); this.echoFeedback.connect(this.echo);
+    this.echo.connect(this.echoWet); this.echoWet.connect(this.expression);
+    this.setPanelFx(this.panelFx);
     this.expression.connect(this.ctx.destination);
 
     this.started = true;
@@ -493,13 +500,15 @@ export class NordC2DEngine {
 
   setPedalDrawbar(index, value) {
     if (index < 0 || index > 1) return;
-    const normalized = this.model === 'Pipe'
-      ? (Number(value) > 0 ? 8 : 0)
-      : clamp(Number(value), 0, 8);
+    const level = clamp(Number(value), 0, 8);
+    // Pipe: the 16' bar has three positions (off, Subbass, Subbass + Fagott); the 8' bar is on or off.
+    const normalized = this.model !== 'Pipe' ? level
+      : index === 0 ? (level <= 1 ? 0 : level <= 5 ? 4 : 8) : (level < 4 ? 0 : 8);
     this.pedal.drawbars[index] = normalized;
 
     if (this.model === 'Pipe') {
-      this.setPipeStop(index === 0 ? 18 : 20, normalized === 0);
+      if (index === 0) { this.setPipeStop(18, normalized < 8); this.setPipeStop(19, normalized === 0); }
+      else this.setPipeStop(20, normalized === 0);
       return;
     }
     this.pedal.notes.forEach((voice) => {
@@ -1129,6 +1138,27 @@ export class NordC2DEngine {
     const now = this.ctx.currentTime;
     this.leslie.wet.gain.setTargetAtTime(this.rotaryEnabled ? 1 : 0, now, 0.1);
     this.leslie.bypass.gain.setTargetAtTime(this.rotaryEnabled ? 0 : 1, now, 0.1);
+  }
+
+  /** Delay, three-band EQ (dB) and the amp voicing of the TWIN / JC speaker models. */
+  setPanelFx(fx = {}) {
+    this.panelFx = { delayOn: false, time: 0.3, feedback: 1, amount: 0.3, eqOn: false, eq: [0, 0, 0], speaker: 'ROTARY', ...fx };
+    if (!this.eq) return;
+    const p = this.panelFx; const now = this.ctx.currentTime;
+    this.eq.forEach((node, i) => node.gain.setTargetAtTime(p.eqOn ? p.eq[i] : 0, now, 0.02));
+    this.cab.frequency.setTargetAtTime({ TWIN: 5200, JC: 8000 }[p.speaker] || 18000, now, 0.02);
+    this.echo.delayTime.setTargetAtTime(p.time, now, 0.05);
+    this.echoFeedback.gain.setTargetAtTime([0.2, 0.4, 0.6][p.feedback - 1] || 0.2, now, 0.02);
+    this.echoWet.gain.setTargetAtTime(p.delayOn ? p.amount * 0.7 : 0, now, 0.02);
+  }
+
+  /** Play a stored preset in place of the live A / B drawbars. */
+  setDrawbarPreset(manual, values) {
+    const state = this.manuals[manual];
+    state.activeBank = 'P';
+    state.banks.P = [...values];
+    state.drawbars = [...values];
+    this._refreshManualDrawbars(manual);
   }
 
   setReverb(value) {

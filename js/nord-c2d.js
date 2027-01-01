@@ -2,7 +2,7 @@
  *  Faceplate: a fixed 1640px-wide chassis (bordeaux wood cheeks, matt-black top panel, two 61-key waterfall manuals)
  *  that is scaled to fit the window. Layout and styling live in css/nord-c2d.css. */
 import { Keyboard } from '../ui/Keyboard.js';
-import { NordC2DEngine } from './engine/NordC2DEngine.js?v=20261231-hammond-r2';
+import { NordC2DEngine } from './engine/NordC2DEngine.js?v=20261231-panel-r6';
 import { MidiManager } from './engine/MidiManager.js';
 import { consumeCommunityInstrumentPreset, createCommunityShareButton, clearCommunitySource } from './shared/communityPreset.js';
 
@@ -255,6 +255,9 @@ class NordC2D {
     this.flashTimer = 0;
     this.scale = 1;
     this._build();
+    this.initPatch = JSON.stringify(this.captureCommunityPatch());
+    this._loadProgram(1);
+    window.addEventListener('pagehide', () => { if (this.engine.program.live) this._save('nord-c2d-live', this.captureCommunityPatch()); });
     const community = consumeCommunityInstrumentPreset('nord-c2d', validateCommunityNord);
     if (community) this.applyCommunityPatch(community.data, community.title);
     this._bindComputerKeyboard();
@@ -263,7 +266,7 @@ class NordC2D {
       onNoteOn: (note, velocity, channel) => this._midiNoteOn(note, velocity, channel),
       onNoteOff: (note, channel) => this._midiNoteOff(note, channel),
       onSustain: (down) => { if (this.engine.started) this.engine.setSustain(down); },
-      onExpression: (value) => this.engine.setExpression(value),
+      onExpression: (value) => { this.engine.setExpression(value); if (this.fxState.delaySwell) { this.fxState.amount = value; this._applyFx(); } },
       onVolume: (value) => this.sliderSetters.master?.(value),
       onModWheel: (value) => this._setRotor(value >= 0.5 ? 'Fast' : 'Slow'),
       onAllNotesOff: () => this._midiAllNotesOff(),
@@ -286,28 +289,16 @@ class NordC2D {
     h('div', 'c2d-cheek c2d-cheek--right', chassis);
 
     const panel = h('div', 'c2d-panel', body);
-    this._buildHead(panel);
-    const rowA = h('div', 'c2d-rowa', panel);
-    this._buildModelBox(rowA);
-    this._buildProgramBox(rowA);
-    this._buildSystemBox(rowA);
-    this._buildPedalBox(rowA);
-    this._buildEffectsBox(rowA);
-    this._buildPercussionBox(rowA);
-    const rowB = h('div', 'c2d-rowb', panel);
-    this._buildRail(rowB);
-    const field = h('div', 'c2d-field', rowB);
-    this._buildDrawbarField(field);
-    this._buildPipeField(field);
-
+    this._buildPanel(panel);
     body.appendChild(this._buildManual('UPPER MANUAL', 1));
     body.appendChild(this._buildManual('LOWER MANUAL', 0));
     this._buildPedalKeyboard(body);
     h('div', 'c2d-lip', body);
 
     const foot = h('footer', 'c2d-foot', root);
-    foot.textContent = 'NORD C2D \u2022 DUAL 61-KEY MANUALS \u2022 B3 / VOX / FARF / PIPE \u2022 COMPUTER KEYBOARD: UPPER Q\u2013], LOWER Z\u2013/';
+    foot.textContent = 'NORD C2D \u2022 DUAL 61-KEY MANUALS \u2022 B3 / VOX / FARF / PIPE \u2022 SHIFT + DRWB A/B: OCTAVE \u2022 COMPUTER KEYBOARD: UPPER Q\u2013], LOWER Z\u2013/';
 
+    createCommunityShareButton(foot, { instrumentId: 'nord-c2d', className: 'c2d-share', getData: () => this.captureCommunityPatch(), getAudioOutput: () => this.engine.expression, getTitle: () => 'Nord C2D registration' });
     this._fitToStage(stage, fit, chassis);
     this._syncAll();
   }
@@ -333,215 +324,173 @@ class NordC2D {
     apply();
   }
 
-  _buildHead(panel) {
-    const head = h('header', 'c2d-head', panel);
-    const logo = h('img', 'c2d-logo', head);
-    logo.src = '/ui/Logos/Nord_logo.png';
-    logo.alt = 'Nord';
-    const title = h('div', 'c2d-title', head);
-    h('b', '', title, 'c2d');
-    h('span', '', title, 'COMBO ORGAN');
-    const tag = h('div', 'c2d-tag', head);
-    h('span', '', tag, 'DUAL MANUAL DRAWBAR ORGAN');
-    h('span', '', tag, 'TONEWHEEL \u2022 TRANSISTOR \u2022 COMBO \u2022 PIPE');
-  }
+  _group(parent, title, cls) { return box(parent, title, cls).body; }
 
-  _buildModelBox(parent) {
-    const { body } = box(parent, 'ORGAN MODEL', 'c2d-box--model');
-    this.modelKeys = {};
-    MODELS.forEach(([value, label]) => {
-      this.modelKeys[value] = makeKey(body, label, { onPress: () => this._setModel(value), ariaLabel: `${label} organ model` });
-    });
-  }
+  _buildPanel(panel) {
+    this.shift = false; this.menu = null; this.storing = false; this.pedalEdit = false; this.stopMode = false;
+    this.fxState = { delayOn: false, time: 0.3, feedback: 1, amount: 0.3, eqOn: false, eq: [0, 0, 0], speaker: 'ROTARY', delaySwell: false };
+    this.presetSel = [0, 0]; this.stopLeds = []; this.pipeKeys = [];
+    const top = h('div', 'c2d-top', panel);
+    const knob = (parent, name, label, value, apply) => {
+      const k = makeKnob(parent, { label, value, size: 46, onInput: (v) => { apply(v); this._flash(`${label} ${Math.round(v * 100)}`); } });
+      k.dial._oiMidi = { id: `nord::${name}`, label, group: 'OUTPUT', get: () => k.value, set: (t) => k.set(t) };
+      this.knobs[name] = k; this.sliderSetters[name] = (v) => k.set(v);
+      return k;
+    };
+    const key = (parent, name, label, onPress, ariaLabel) => (this.keys[name] = makeKey(parent, label, { onPress, ariaLabel }));
 
-  _buildProgramBox(parent) {
-    const { body } = box(parent, 'PROGRAM', 'c2d-box--program');
-    this.lcd = h('div', 'c2d-lcd', body);
+    const master = h('div', 'c2d-brand', top);
+    knob(master, 'master', 'MASTER LEVEL', 0.5, (v) => { this.engine.masterLevel = v; if (this.engine.output) this.engine.output.gain.value = v; });
+    this.engine.masterLevel = 0.5;
+    h('b', '', master, 'nord C2D');
+
+    const model = this._group(top, 'ORGAN MODEL');
+    this.modelList = h('div', 'c2d-list', model);
+    key(model, 'model', 'MODEL', () => {
+      if (this.shift) return this._toggleSynthBass();
+      const order = ['B3', 'VX', 'Farf', 'Pipe'];
+      this._setModel(order[(order.indexOf(this.engine.model) + 1) % 4]);
+    }, 'Organ model (shift: synth bass)');
+
+    const speaker = this._group(top, 'SPEAKER');
+    this.speakerList = h('div', 'c2d-list', speaker);
+    key(speaker, 'speaker', 'PANIC', () => {
+      if (this.shift) { this._midiAllNotesOff(); return this._flash('PANIC'); }
+      const order = ['ROTARY', 'TWIN', 'JC'];
+      this.fxState.speaker = order[(order.indexOf(this.fxState.speaker) + 1) % 3];
+      this.engine.setRotaryEnabled(this.fxState.speaker === 'ROTARY');
+      this._applyFx(); this._syncRotor();
+    }, 'Speaker model (shift: panic)');
+
+    key(h('div', 'c2d-shift', top), 'shift', 'SHIFT', () => { this.shift = !this.shift; this.keys.shift.set(this.shift); });
+
+    const prog = this._group(top, 'PROGRAM', 'c2d-box--program');
+    key(prog, 'live', 'LIVE / SOUND', () => (this.shift ? this._openMenu('sound') : this._setLive(true)));
+    key(prog, 'prog', 'PROG / SYSTEM', () => (this.shift ? this._openMenu('system') : this._setLive(false)));
+    key(prog, 'down', '\u25bc', () => this._step(-1), 'Value down');
+    key(prog, 'up', '\u25b2', () => this._step(1), 'Value up');
+    this.lcd = h('div', 'c2d-lcd', prog);
     this.lcd.setAttribute('role', 'status');
-    this.lcd.setAttribute('aria-live', 'polite');
     this.lcd1 = h('div', 'c2d-lcd-line', this.lcd);
     this.lcd2 = h('div', 'c2d-lcd-line', this.lcd);
-    const keys = h('div', 'c2d-program-keys', body);
-    makeKey(keys, 'DOWN', { momentary: true, onPress: () => this._changeProgram('previous'), ariaLabel: 'Previous program' });
-    makeKey(keys, 'UP', { momentary: true, onPress: () => this._changeProgram('next'), ariaLabel: 'Next program' });
-    makeKey(keys, 'STORE', { momentary: true, onPress: () => this._storeProgram(), title: 'Store the registration (memory protect is on)' });
-  }
+    key(prog, 'store', 'STORE / AS', () => this._storeProgram());
 
-  _buildSystemBox(parent) {
-    const { body } = box(parent, 'SYSTEM', 'c2d-box--system');
-    const field = (text, cls, options, selected, handler) => {
-      const label = h('label', 'c2d-menu', body);
-      h('span', '', label, text);
-      const select = h('select', cls, label);
-      options.forEach((option) => { const item = h('option', '', select, option); item.value = option; });
-      select.value = selected;
-      select.addEventListener('change', () => handler(select.value));
-      return select;
+    const pedal = this._group(top, 'PEDAL');
+    key(pedal, 'pedal', 'PRESET', () => {
+      const p = this.engine.pedal;
+      if (this.shift) { this._save('nord-c2d-pedal', p.drawbars); return this._flash('PEDAL SAVED'); }
+      p.enabled = !p.enabled;
+      const saved = this._load('nord-c2d-pedal');
+      if (p.enabled && saved) saved.forEach((v, i) => this.engine.setPedalDrawbar(i, v));
+      this._syncAll();
+    }, 'Pedal preset (shift: save)');
+    key(pedal, 'split', 'TO GREAT', () => {
+      if (this.shift) { this.pedalEdit = !this.pedalEdit; this._syncBars(); return this._flash(this.pedalEdit ? 'PLUCK / RELEASE' : 'PEDAL DRAWBARS'); }
+      this.engine.setGreatSplit(!this.engine.greatSplit); this.keys.split.set(this.engine.greatSplit);
+    }, 'Pedal to Great (shift: pluck and release)');
+
+    const delay = this._group(top, 'DELAY');
+    let tapped = 0;
+    key(delay, 'tap', 'TAP', () => {
+      const now = performance.now(); const gap = (now - tapped) / 1000; tapped = now;
+      if (gap > 0.05 && gap < 1.5) { this.fxState.time = gap; this.knobs.tempo.set(1 - gap / 1.5, true); this._applyFx(); }
+    });
+    knob(delay, 'tempo', 'TEMPO', 0.8, (v) => { this.fxState.time = Math.max(0.05, 1.5 * (1 - v)); this._applyFx(); });
+    key(delay, 'feedback', 'FEEDBACK 1', () => {
+      if (this.shift) this.fxState.delaySwell = !this.fxState.delaySwell; else this.fxState.feedback = (this.fxState.feedback % 3) + 1;
+      this._applyFx();
+    }, 'Delay feedback (shift: swell pedal controls amount)');
+    knob(delay, 'amount', 'AMOUNT', 0.3, (v) => { this.fxState.amount = v; this._applyFx(); });
+    key(delay, 'delayOn', 'ON', () => { this.fxState.delayOn = !this.fxState.delayOn; this._applyFx(); }, 'Delay on');
+
+    const eq = this._group(top, 'EQ');
+    ['BASS', 'MID', 'TREBLE'].forEach((label, i) => knob(eq, `eq${i}`, label, 0.5, (v) => { this.fxState.eq[i] = (v - 0.5) * 30; this._applyFx(); }));
+    key(eq, 'eqOn', 'ON', () => { this.fxState.eqOn = !this.fxState.eqOn; this._applyFx(); }, 'EQ on');
+
+    ['drive', 'reverb'].forEach((name) => {
+      const group = this._group(top, name.toUpperCase());
+      const set = (v) => (name === 'drive' ? this.engine.setDrive(v) : this.engine.setReverb(v));
+      knob(group, name, 'AMOUNT', name === 'drive' ? 0.3 : 0.18, (v) => { set(v); this.keys[name].set(v > 0); });
+      key(group, name, 'ON', () => { const on = !this.keys[name].on; set(on ? this.knobs[name].value : 0); this.keys[name].set(on); }, `${name} on`);
+    });
+
+    const row = h('div', 'c2d-rowb', panel);
+    const rail = h('div', 'c2d-rail', row);
+    const vib = this._group(rail, 'VIB/CHORUS/TREM', 'c2d-box--vib');
+    this.vibList = h('div', 'c2d-list c2d-list--vib', vib);
+    key(vib, 'vibMode', 'MODE', () => { const order = ['V1', 'C1', 'V2', 'C2', 'V3', 'C3']; this._setVibMode(order[(order.indexOf(this.vibMode) + 1) % 6]); });
+    key(vib, 'vibUpper', 'SWELL', () => this._toggleVib(1));
+    key(vib, 'vibLower', 'GREAT', () => this._toggleVib(0));
+    const rotor = this._group(rail, 'ROTARY SPEAKER');
+    const dual = (name, label, coupler, normal) => {
+      key(rotor, name, label, () => (this.engine.model === 'Pipe' ? this._coupler(coupler) : normal()), label);
     };
-    this.crosstalkSelect = field('TONEWHEEL CROSSTALK', 'c2d-crosstalk', ['Clean', 'Vintage 1', 'Vintage 2', 'Vintage 3'], this.engine.crosstalk, (value) => { this.engine.setCrosstalk(value); this._flash(`XTALK ${value.toUpperCase()}`); });
-    this.clickSelect = field('KEY CLICK', 'c2d-click', ['Low', 'Normal', 'High', 'Higher'], this.engine.keyClick, (value) => { this.engine.setKeyClick(value); this._flash(`CLICK ${value.toUpperCase()}`); });
-    createCommunityShareButton(body, {
-      instrumentId: 'nord-c2d', className: 'c2d-share',
-      getData: () => this.captureCommunityPatch(),
-      getAudioOutput: () => this.engine.expression,
-      getTitle: () => 'Nord C2D registration',
-    });
-  }
+    dual('stopMode', 'STOP MODE', 0, () => { this.stopMode = !this.stopMode; this._syncRotor(); });
+    dual('slow', 'SLOW/STOP', 1, () => this._setRotor(this.stopMode ? 'Stop' : 'Slow'));
+    dual('fast', 'FAST', 2, () => this._setRotor('Fast'));
 
-  _buildPedalBox(parent) {
-    const { body } = box(parent, 'PEDAL', 'c2d-box--pedal');
-    this.keys.pedal = makeKey(body, 'PEDAL', {
-      title: 'Show the optional pedal keys and route MIDI channel 3 to the pedal division',
-      onPress: (key) => {
-        this.engine.pedal.enabled = !this.engine.pedal.enabled;
-        key.set(this.engine.pedal.enabled);
-        this.shell.classList.toggle('is-pedal', !!this.engine.pedal.enabled);
-      },
-    });
-    this.keys.split = makeKey(body, 'TO GREAT', {
-      title: 'Play the pedal drawbars from the bottom of the lower manual',
-      onPress: (key) => { this.engine.setGreatSplit(!this.engine.greatSplit); key.set(this.engine.greatSplit); },
-    });
-  }
-
-  _buildEffectsBox(parent) {
-    const { body } = box(parent, 'EFFECTS', 'c2d-box--fx');
-    const group = (name, label, defaultValue, apply) => {
-      const cell = h('div', 'c2d-fx', body);
-      this.knobs[name] = makeKnob(cell, {
-        label, value: defaultValue, defaultValue, size: 52, ariaLabel: label,
-        onInput: (value) => {
-          const flag = `${name}On`;
-          if (!this.fx[flag]) { this.fx[flag] = true; this.keys[name].set(true); }
-          apply(value);
-          this._flash(`${label} ${Math.round(value * 100)}`);
-        },
-      });
-      this.knobs[name].dial._oiMidi = { id: `nord::${name}`, label: name.toUpperCase(), group: 'OUTPUT', get: () => this.knobs[name].value, set: (t) => this.knobs[name].set(t) };
-      this.sliderSetters[name] = (value) => this.knobs[name].set(value);
-      this.keys[name] = makeKey(cell, 'ON', {
-        ariaLabel: `${label} on or off`,
-        onPress: (key) => {
-          const flag = `${name}On`;
-          this.fx[flag] = !this.fx[flag];
-          if (this.fx[flag] && this.knobs[name].value <= 0.001) this.knobs[name].set(name === 'reverb' ? 0.18 : 0.3, true);
-          apply(this.fx[flag] ? this.knobs[name].value : 0);
-          key.set(this.fx[flag]);
-          this._flash(`${label} ${this.fx[flag] ? 'ON' : 'OFF'}`);
-        },
-      });
+    const field = h('div', 'c2d-field', row);
+    const draw = h('div', 'c2d-draw', field);
+    this.setLeds = { 1: {}, 0: {} };
+    const stopLed = (bar, number, name, manual, bank) => {
+      const b = h('span', 'c2d-stop', null, name);
+      bar.el.parentElement.prepend(b);
+      this.stopLeds.push({ b, number, manual, bank });
     };
-    group('reverb', 'REVERB', 0.18, (value) => this.engine.setReverb(value));
-    group('drive', 'OVERDRIVE', 0, (value) => this.engine.setDrive(value));
-  }
-
-  _buildPercussionBox(parent) {
-    const { body } = box(parent, 'PERCUSSION', 'c2d-box--perc');
-    const upper = () => this.engine.manuals[1];
-    this.keys.percOn = makeKey(body, 'ON', {
-      title: 'Percussion sounds on the Swell B drawbar set (B3 model)',
-      onPress: () => {
-        upper().percussion = !upper().percussion;
-        this._syncPercussion();
-        this._flash(upper().percussion && upper().activeBank !== 'B' ? 'USE SWELL B SET' : `PERC ${upper().percussion ? 'ON' : 'OFF'}`);
-      },
-    });
-    this.keys.percSoft = makeKey(body, 'SOFT', {
-      onPress: () => { upper().percussionLevel = upper().percussionLevel === 'Soft' ? 'Normal' : 'Soft'; this._syncPercussion(); this._flash(`PERC ${upper().percussionLevel.toUpperCase()}`); },
-    });
-    this.keys.percFast = makeKey(body, 'FAST', {
-      onPress: () => { upper().percussionDecayMode = upper().percussionDecayMode === 'Fast' ? 'Slow' : 'Fast'; this._syncPercussion(); this._flash(`PERC ${upper().percussionDecayMode.toUpperCase()}`); },
-    });
-    this.keys.percThird = makeKey(body, 'THIRD', {
-      title: 'Lit: third harmonic. Unlit: second harmonic.',
-      onPress: () => { upper().percussionHarmonic = upper().percussionHarmonic === 3 ? 2 : 3; this._syncPercussion(); this._flash(`PERC ${upper().percussionHarmonic === 3 ? 'THIRD' : 'SECOND'}`); },
-    });
-  }
-
-  _buildRail(parent) {
-    const rail = h('div', 'c2d-rail', parent);
-    const vib = box(rail, 'VIB / CHORUS', 'c2d-box--vib');
-    this.vibTitle = vib.heading;
-    this.vibOptions = {};
-    [['VIBRATO', ['V1', 'V2', 'V3'], 'vibrato'], ['CHORUS', ['C1', 'C2', 'C3'], 'chorus']].forEach(([name, modes, noun]) => {
-      h('span', 'c2d-rowlabel', vib.body, name);
-      modes.forEach((mode) => {
-        this.vibOptions[mode] = makeKey(vib.body, mode, { onPress: () => this._setVibMode(mode), ariaLabel: `${mode} ${noun}` });
-      });
-    });
-    h('span', 'c2d-rowlabel', vib.body, 'APPLY TO');
-    this.keys.vibUpper = makeKey(vib.body, 'UPPER', { onPress: () => this._toggleVib(1), ariaLabel: 'Vibrato or chorus on the upper manual' });
-    this.keys.vibLower = makeKey(vib.body, 'LOWER', { onPress: () => this._toggleVib(0), ariaLabel: 'Vibrato or chorus on the lower manual' });
-
-    const lower = h('div', 'c2d-rail-low', rail);
-    const rotor = box(lower, 'ROTOR SPEAKER', 'c2d-box--rotor');
-    this.rotorKeys = {};
-    [['Stop', 'STOP'], ['Slow', 'SLOW'], ['Fast', 'FAST']].forEach(([state, label]) => {
-      this.rotorKeys[state] = makeKey(rotor.body, label, { onPress: () => this._setRotor(state), ariaLabel: `Rotor ${label.toLowerCase()}` });
-    });
-    const master = box(lower, 'MASTER', 'c2d-box--master');
-    this.knobs.master = makeKnob(master.body, {
-      label: 'LEVEL', value: 0.5, defaultValue: 0.5, size: 64, ariaLabel: 'Master level',
-      onInput: (value) => {
-        this.engine.masterLevel = value;
-        if (this.engine.output) this.engine.output.gain.value = value;
-        this._flash(`MASTER ${Math.round(value * 100)}`);
-      },
-    });
-    this.engine.masterLevel = 0.5;
-    this.knobs.master.dial._oiMidi = { id: 'nord::master', label: 'MASTER', group: 'OUTPUT', get: () => this.knobs.master.value, set: (t) => this.knobs.master.set(t) };
-    this.sliderSetters.master = (value) => this.knobs.master.set(value);
-  }
-
-  _buildDrawbarField(field) {
-    const wrapper = h('div', 'c2d-draw', field);
-    const set = (title, sub, manual, bank, cls) => {
-      const { section, heading, body } = box(wrapper, title, `c2d-set ${cls}`);
-      if (sub) h('small', '', heading, sub);
-      const led = h('i', 'c2d-led c2d-set-led', section);
+    const LABELS = ["BASS\n16'", "STR\n8'", "FLUTE\n4'", "OBOE\n2'", 'TRMP\nII', 'STR\nIII', 'FLUTE\nIV', 'STR\n\u223f', '2\u2154\n\u2227\u2227'];
+    const set = (title, manual, bank) => {
+      const body = this._group(draw, title, 'c2d-set');
       const bars = h('div', 'c2d-bars', body);
-      const shortName = `${manual === 1 ? 'SW' : 'GR'}${bank}`;
       FOOT_LABELS.forEach((footage, index) => {
         const bar = this._makeBar(bars, {
-          index, color: BAR_COLORS[index],
-          ariaLabel: `${manual === 1 ? 'Swell' : 'Great'} ${bank} ${footage} drawbar`,
-          midi: { id: `nord::${manual}:${bank}:${index}`, label: `${footage} drawbar`, group: `${manual === 1 ? 'UPPER' : 'LOWER'} MANUAL \u00b7 BANK ${bank}` },
-          flashName: `${shortName} ${footage}`,
+          index, color: BAR_COLORS[index], ariaLabel: `${title} ${footage} drawbar`, flashName: `${title} ${footage}`,
+          midi: { id: `nord::${manual}:${bank}:${index}`, label: `${footage} drawbar`, group: title },
           read: () => this.engine.manuals[manual].banks[bank][index],
-          write: (value) => {
-            this.engine.setBankDrawbar(manual, bank, index, this._snap(value));
-            return this.engine.manuals[manual].banks[bank][index];
-          },
+          write: (v) => { this.engine.setBankDrawbar(manual, bank, index, this._snap(v)); this._syncPipe(); return this.engine.manuals[manual].banks[bank][index]; },
         });
+        bar.top.textContent = LABELS[index]; bar.sub.innerHTML = FOOT_HTML[index];
+        stopLed(bar, (manual ? 9 : 0) + index, PIPE_DIVISIONS[manual ? 0 : 2].stops[index], manual, bank);
         this.bars[manual][bank][index] = bar;
       });
-      return led;
+      this.setLeds[manual][bank] = makeKey(body, bank, { cls: 'c2d-rank', onPress: () => this._selectBank(manual, bank), ariaLabel: `${title} select` });
     };
-    this.setLeds = { 1: {}, 0: {} };
-    this.setLeds[1].A = set('SWELL A', '(PRESET)', 1, 'A', 'c2d-set--swell');
-    this.setLeds[1].B = set('SWELL B', '(PERC)', 1, 'B', 'c2d-set--swell');
-    const pedal = box(wrapper, 'PEDAL', 'c2d-set c2d-set--pedal');
-    const pedalBars = h('div', 'c2d-bars c2d-bars--pedal', pedal.body);
+    set('SWELL A (PRESET)', 1, 'A'); set('SWELL B (PERC)', 1, 'B');
+    const pbody = this._group(draw, 'PEDAL', 'c2d-set c2d-set--pedal');
+    const pbars = h('div', 'c2d-bars', pbody);
     [0, 1].forEach((index) => {
-      const footage = index === 0 ? "16'" : "8'";
-      const bar = this._makeBar(pedalBars, {
-        index: index === 0 ? 0 : 2, color: index === 0 ? 'brown' : 'white', pedal: true,
-        ariaLabel: `Pedal ${footage} drawbar`,
-        midi: { id: `nord::pedal:${index}`, label: `Pedal ${footage} drawbar`, group: 'PEDAL' },
-        flashName: `PED ${footage}`,
-        read: () => this.engine.pedal.drawbars[index],
-        write: (value) => { this.engine.setPedalDrawbar(index, value); return this.engine.pedal.drawbars[index]; },
+      const field2 = index ? 'release' : 'pluck';
+      this.pedalBars[index] = this._makeBar(pbars, {
+        index, color: 'brown', pedal: true, ariaLabel: `Pedal ${index ? "8'" : "16'"} drawbar`, flashName: `PED ${index ? "8'" : "16'"}`,
+        midi: { id: `nord::pedal:${index}`, label: 'Pedal drawbar', group: 'PEDAL' },
+        read: () => (this.pedalEdit ? 8 - this.engine.pedal[field2] : this.engine.pedal.drawbars[index]),
+        write: (v) => {
+          if (this.pedalEdit) { this.engine.setBassSettings({ [field2]: 8 - v }); return v; }
+          this.engine.setPedalDrawbar(index, v); this._syncPipe(); return this.engine.pedal.drawbars[index];
+        },
       });
-      this.pedalBars[index] = bar;
+      stopLed(this.pedalBars[index], index ? 20 : 18, index ? 'Gedackt 8' : 'Sub 16');
     });
-    this.setLeds[0].A = set('GREAT A', '(PRESET)', 0, 'A', 'c2d-set--great');
-    this.setLeds[0].B = set('GREAT B', '', 0, 'B', 'c2d-set--great');
+    const fagott = h('span', 'c2d-stop', null, 'Fagott 16');
+    pbars.firstChild.children[0].after(fagott);
+    this.stopLeds.push({ b: fagott, number: 19 });
+    set('GREAT A (PRESET)', 0, 'A'); set('GREAT B', 0, 'B');
+
+    const perc = this._group(row, 'PERCUSSION', 'c2d-box--perc');
+    const upper = () => this.engine.manuals[1];
+    [['percOn', 'ON', () => { upper().percussion = !upper().percussion; }],
+      ['percSoft', 'SOFT', () => { upper().percussionLevel = upper().percussionLevel === 'Soft' ? 'Normal' : 'Soft'; }],
+      ['percFast', 'FAST', () => { upper().percussionDecayMode = upper().percussionDecayMode === 'Fast' ? 'Slow' : 'Fast'; }],
+      ['percThird', 'THIRD', () => { upper().percussionHarmonic = upper().percussionHarmonic === 3 ? 2 : 3; }],
+    ].forEach(([name, label, change], i) => key(perc, name, label, () => {
+      if (this.engine.model === 'Pipe') return this._coupler(i + 3);
+      change(); this._syncPercussion();
+    }));
   }
 
   /** Farfisa registers and pipe stops are switches: anything pushed in beyond the half-way point is off. */
   _snap(value) {
     const v = clamp(Math.round(value), 0, 8);
-    return this.engine.model === 'Farf' ? (v >= 4 ? 8 : 0) : v;
+    return ['Farf', 'Pipe'].includes(this.engine.model) ? (v >= 4 ? 8 : 0) : v;
   }
 
   _makeBar(parent, { index, color, ariaLabel, midi, flashName, read, write, pedal = false }) {
@@ -617,69 +566,20 @@ class NordC2D {
     return { el: bar, top, sub, render, get value() { return value; } };
   }
 
-  _buildPipeField(field) {
-    const pipe = h('div', 'c2d-pipe', field);
-    this.stopKeys = [];
-    this.couplerKeys = [];
-    PIPE_DIVISIONS.forEach((division) => {
-      const { body } = box(pipe, division.label, `c2d-pipe-group c2d-pipe-group--${division.offset === 18 ? 'pedal' : division.offset === 9 ? 'swell' : 'great'}`);
-      division.stops.forEach((stop, index) => {
-        const number = division.offset + index;
-        const key = makeKey(body, stop, {
-          cls: 'c2d-key--stop',
-          onPress: () => {
-            const enabled = !this.engine.pipe.stops[number];
-            this.engine.setPipeStop(number, enabled);
-            this._syncPipe();
-            this._flash(`${stop.toUpperCase()} ${enabled ? 'ON' : 'OFF'}`);
-          },
-        });
-        key.btn.dataset.stop = String(number);
-        this.stopKeys[number] = key;
-      });
-    });
-    const couplers = box(pipe, 'COUPLERS', 'c2d-pipe-couplers');
-    PIPE_COUPLERS.forEach((name, index) => {
-      const key = makeKey(couplers.body, name, {
-        cls: 'c2d-key--stop',
-        onPress: () => {
-          const enabled = !this.engine.pipe.couplers[index];
-          this.engine.setPipeCoupler(index, enabled);
-          this._syncPipe();
-          this._flash(`${name} ${enabled ? 'ON' : 'OFF'}`);
-        },
-      });
-      key.btn.dataset.coupler = String(index);
-      this.couplerKeys[index] = key;
-    });
-  }
-
   _buildManual(label, index) {
     const section = h('section', `c2d-manual c2d-manual--${index ? 'upper' : 'lower'}`);
     const side = h('div', 'c2d-side', section);
     const title = h('div', 'c2d-side-title', side);
     h('b', '', title, label);
     h('span', '', title, index ? 'SWELL' : 'GREAT');
-    const banks = h('div', 'c2d-side-keys', side);
+    this.keys[`preset${index}`] = [1, 2, 3].map((n) => makeKey(side, `PRESET ${n}`, { ariaLabel: `${label} preset ${n} (shift: save)`, onPress: () => this._preset(index, n) }));
     this.keys[`bank${index}`] = {};
-    ['A', 'B'].forEach((bank) => {
-      this.keys[`bank${index}`][bank] = makeKey(banks, `DRWB ${bank}`, {
+    ['B', 'A'].forEach((bank) => {
+      this.keys[`bank${index}`][bank] = makeKey(side, `DRWB ${bank}`, {
         ariaLabel: `${label} drawbar set ${bank}`,
-        onPress: () => { this.engine.setDrawbarBank(index, bank); this._syncBanks(); this._flash(`${index ? 'SWELL' : 'GREAT'} SET ${bank}`); },
+        onPress: () => (this.shift ? this._setOctave(index, this.octaves[index] + (bank === 'A' ? 1 : -1)) : this._selectBank(index, bank)),
       });
     });
-    const octave = h('div', 'c2d-oct', side);
-    h('span', 'c2d-legend', octave, 'OCTAVE');
-    const row = h('div', 'c2d-oct-row', octave);
-    const down = h('button', 'c2d-btn c2d-btn--small', row, '\u2212');
-    const readout = h('output', 'c2d-oct-out', row, 'OCT 0');
-    const up = h('button', 'c2d-btn c2d-btn--small', row, '+');
-    down.type = 'button'; up.type = 'button';
-    down.setAttribute('aria-label', `${label} octave down`);
-    up.setAttribute('aria-label', `${label} octave up`);
-    down.addEventListener('click', () => this._setOctave(index, this.octaves[index] - 1));
-    up.addEventListener('click', () => this._setOctave(index, this.octaves[index] + 1));
-    this.keys[`oct${index}`] = readout;
 
     const bed = h('div', 'c2d-keybed', section);
     const keyboard = new Keyboard({ startOctave: 2, octaves: 5, onNoteOn: (note, velocity) => this._noteOn(index, note, velocity), onNoteOff: (note) => this._noteOff(index, note) });
@@ -723,183 +623,244 @@ class NordC2D {
     this.flashTimer = setTimeout(() => { this.flashText = ''; this._renderLcd(); }, duration);
   }
 
-  /* ================================================================ state -> UI ================================================================ */
+  _load(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }
+
+  _save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
+
   _syncAll() {
-    const engine = this.engine;
-    this.crosstalkSelect.value = engine.crosstalk;
-    this.clickSelect.value = engine.keyClick;
-    this.keys.pedal.set(!!engine.pedal.enabled);
-    this.keys.split.set(!!engine.greatSplit);
-    this.shell.classList.toggle('is-pedal', !!engine.pedal.enabled);
-    this._syncFx();
+    this.keys.pedal.set(!!this.engine.pedal.enabled);
+    this.keys.split.set(!!this.engine.greatSplit);
+    this.shell.classList.toggle('is-pedal', !!this.engine.pedal.enabled);
+    this.keys.reverb.set(this.engine.reverb > 0); this.keys.drive.set(this.engine.drive > 0);
+    ['reverb', 'drive'].forEach((n) => { if (this.engine[n] > 0) this.knobs[n].set(this.engine[n], true); });
+    this.knobs.master.set(this.engine.masterLevel, true);
+    const f = this.fxState;
+    this.knobs.tempo.set(1 - f.time / 1.5, true); this.knobs.amount.set(f.amount, true);
+    f.eq.forEach((v, i) => this.knobs[`eq${i}`].set(v / 30 + 0.5, true));
+    this._applyFx();
+    this.keys.live.set(!!this.engine.program.live); this.keys.prog.set(!this.engine.program.live);
     this._syncModel();
-    [0, 1].forEach((index) => this._syncOctave(index));
+    [0, 1].forEach((i) => this._syncOctave(i));
     this._renderLcd();
   }
 
-  _syncFx() {
-    const engine = this.engine;
-    this.fx.reverbOn = engine.reverb > 0;
-    this.fx.driveOn = engine.drive > 0;
-    if (engine.reverb > 0) this.knobs.reverb.set(engine.reverb, true);
-    if (engine.drive > 0) this.knobs.drive.set(engine.drive, true);
-    this.keys.reverb.set(this.fx.reverbOn);
-    this.keys.drive.set(this.fx.driveOn);
-    this.knobs.master.set(engine.masterLevel, true);
+  _applyFx() {
+    const f = this.fxState;
+    this.engine.setPanelFx(f);
+    this.keys.delayOn.set(f.delayOn); this.keys.eqOn.set(f.eqOn); this.keys.feedback.set(f.delaySwell);
+    this.keys.feedback.wrap.querySelector('.c2d-legend').textContent = `FEEDBACK ${f.feedback}`;
+    this._list(this.speakerList, ['TWIN', 'JC', 'ROTARY'], f.speaker);
+  }
+
+  _list(node, items, active) {
+    node.replaceChildren();
+    items.forEach((item) => h('span', item === active ? 'is-on' : '', node, item.toUpperCase()));
   }
 
   _syncModel() {
-    const engine = this.engine;
-    const model = engine.model;
+    const model = this.engine.model;
     this.shell.dataset.model = model;
-    Object.entries(this.modelKeys).forEach(([value, key]) => key.set(value === model));
-    const b3 = model === 'B3';
-    ['percOn', 'percSoft', 'percFast', 'percThird'].forEach((name) => this.keys[name].disable(!b3));
-    this.crosstalkSelect.disabled = !b3;
-    this.clickSelect.disabled = !b3;
-    Object.values(this.rotorKeys).forEach((key) => key.disable(model === 'Pipe'));
-    this.vibTitle.textContent = model === 'Pipe' ? 'TREMULANT' : 'VIB / CHORUS';
-    this._syncLegends();
-    this._syncBars();
-    this._syncBanks();
-    this._syncPercussion();
-    this._syncVibrato();
-    this._syncRotor();
-    this._syncPipe();
+    this._list(this.modelList, ['Farf', 'VX', 'B3', 'Pipe', 'Synth bass'], model);
+    if (this.engine.pedal.synthBass) this.modelList.lastChild.className = 'is-on';
+    this._syncBars(); this._syncBanks(); this._syncPercussion(); this._syncVibrato(); this._syncRotor(); this._syncPipe();
     this._renderLcd();
   }
 
-  _syncLegends() {
-    const legend = LEGENDS[this.engine.model] || LEGENDS.B3;
-    this.legendCells.forEach(({ index, top, sub }) => {
-      top.innerHTML = legend.top[index];
-      sub.textContent = legend.sub[index];
-      sub.title = legend.names ? legend.names[index] : '';
-    });
-  }
-
   _syncBars() {
-    const engine = this.engine;
-    [0, 1].forEach((manual) => ['A', 'B'].forEach((bank) => {
-      this.bars[manual][bank].forEach((bar, index) => bar.render(engine.manuals[manual].banks[bank][index]));
-    }));
-    this.pedalBars.forEach((bar, index) => bar.render(engine.pedal.drawbars[index]));
+    [0, 1].forEach((m) => ['A', 'B'].forEach((b) => this.bars[m][b].forEach((bar, i) => bar.render(this.engine.manuals[m].banks[b][i]))));
+    const p = this.engine.pedal;
+    this.pedalBars.forEach((bar, i) => bar.render(this.pedalEdit ? 8 - p[i ? 'release' : 'pluck'] : p.drawbars[i]));
   }
 
   _syncBanks() {
-    [0, 1].forEach((manual) => {
-      const active = this.engine.manuals[manual].activeBank;
-      ['A', 'B'].forEach((bank) => {
-        this.keys[`bank${manual}`][bank].set(active === bank);
-        this.setLeds[manual][bank].parentElement.classList.toggle('is-active', active === bank);
-        this.setLeds[manual][bank].classList.toggle('is-lit', active === bank);
-      });
+    [0, 1].forEach((m) => {
+      const active = this.engine.manuals[m].activeBank;
+      ['A', 'B'].forEach((b) => { this.keys[`bank${m}`][b].set(active === b); this.setLeds[m][b].set(active === b); });
+      this.keys[`preset${m}`].forEach((k, i) => k.set(this.presetSel[m] === i + 1));
     });
   }
 
   _syncPercussion() {
-    const upper = this.engine.manuals[1];
-    this.keys.percOn.set(!!upper.percussion);
-    this.keys.percSoft.set(upper.percussionLevel === 'Soft');
-    this.keys.percFast.set(upper.percussionDecayMode === 'Fast');
-    this.keys.percThird.set(upper.percussionHarmonic !== 2);
+    if (this.engine.model !== 'Pipe') {
+      const u = this.engine.manuals[1];
+      this.keys.percOn.set(u.percussion); this.keys.percSoft.set(u.percussionLevel === 'Soft');
+      this.keys.percFast.set(u.percussionDecayMode === 'Fast'); this.keys.percThird.set(u.percussionHarmonic !== 2);
+    }
     this.engine.refreshPercussion();
   }
 
   _syncVibrato() {
     const manuals = this.engine.manuals;
-    const active = [1, 0].map((index) => manuals[index].vibrato).filter((mode) => mode !== 'OFF');
-    if (active.length && VIB_MODES.includes(active[0])) this.vibMode = active[0];
-    Object.entries(this.vibOptions).forEach(([mode, key]) => key.set(mode === this.vibMode));
-    this.keys.vibUpper.set(manuals[1].vibrato !== 'OFF');
-    this.keys.vibLower.set(manuals[0].vibrato !== 'OFF');
+    const active = [1, 0].map((i) => manuals[i].vibrato).find((mode) => VIB_MODES.includes(mode));
+    if (active) this.vibMode = active;
+    this._list(this.vibList, ['C2', 'V3', 'C3', 'V2', 'C1', 'V1'], this.vibMode);
+    this.keys.vibUpper.set(manuals[1].vibrato !== 'OFF'); this.keys.vibLower.set(manuals[0].vibrato !== 'OFF');
   }
 
   _syncRotor() {
-    const engine = this.engine;
-    const state = !engine.rotaryEnabled || engine.rotaryBraked ? 'Stop' : engine.rotary ? 'Fast' : 'Slow';
-    Object.entries(this.rotorKeys).forEach(([name, key]) => key.set(name === state));
+    const e = this.engine;
+    if (e.model === 'Pipe') return;
+    this.keys.stopMode.set(this.stopMode);
+    this.keys.slow.set(e.rotaryEnabled && (e.rotaryBraked || !e.rotary));
+    this.keys.fast.set(e.rotaryEnabled && !e.rotaryBraked && e.rotary);
   }
 
   _syncPipe() {
-    const engine = this.engine;
-    this.stopKeys.forEach((key, index) => key.set(!!engine.pipe.stops[index]));
-    this.couplerKeys.forEach((key, index) => key.set(!!engine.pipe.couplers[index]));
+    const pipe = this.engine.model === 'Pipe';
+    if (pipe) {
+      // The drawbars are the stops: pulled past half is on. The 16' pedal bar adds Subbass, then Fagott.
+      const set = (i, on) => { if (this.engine.pipe.stops[i] !== on) this.engine.setPipeStop(i, on); };
+      [0, 1].forEach((m) => this.engine.manuals[m].drawbars.forEach((v, i) => set((m ? 9 : 0) + i, v < 4)));
+      const [low, high] = this.engine.pedal.drawbars;
+      set(18, low <= 5); set(19, low <= 1); set(20, high < 4);
+    }
+    this.stopLeds.forEach(({ b, number, manual, bank }) => {
+      b.classList.toggle('is-on', pipe && !!this.engine.pipe.stops[number] && (!bank || this.engine.manuals[manual].activeBank === bank));
+    });
+    if (pipe) ['stopMode', 'slow', 'fast', 'percOn', 'percSoft', 'percFast', 'percThird'].forEach((n, i) => this.keys[n].set(this.engine.pipe.couplers[i]));
   }
 
-  _syncOctave(index) {
-    this.keys[`oct${index}`].textContent = `OCT ${this.octaves[index] > 0 ? '+' : ''}${this.octaves[index]}`;
+  _syncOctave(index) { this.keyboards[index]?.el.setAttribute('data-octave', String(this.octaves[index])); }
+
+  _coupler(i) { this.engine.setPipeCoupler(i, !this.engine.pipe.couplers[i]); this._syncPipe(); this._flash(PIPE_COUPLERS[i]); }
+
+  _selectBank(manual, bank) {
+    this.presetSel[manual] = 0;
+    this.engine.setDrawbarBank(manual, bank);
+    this._syncBanks(); this._syncPipe();
+    this._flash(`${manual ? 'SWELL' : 'GREAT'} SET ${bank}`);
   }
 
-  /* ================================================================ UI -> engine ================================================================ */
-  _setModel(model) {
-    this.engine.setModel(model);
-    this._syncModel();
-    this._flash(MODEL_LINE[this.engine.model]);
+  _preset(manual, n) {
+    const k = `nord-c2d-preset-${manual}-${n}`;
+    if (this.shift) {
+      const ok = this._save(k, { bars: this.engine.manuals[manual].drawbars, });
+      return this._flash(ok ? `PRESET ${n} SAVED` : 'SAVE FAILED');
+    }
+    const data = this._load(k) || { bars: [[8, 8, 0, 8, 8, 8, 8, 8, 8], [8, 8, 0, 0, 4, 8, 8, 8, 8], [0, 0, 0, 0, 0, 0, 0, 0, 0]][n - 1] };
+    this.presetSel[manual] = n;
+    this.engine.setDrawbarPreset(manual, data.bars);
+    this._syncBanks(); this._syncPipe();
+    this._flash(`${manual ? 'SWELL' : 'GREAT'} PRESET ${n}`);
   }
 
-  /** Pick V1-C3. If vibrato is off on both manuals, picking a type switches it on for both so the button always does something. */
+  _toggleSynthBass() { this.engine.setBassSettings({ synthBass: !this.engine.pedal.synthBass }); this._syncModel(); }
+
+  _setModel(model) { this.engine.setModel(model); this._syncModel(); this._flash(MODEL_LINE[this.engine.model]); }
+
   _setVibMode(mode) {
     this.vibMode = mode;
-    const manuals = this.engine.manuals;
-    const targets = [0, 1].filter((index) => manuals[index].vibrato !== 'OFF');
-    (targets.length ? targets : [0, 1]).forEach((index) => this.engine.setVibrato(index, mode));
+    const on = [0, 1].filter((i) => this.engine.manuals[i].vibrato !== 'OFF');
+    (on.length ? on : [0, 1]).forEach((i) => this.engine.setVibrato(i, mode));
     this._syncVibrato();
-    this._flash(this.engine.model === 'Pipe' ? `TREMULANT ${mode}` : `VIB/CHORUS ${mode}`);
   }
 
-  _toggleVib(index) {
-    const enabled = this.engine.manuals[index].vibrato !== 'OFF';
-    this.engine.setVibrato(index, enabled ? 'OFF' : this.vibMode);
-    this._syncVibrato();
-    this._flash(`${index ? 'UPPER' : 'LOWER'} VIB ${enabled ? 'OFF' : 'ON'}`);
-  }
+  _toggleVib(i) { this.engine.setVibrato(i, this.engine.manuals[i].vibrato !== 'OFF' ? 'OFF' : this.vibMode); this._syncVibrato(); }
 
-  /** STOP bypasses the rotary effect, SLOW and FAST switch it on. The mod wheel acts as the half-moon switch. */
   _setRotor(state) {
-    const engine = this.engine;
-    if (engine.model === 'Pipe') return;
-    if (state === 'Stop') engine.brakeRotary();
-    else if (engine.started) engine.setRotary(state === 'Fast');
-    else {
-      engine.rotary = state === 'Fast';
-      engine.rotaryBraked = false;
-      engine.setRotaryEnabled(true);
-    }
+    const e = this.engine;
+    if (e.model === 'Pipe') return;
+    this.fxState.speaker = 'ROTARY'; this._applyFx();
+    if (state === 'Stop') { e.setRotaryEnabled(true); e.brakeRotary(); }
+    else if (e.started) e.setRotary(state === 'Fast');
+    else { e.rotary = state === 'Fast'; e.rotaryBraked = false; e.setRotaryEnabled(true); }
     this._syncRotor();
-    this._flash(`ROTOR ${state}`);
   }
 
   _setOctave(index, value) {
     this.octaves[index] = clamp(value, -2, 2);
     this.engine.setOctave(index, this.octaves[index]);
     this._syncOctave(index);
+    this._flash(`OCTAVE ${this.octaves[index]}`);
   }
 
-  _changeProgram(direction) {
+  /* Programs: 126 slots. LIVE is a single buffer that saves itself. */
+  _factory(n) {
+    const table = [['B3 DRAWBARS', 'B3', '888000000'], ['FULL ORGAN', 'B3', '888888888'], ['JAZZ PERC', 'B3', '888000000'], ['GOSPEL', 'B3', '888800008'], ['VOX COMBO', 'VX', '888800080'], ['FARF COMBO', 'Farf', '808080800'], ['PIPE PLENUM', 'Pipe', '888888880']];
+    const [name, model, digits] = table[n - 1] || ['INIT', 'B3', '888000000'];
+    const data = JSON.parse(this.initPatch);
+    const bars = [...digits].map((d) => 8 - Number(d));
+    data.model = model;
+    data.manuals.forEach((m) => { m.banks = { A: [...bars], B: [...bars] }; m.drawbars = [...bars]; m.percussion = name === 'JAZZ PERC'; m.activeBank = name === 'JAZZ PERC' ? 'B' : 'A'; });
+    data.pipe.stops = data.pipe.stops.map((_, i) => model === 'Pipe' && [0, 3, 6, 9, 11, 18].includes(i));
+    return { name, data };
+  }
+
+  _loadProgram(index) {
     clearCommunitySource();
-    this.engine.program.index = clamp(this.engine.program.index + (direction === 'next' ? 1 : -1), 1, 126);
-    this.programName = this.engine.program.index <= 104 ? 'PROGRAM' : 'EMPTY';
-    this.flashText = '';
+    const slot = this._load(`nord-c2d-program-${index}`);
+    const { name, data } = slot?.data ? slot : this._factory(index);
+    this.applyCommunityPatch(data, name);
+    this.engine.program.index = index;
     this._renderLcd();
   }
 
-  _selectMidiProgram(program) {
-    clearCommunitySource();
-    this.engine.program.index = clamp(Number(program) + 1, 1, 126);
-    this.programName = this.engine.program.index <= 104 ? 'PROGRAM' : 'EMPTY';
-    this.flashText = '';
-    this._renderLcd();
-  }
-
-  _storeProgram() {
-    if (this.engine.program.memoryProtect) {
-      this._flash('MEM. PROTECT ON', 2200);
-      return;
+  _setLive(live) {
+    const program = this.engine.program;
+    if (program.live === live) return;
+    if (program.live) this._save('nord-c2d-live', this.captureCommunityPatch());
+    this.storing = false; this.menu = null;
+    if (live) {
+      const data = this._load('nord-c2d-live');
+      if (data) this.applyCommunityPatch(data, 'LIVE');
+      this.programName = 'LIVE';
     }
-    localStorage.setItem(`nord-c2d-program-${this.engine.program.index}`, JSON.stringify({ model: this.engine.model, manuals: this.engine.manuals }));
-    this._flash('PROGRAM STORED', 2200);
-    this.engine.program.dirty = false;
+    program.live = live;
+    if (!live) this._loadProgram(program.index);
+    this._syncAll();
+  }
+
+  _openMenu(kind) {
+    const items = {
+      sound: [['KEY CLICK', ['Low', 'Normal', 'High', 'Higher'], () => this.engine.keyClick, (v) => this.engine.setKeyClick(v)],
+        ['CROSSTALK', ['Clean', 'Vintage 1', 'Vintage 2', 'Vintage 3'], () => this.engine.crosstalk, (v) => this.engine.setCrosstalk(v)]],
+      system: [['KEY BOUNCE', [true, false], () => this.engine.keyBounce, (v) => this.engine.setKeyClick(this.engine.keyClick, v)],
+        ['MEM PROTECT', [true, false], () => this.engine.program.memoryProtect, (v) => { this.engine.program.memoryProtect = v; }]],
+    }[kind];
+    if (this.menu?.kind !== kind) this.menu = { kind, i: 0, items };
+    else if (++this.menu.i >= items.length) this.menu = null;
+    this._showMenu();
+  }
+
+  _showMenu() {
+    if (!this.menu) { this.flashText = ''; return this._renderLcd(); }
+    const [label, , get] = this.menu.items[this.menu.i];
+    const v = get();
+    this._flash(`${label.slice(0, 11)} ${typeof v === 'boolean' ? (v ? 'ON' : 'OFF') : v}`, 8000);
+  }
+
+  _step(delta) {
+    if (this.menu) {
+      const [, options, get, set] = this.menu.items[this.menu.i];
+      set(options[(options.indexOf(get()) + delta + options.length) % options.length]);
+      return this._showMenu();
+    }
+    const index = ((this.engine.program.index - 1 + delta + 126) % 126) + 1;
+    if (this.storing) { this.engine.program.index = index; return this._flash(`STORE TO ${index}?`, 8000); }
+    if (this.engine.program.live) return this._flash('PRESS PROG');
+    this._loadProgram(index);
+  }
+
+  _selectMidiProgram(program) { this.engine.program.live = false; this._loadProgram(clamp(Number(program) + 1, 1, 126)); this._syncAll(); }
+
+  /* First press picks the location, second confirms. Shift + STORE names the program first. */
+  _storeProgram() {
+    const program = this.engine.program;
+    if (program.memoryProtect) return this._flash('SYSTEM: PROTECT', 2500);
+    if (!this.storing) {
+      if (this.shift) {
+        const name = window.prompt('Program name', this.programName);
+        if (!name) return;
+        this.programName = name.slice(0, 14).toUpperCase();
+      }
+      this.storing = true; this.keys.store.set(true);
+      return this._flash(`STORE TO ${program.index}?`, 8000);
+    }
+    const ok = this._save(`nord-c2d-program-${program.index}`, { name: this.programName, data: this.captureCommunityPatch() });
+    this.storing = false; this.keys.store.set(false);
+    program.live = false;
+    this._syncAll();
+    this._flash(ok ? 'PROGRAM STORED' : 'STORE FAILED', 2200);
   }
 
   /* ================================================================ MIDI + keyboard ================================================================ */
@@ -987,12 +948,22 @@ class NordC2D {
       expressionLevel: this.engine.expressionLevel,
       octaveShift: [...this.engine.octaveShift],
       programIndex: this.engine.program.index,
+      panelFx: { ...this.fxState, eq: [...this.fxState.eq] },
+      presetSel: [...this.presetSel],
     });
   }
 
   applyCommunityPatch(raw, title = 'Community registration') {
     const patch = validateCommunityNord(raw);
     const engine = this.engine;
+    if (patch.model === 'Pipe') {
+      const stops = patch.pipe.stops;
+      patch.manuals.forEach((m, n) => {
+        const bars = m.drawbars.map((_, i) => (stops[(n ? 9 : 0) + i] ? 0 : 8));
+        m.banks[m.activeBank] = bars; m.drawbars = [...bars];
+      });
+      patch.pedal.drawbars = [stops[19] ? 0 : stops[18] ? 4 : 8, stops[20] ? 0 : 8];
+    }
     engine.setModel(patch.model);
     engine.setCrosstalk(patch.crosstalk || 'Vintage 3');
     engine.setKeyClick(patch.keyClick || 'Normal', patch.keyBounce !== false);
@@ -1025,6 +996,9 @@ class NordC2D {
     if (patch.rotaryEnabled) engine.setRotary(!!patch.rotary);
     if (patch.rotaryBraked) engine.brakeRotary();
     engine.program.index = clamp(Number(patch.programIndex) || 1, 1, 126);
+    this.fxState = { delayOn: false, time: 0.3, feedback: 1, amount: 0.3, eqOn: false, eq: [0, 0, 0], speaker: 'ROTARY', delaySwell: false, ...patch.panelFx };
+    this.presetSel = [0, 0];
+    (patch.presetSel || []).forEach((n, m) => { const saved = n && this._load(`nord-c2d-preset-${m}-${n}`); if (saved) { this.presetSel[m] = n; engine.setDrawbarPreset(m, saved.bars); } });
     this.octaves = [...patch.octaveShift];
     this.programName = String(title).slice(0, 40).toUpperCase();
     this.flashText = '';

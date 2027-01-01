@@ -7,7 +7,7 @@ import { WorkletEngine } from './workletEngine.js';
 import { LittlePhattyEngine } from '../engine/LittlePhattyEngine.js';
 import { LittlePhattyPresetManager } from '../engine/LittlePhattyPresetManager.js';
 import { Sub37Engine } from '../engine/Sub37Engine.js';
-import { NordC2DEngine } from '../engine/NordC2DEngine.js?v=20261231-hammond-r2';
+import { NordC2DEngine } from '../engine/NordC2DEngine.js?v=20261231-panel-r6';
 import { TR808Engine, LANES } from '../engine/TR808Engine.js';
 import { Prophet10Engine } from '../engine/Prophet10Engine.js';
 import { COMMUNITY_INSTRUMENTS } from '../data/communityInstruments.js';
