@@ -1,6 +1,6 @@
 import { WorkletEngine } from './shared/workletEngine.js';
 import { PresetStore, num } from './shared/presetStore.js';
-import { el, knob, select, display, performance, power, presetBar, footer } from './shared/panel.js';
+import { el, knob, select, display, performance, power, presetBar } from './shared/panel.js';
 import { MELLOTRON_PRESETS } from './data/mellotronPresets.js';
 import { consumeCommunityInstrumentPreset, createCommunityShareButton } from './shared/communityPreset.js';
 
@@ -188,13 +188,6 @@ class MellotronApp {
   }
   updateTapeReadout() {
     const sound = SOUND_NAMES[this.patch.frame]?.[this.patch.track] || 'UNASSIGNED TAPE';
-    this.tapeName.textContent = sound.toUpperCase();
-    this.tapeTrack.textContent = `TRACK ${TRACK_LETTERS[this.patch.track]} / FRAME ${this.patch.frame + 1}`;
-    this.tape.dataset.track = String(this.patch.track);
-    this.stationNames.forEach((node, i) => {
-      node.textContent = SOUND_NAMES[this.patch.frame]?.[i] || '';
-      node.parentElement.classList.toggle('is-selected', i === this.patch.track);
-    });
     this.display.set(sound.toUpperCase(), `FRAME ${this.patch.frame + 1} · TRACK ${TRACK_LETTERS[this.patch.track]}`);
   }
   build() {
@@ -202,43 +195,43 @@ class MellotronApp {
     const page = el('div', 'pn-page m400-page', root);
     this.shell = el('div', 'm400-instrument', page);
 
-    // ---- Cabinet: only what is on the real instrument ----------------------
+    // ---- Cabinet: controls and nameplate on top, keyboard, front ----------
     const cabinet = el('section', 'm400-cabinet', this.shell);
     cabinet.setAttribute('aria-label', 'Mellotron M400');
     const lid = el('div', 'm400-lid', cabinet);
-    const badge = el('div', 'm400-badge', lid);
-    el('strong', '', badge, 'mellotron');
-    el('span', '', badge, 'MODEL 400');
-
-    const deck = el('div', 'm400-deck', cabinet);
-    const plate = el('div', 'm400-plate', deck);
+    const plate = el('div', 'm400-plate', lid);
     plate.setAttribute('role', 'group');
     plate.setAttribute('aria-label', 'M400 control panel');
     const lamp = el('div', 'm400-lamp', plate);
     this.lamp = el('i', '', lamp);
     el('span', 'm400-plate__label', lamp, 'POWER');
-    this.ui.track = trackSelector(plate, DEF.track, (v) => this.set('track', v));
     const knobs = el('div', 'm400-plate__knobs', plate);
     const percent = (v) => `${Math.round(v * 100)}%`;
     const scale = [[0, '0'], [0.5, '5'], [1, '10']];
     this.ui.volume = panelKnob(knobs, scale, { label: 'VOLUME', min: 0, max: 1, value: DEF.volume, formatValue: percent, onChange: (v) => this.set('volume', v) });
     this.ui.tone = panelKnob(knobs, scale, { label: 'TONE', min: 0, max: 1, value: DEF.tone, formatValue: percent, onChange: (v) => this.set('tone', v) });
     this.ui.pitch = panelKnob(knobs, [[0, '−'], [0.5, '0'], [1, '+']], { label: 'PITCH', min: -1, max: 1, value: DEF.pitch, formatValue: (v) => `${v >= 0 ? '+' : ''}${(v * 8).toFixed(1)}%`, onChange: (v) => this.set('pitch', v) });
+    this.ui.track = trackSelector(plate, DEF.track, (v) => this.set('track', v));
+    const badge = el('div', 'm400-badge', lid);
+    el('strong', '', badge, 'mellotron');
+    el('span', '', badge, 'MODEL 400');
+
+    const deck = el('div', 'm400-deck', cabinet);
     this.keywell = el('div', 'm400-keywell', deck);
-    el('div', 'm400-cheek', deck).setAttribute('aria-hidden', 'true');
 
     const front = el('div', 'm400-front', cabinet);
-    const jack = el('div', 'm400-jack', front);
-    jack.setAttribute('aria-hidden', 'true');
-    el('i', '', jack);
-    el('span', '', jack, 'VOLUME PEDAL');
     el('div', 'm400-maker', front, 'STREETLY ELECTRONICS · ENGLAND');
     const feet = el('div', 'm400-feet', cabinet);
     feet.setAttribute('aria-hidden', 'true');
     el('i', '', feet); el('i', '', feet);
 
-    // The one Overture control beside the cabinet: it moves the 35 keys.
-    const range = el('div', 'm400-range', this.shell);
+    // ---- One console for Overture's frame library, memory and readout -----
+    const tray = el('section', 'm400-tray', this.shell);
+    tray.setAttribute('aria-label', 'VIRTUAL FRAME LIBRARY and frame memory');
+    this.display = display(tray);
+    this.ui.frame = select(tray, 'TAPE FRAME', FRAMES, DEF.frame, (v) => this.set('frame', Number(v)));
+    this.presets = presetBar(tray, { factory: MELLOTRON_PRESETS, store: this.store, display: this.display, filename: 'mellotron-m400-frame', panic: () => this.perf.allOff(), apply: (data, name) => { this.patch = validate(data); this.refresh(); this.display.set(`FRAME  ${name}`, 'TAPE HEAD READY'); }, capture: () => ({ ...this.patch }) });
+    const range = el('div', 'm400-range', tray);
     range.setAttribute('role', 'group');
     range.setAttribute('aria-label', 'Keyboard octave');
     el('span', '', range, 'KEYBOARD OCTAVE');
@@ -248,47 +241,12 @@ class MellotronApp {
       button.addEventListener('click', () => this.setRange(i));
       return button;
     });
-
-    // ---- Tape frame tray: Overture's library, readout and memory -----------
-    const tray = el('div', 'm400-tray', this.shell);
-
-    const frame = el('section', 'm400-card m400-card--frame', tray);
-    const frameTitle = el('h2', '', frame, 'TAPE FRAME');
-    el('span', '', frameTitle, 'VIRTUAL FRAME LIBRARY');
-    this.ui.frame = select(frame, 'INSTALLED FRAME', FRAMES, DEF.frame, (v) => this.set('frame', Number(v)));
-    const stations = el('ul', 'm400-stations', frame);
-    this.stationNames = TRACK_LETTERS.map((letter, i) => {
-      const item = el('li', '', stations);
-      const pick = el('button', '', item);
-      pick.type = 'button';
-      pick.addEventListener('click', () => { this.ui.track.setValue(i); });
-      el('b', '', pick, letter);
-      return el('span', '', pick);
-    });
-
-    const monitor = el('section', 'm400-card m400-card--monitor', tray);
-    const monitorTitle = el('h2', '', monitor, 'TAPE HEAD MONITOR');
-    this.midi = el('span', 'pn-midi', monitorTitle, 'MIDI: searching…');
-    this.display = display(monitor);
-    this.tapeName = el('strong', 'm400-sr', monitor);
-    this.tapeTrack = el('span', 'm400-sr', monitor);
-    // A tape carries three tracks side by side, A nearest the bottom edge.
-    this.tape = el('div', 'm400-tape', monitor);
-    this.tape.setAttribute('aria-hidden', 'true');
-    ['C', 'B', 'A'].forEach((letter) => el('span', '', this.tape, letter));
-    el('i', '', this.tape);
-
-    const memory = el('section', 'm400-card m400-card--memory', tray);
-    const memoryTitle = el('h2', '', memory, 'FRAME MEMORY');
-    el('span', '', memoryTitle, 'OVERTURE TAPE REGISTRATIONS');
-    this.presets = presetBar(memory, { factory: MELLOTRON_PRESETS, store: this.store, display: this.display, filename: 'mellotron-m400-frame', panic: () => this.perf.allOff(), apply: (data, name) => { this.patch = validate(data); this.refresh(); this.display.set(`FRAME  ${name}`, 'TAPE HEAD READY'); }, capture: () => ({ ...this.patch }) });
-    createCommunityShareButton(memory, {
+    this.midi = el('div', 'pn-midi', tray, 'MIDI: searching…');
+    createCommunityShareButton(tray, {
       instrumentId: 'mellotron-m400', className: 'pn-button',
       getData: () => validate(this.patch), getAudioOutput: () => this.engine.output,
       getTitle: () => 'Mellotron M400 frame',
     });
-
-    footer(this.shell, 'M400 · 35 KEYS · OCTAVE SWITCH COVERS G2-F6 · THREE SELECTABLE TAPE TRACKS · FINITE 8-SECOND REPLAY · ESC PANIC');
     this.updateTapeReadout();
   }
   refresh() {
