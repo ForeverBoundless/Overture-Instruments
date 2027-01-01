@@ -41,15 +41,16 @@ body.m400-body {
 .m400-lamp i.is-lit { background: radial-gradient(circle at 35% 30%, #ffd1c4, #ff3b22 45%, #a80f00); box-shadow: 0 0 10px 2px #ff452b99; }
 
 .m400-selector { display: grid; justify-items: center; gap: 2px; }
-.m400-selector__dial { position: relative; width: 92px; height: 56px; }
+.m400-selector__dial { position: relative; width: 92px; height: 62px; }
 .m400-selector__knob {
-  position: absolute; left: 50%; top: 22px; width: 34px; height: 34px; margin-left: -17px; padding: 0;
-  border: 3px solid #0c0c0c; border-radius: 50%; cursor: pointer;
+  position: absolute; left: 50%; top: 21px; width: 40px; height: 40px; margin-left: -20px; padding: 0;
+  border: 3px solid #0c0c0c; border-radius: 50%; cursor: grab; touch-action: none;
   background: radial-gradient(circle at 36% 30%, #55555a, #1b1b1d 60%, #0a0a0b);
   box-shadow: 0 3px 4px #0007;
   transition: transform .14s ease-out;
 }
-.m400-selector__knob i { position: absolute; left: 50%; top: 2px; width: 3px; height: 13px; margin-left: -1.5px; border-radius: 2px; background: #f4f3ee; }
+.m400-selector__knob:active { cursor: grabbing; }
+.m400-selector__knob i { position: absolute; left: 50%; top: 2px; width: 3px; height: 15px; margin-left: -1.5px; border-radius: 2px; background: #f4f3ee; }
 .m400-selector__dial[data-track="0"] .m400-selector__knob { transform: rotate(-58deg); }
 .m400-selector__dial[data-track="2"] .m400-selector__knob { transform: rotate(58deg); }
 .m400-selector__stop {

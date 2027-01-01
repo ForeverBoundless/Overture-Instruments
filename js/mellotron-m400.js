@@ -97,7 +97,7 @@ function trackSelector(parent, value, onChange) {
   rotor.type = 'button';
   rotor.tabIndex = -1;
   rotor.setAttribute('aria-hidden', 'true');
-  rotor.title = 'Turn to the next track';
+  rotor.title = 'Drag to turn, or click for the next track';
   el('i', '', rotor);
   let current = value;
   const stops = TRACKS.map((track) => {
@@ -122,7 +122,32 @@ function trackSelector(parent, value, onChange) {
     if (!silent) onChange(current);
   };
   stops.forEach((stop, i) => stop.addEventListener('click', () => setValue(i)));
-  rotor.addEventListener('click', () => setValue((current + 1) % 3));
+  // Drag to turn, as on the other knobs: up or right goes toward C.
+  let drag = null;
+  let turned = false;
+  rotor.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    rotor.setPointerCapture?.(event.pointerId);
+    drag = { x: event.clientX, y: event.clientY, from: current };
+    turned = false;
+  });
+  rotor.addEventListener('pointermove', (event) => {
+    if (!drag) return;
+    const travel = (event.clientX - drag.x) - (event.clientY - drag.y);
+    if (Math.abs(travel) > 5) turned = true;
+    const next = Math.min(2, Math.max(0, drag.from + Math.round(travel / 24)));
+    if (next !== current) setValue(next);
+  });
+  const release = () => { drag = null; };
+  rotor.addEventListener('pointerup', release);
+  rotor.addEventListener('pointercancel', release);
+  rotor.addEventListener('lostpointercapture', release);
+  rotor.addEventListener('click', () => {
+    // The click that ends a drag must not move the selector again.
+    if (turned) { turned = false; return; }
+    setValue((current + 1) % 3);
+  });
   root.addEventListener('keydown', (event) => {
     const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key];
     if (!step) return;
