@@ -354,7 +354,7 @@ class NordC2D {
 
     const speaker = this._group(top, 'SPEAKER');
     this.speakerList = h('div', 'c2d-list', speaker);
-    key(speaker, 'speaker', 'PANIC', () => {
+    key(speaker, 'speaker', 'TYPE / PANIC', () => {
       if (this.shift) { this._midiAllNotesOff(); return this._flash('PANIC'); }
       const order = ['ROTARY', 'TWIN', 'JC'];
       this.fxState.speaker = order[(order.indexOf(this.fxState.speaker) + 1) % 3];
@@ -416,12 +416,12 @@ class NordC2D {
 
     const row = h('div', 'c2d-rowb', panel);
     const rail = h('div', 'c2d-rail', row);
-    const vib = this._group(rail, 'VIB/CHORUS/TREM', 'c2d-box--vib');
+    const vib = this._group(rail, 'VIB / CHORUS', 'c2d-box--vib');
     this.vibList = h('div', 'c2d-list c2d-list--vib', vib);
     key(vib, 'vibMode', 'MODE', () => { const order = ['V1', 'C1', 'V2', 'C2', 'V3', 'C3']; this._setVibMode(order[(order.indexOf(this.vibMode) + 1) % 6]); });
     key(vib, 'vibUpper', 'SWELL', () => this._toggleVib(1));
     key(vib, 'vibLower', 'GREAT', () => this._toggleVib(0));
-    const rotor = this._group(rail, 'ROTARY SPEAKER');
+    const rotor = this._group(rail, 'ROTARY', 'c2d-box--rotor');
     const dual = (name, label, coupler, normal) => {
       key(rotor, name, label, () => (this.engine.model === 'Pipe' ? this._coupler(coupler) : normal()), label);
     };
@@ -434,7 +434,7 @@ class NordC2D {
     this.setLeds = { 1: {}, 0: {} };
     const stopLed = (bar, number, name, manual, bank) => {
       const b = h('span', 'c2d-stop', null, name);
-      bar.el.parentElement.prepend(b);
+      bar.stops.appendChild(b);
       this.stopLeds.push({ b, number, manual, bank });
     };
     const LABELS = ["BASS\n16'", "STR\n8'", "FLUTE\n4'", "OBOE\n2'", 'TRMP\nII', 'STR\nIII', 'FLUTE\nIV', 'STR\n\u223f', '2\u2154\n\u2227\u2227'];
@@ -471,7 +471,7 @@ class NordC2D {
       stopLed(this.pedalBars[index], index ? 20 : 18, index ? 'Gedackt 8' : 'Sub 16');
     });
     const fagott = h('span', 'c2d-stop', null, 'Fagott 16');
-    pbars.firstChild.children[0].after(fagott);
+    this.pedalBars[0].stops.appendChild(fagott);
     this.stopLeds.push({ b: fagott, number: 19 });
     set('GREAT A (PRESET)', 0, 'A'); set('GREAT B', 0, 'B');
 
@@ -485,6 +485,9 @@ class NordC2D {
       if (this.engine.model === 'Pipe') return this._coupler(i + 3);
       change(); this._syncPercussion();
     }));
+    // In the Pipe model these seven buttons are the couplers, so print what each one couples.
+    ['stopMode', 'slow', 'fast', 'percOn', 'percSoft', 'percFast', 'percThird']
+      .forEach((name, i) => h('span', 'c2d-coupler', this.keys[name].wrap, PIPE_COUPLERS[i]));
   }
 
   /** Farfisa registers and pipe stops are switches: anything pushed in beyond the half-way point is off. */
@@ -495,6 +498,7 @@ class NordC2D {
 
   _makeBar(parent, { index, color, ariaLabel, midi, flashName, read, write, pedal = false }) {
     const wrap = h('div', 'c2d-bw', parent);
+    const stops = h('div', 'c2d-stops', wrap);
     const top = h('div', 'c2d-bt', wrap);
     const bar = h('div', `c2d-bar c2d-bar--${color}`, wrap);
     bar.tabIndex = 0;
@@ -563,7 +567,7 @@ class NordC2D {
     // Legacy MIDI-learn behaviour: 0..1 maps straight onto the engine value, so 1 is fully pushed in.
     bar._oiMidi = { id: midi.id, label: midi.label, group: midi.group, get: () => value / 8, set: (t) => commit(t * 8) };
     render(value);
-    return { el: bar, top, sub, render, get value() { return value; } };
+    return { el: bar, stops, top, sub, render, get value() { return value; } };
   }
 
   _buildManual(label, index) {
@@ -620,7 +624,12 @@ class NordC2D {
     this.flashText = String(text).toUpperCase();
     this._renderLcd();
     clearTimeout(this.flashTimer);
-    this.flashTimer = setTimeout(() => { this.flashText = ''; this._renderLcd(); }, duration);
+    this.flashTimer = setTimeout(() => {
+      this.flashText = '';
+      this.menu = null;
+      if (this.storing) { this.storing = false; this.keys.store.set(false); }
+      this._renderLcd();
+    }, duration);
   }
 
   _load(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }
@@ -746,7 +755,12 @@ class NordC2D {
 
   _toggleSynthBass() { this.engine.setBassSettings({ synthBass: !this.engine.pedal.synthBass }); this._syncModel(); }
 
-  _setModel(model) { this.engine.setModel(model); this._syncModel(); this._flash(MODEL_LINE[this.engine.model]); }
+  _setModel(model) {
+    this.engine.setModel(model);
+    // The Pipe model bypasses the rotary cabinet; bring it back when leaving Pipe.
+    this.engine.setRotaryEnabled(this.fxState.speaker === 'ROTARY');
+    this._syncModel(); this._flash(MODEL_LINE[this.engine.model]);
+  }
 
   _setVibMode(mode) {
     this.vibMode = mode;
@@ -797,9 +811,12 @@ class NordC2D {
 
   _setLive(live) {
     const program = this.engine.program;
+    if (this.menu || this.storing) {
+      this.menu = null; this.storing = false; this.keys.store.set(false);
+      this.flashText = ''; this._renderLcd();
+    }
     if (program.live === live) return;
     if (program.live) this._save('nord-c2d-live', this.captureCommunityPatch());
-    this.storing = false; this.menu = null;
     if (live) {
       const data = this._load('nord-c2d-live');
       if (data) this.applyCommunityPatch(data, 'LIVE');
@@ -990,15 +1007,17 @@ class NordC2D {
     engine.setDrive(patch.drive ?? 0);
     engine.masterLevel = clamp(Number(patch.masterLevel) || 0, 0, 1);
     if (engine.output) engine.output.gain.value = engine.masterLevel;
+    // Registrations that name a speaker follow it; older ones keep their own rotary switch.
+    const rotaryOn = patch.panelFx?.speaker ? patch.panelFx.speaker === 'ROTARY' : !!patch.rotaryEnabled;
     engine.rotary = !!patch.rotary;
-    engine.setRotaryEnabled(!!patch.rotaryEnabled);
+    engine.setRotaryEnabled(rotaryOn);
     engine.rotaryBraked = false;
-    if (patch.rotaryEnabled) engine.setRotary(!!patch.rotary);
+    if (rotaryOn) engine.setRotary(!!patch.rotary);
     if (patch.rotaryBraked) engine.brakeRotary();
     engine.program.index = clamp(Number(patch.programIndex) || 1, 1, 126);
     this.fxState = { delayOn: false, time: 0.3, feedback: 1, amount: 0.3, eqOn: false, eq: [0, 0, 0], speaker: 'ROTARY', delaySwell: false, ...patch.panelFx };
     this.presetSel = [0, 0];
-    (patch.presetSel || []).forEach((n, m) => { const saved = n && this._load(`nord-c2d-preset-${m}-${n}`); if (saved) { this.presetSel[m] = n; engine.setDrawbarPreset(m, saved.bars); } });
+    (patch.presetSel || []).forEach((n, m) => { if (n) { this.presetSel[m] = n; engine.setDrawbarPreset(m, patch.manuals[m].drawbars); } });
     this.octaves = [...patch.octaveShift];
     this.programName = String(title).slice(0, 40).toUpperCase();
     this.flashText = '';

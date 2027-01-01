@@ -266,50 +266,59 @@ body.nord-c2d-body {
 }
 
 /* ---- C2D panel layout: one top strip, one drawbar row ---- */
-.c2d-top, .c2d-rowb { display: flex; gap: 6px; align-items: stretch; padding: 4px 6px; }
-.c2d-top .c2d-box { flex: 0 0 auto; }
-.c2d-top .c2d-box-body, .c2d-rail .c2d-box-body { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: center; }
-.c2d-top .c2d-box--program { flex: 1; }
-.c2d-brand { display: flex; flex-direction: column; align-items: center; font-size: 22px; }
+.c2d-top, .c2d-rowb { display: flex; align-items: stretch; padding: 4px 6px; }
+.c2d-top { gap: 4px; }
+.c2d-rowb { gap: 6px; }
+
+.c2d-brand { display: flex; flex-direction: column; align-items: center; width: 84px; font-size: 17px; }
+.c2d-top section.c2d-box { flex: 0 0 auto; min-width: 0; padding-left: 3px; padding-right: 3px; }
+.c2d-top .c2d-box-body { display: flex; flex-wrap: nowrap; gap: 2px; align-items: center; justify-content: center; }
+.c2d-top section.c2d-box--program { flex: 1 0 auto; }
+.c2d-top .c2d-lcd { flex: 0 0 180px; align-self: center; height: 56px; min-width: 0; padding-left: 5px; padding-right: 5px; font-size: 16px; }
+.c2d-top .c2d-key { width: 42px; min-width: 0; }
+.c2d-top .c2d-btn { width: 34px; }
+.c2d-top .c2d-key .c2d-legend { max-width: 42px; font-size: 7px; white-space: normal; letter-spacing: 0; }
+.c2d-top .c2d-knob { --k: 38px !important; }
 .c2d-list { display: flex; flex-direction: column; font-size: 10px; color: var(--c2d-dim); }
 .c2d-list span.is-on { color: var(--c2d-led); font-weight: 700; }
-.c2d-list--vib { flex-direction: row; flex-wrap: wrap; width: 60px; gap: 3px; }
-.c2d-rowb > .c2d-rail { width: 118px; flex: 0 0 118px; }
+.c2d-list--vib { flex-direction: row; flex-wrap: wrap; justify-content: center; width: 66px; gap: 3px; }
+
+/* left rail and percussion column */
+.c2d-rowb > .c2d-rail { flex: 0 0 120px; width: 120px; }
+.c2d-rowb > .c2d-box--perc { flex: 0 0 94px; padding-left: 4px; padding-right: 4px; }
+.c2d-rowb .c2d-box > h2 { left: 6px; padding: 0 5px; letter-spacing: .08em; }
+.c2d-rail .c2d-box-body { display: flex; flex-wrap: wrap; gap: 8px 4px; align-items: flex-start; align-content: center; justify-content: center; }
+.c2d-rowb > .c2d-box--perc .c2d-box-body { display: flex; flex-direction: column; align-items: center; justify-content: space-around; }
+.c2d-rowb .c2d-key { width: 48px; }
+.c2d-rowb .c2d-btn { width: 40px; }
+.c2d-rail .c2d-box--rotor .c2d-box-body { flex-direction: column; flex-wrap: nowrap; align-items: center; justify-content: space-around; }
+.c2d-coupler { font: 700 6.5px/1.1 var(--font-ui); letter-spacing: .04em; color: var(--c2d-dim); opacity: .55; white-space: nowrap; }
+.c2d-chassis[data-model="Pipe"] .c2d-coupler { color: var(--c2d-head); opacity: 1; }
+
+/* drawbar sets: every column is stop name, voice legend, drawbar, footage */
 .c2d-rowb > .c2d-field { flex: 1; min-width: 0; }
-.c2d-rowb > .c2d-box--perc { flex: 0 0 64px; }
 .c2d-field .c2d-draw { display: flex; gap: 4px; }
-.c2d-draw .c2d-set { flex: 9 1 0; min-width: 0; padding-left: 2px; padding-right: 2px; }
-.c2d-draw .c2d-set--pedal { flex: 2.4 1 0; }
-.c2d-draw .c2d-bars { display: flex; gap: 1px; padding: 0; }
-.c2d-draw .c2d-bw { flex: 1 1 0; min-width: 0; width: auto; }
-.c2d-draw .c2d-bt { font-size: 8px; text-align: center; min-height: 22px; }
-.c2d-stop { display: block; width: 100%; height: 34px; overflow: hidden; padding: 0; border: 0; background: #0b0b0c; color: #eee; font: 700 7px/1.1 var(--font-ui); text-align: center; }
-.c2d-set--pedal .c2d-stop { height: 17px; }
-.c2d-stop::after { content: ''; display: block; width: 6px; height: 6px; margin: 2px auto 0; border-radius: 50%; background: var(--c2d-led-off); }
+.c2d-draw .c2d-set { flex: 9 1 0; min-width: 0; padding: 14px 2px 6px; }
+.c2d-draw .c2d-set--pedal { flex: 2.6 1 0; }
+.c2d-draw .c2d-set .c2d-box-body { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-end; gap: 6px; }
+.c2d-draw .c2d-bars { display: flex; gap: 1px; }
+.c2d-draw .c2d-bw { display: flex; flex: 1 1 0; flex-direction: column; align-items: stretch; min-width: 0; }
+.c2d-stops { display: flex; flex-direction: column; height: 34px; }
+.c2d-stop { display: flex; flex: 1 1 0; flex-direction: column; align-items: center; justify-content: space-between; min-height: 0; overflow: hidden; padding: 1px 0 2px; background: #0b0b0c; color: #eee; font: 700 7px/1.1 var(--font-ui); text-align: center; }
+.c2d-stop::after { content: ''; flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--c2d-led-off); }
 .c2d-stop.is-on::after { background: var(--c2d-led); box-shadow: 0 0 6px var(--c2d-led); }
-.c2d-manual .c2d-side { display: flex; flex-direction: column; justify-content: space-around; align-items: center; }
-.c2d-top .c2d-box--program .c2d-box-body { flex-wrap: nowrap; }
-.c2d-top .c2d-btn, .c2d-rail .c2d-btn, .c2d-box--perc .c2d-btn { width: 40px; min-width: 0; }
-.c2d-top .c2d-lcd { flex: 0 0 180px; min-width: 0; }
-.c2d-draw .c2d-bt { white-space: pre-line; font-size: 8px; line-height: 1.2; }
-.c2d-rowb > .c2d-box--perc .c2d-box-body { display: flex; flex-direction: column; align-items: center; justify-content: space-around; height: 100%; }
-.c2d-top section.c2d-box.c2d-box--program .c2d-box-body { display: flex; flex-direction: row; align-items: center; }
-.c2d-top .c2d-box--program .c2d-lcd { height: 56px; min-height: 0; align-self: center; }
-.c2d-draw .c2d-stop { font-size: 7px; }
-.c2d-top section.c2d-box.c2d-box--program { flex: 1 0 auto; width: auto; grid-column: auto; }
-.c2d-draw .c2d-set .c2d-box-body { display: flex; flex-direction: column; align-items: stretch; }
-.c2d-draw .c2d-set .c2d-bw { position: relative; top: 0; margin: 0; padding: 0; align-self: flex-start; transform: none; }
-.c2d-draw .c2d-key.c2d-rank { position: static; align-self: center; margin-top: 4px; transform: none; }
-.c2d-draw .c2d-rank .c2d-btn { width: 24px; height: 16px; min-width: 0; }
-.c2d-draw .c2d-set .c2d-box-body { flex-wrap: nowrap; justify-content: flex-start; }
-.c2d-top { gap: 4px; }
-.c2d-top section.c2d-box { padding-left: 3px; padding-right: 3px; min-width: 0; }
-.c2d-top section.c2d-box.c2d-box--program { flex: 0 0 auto; }
-.c2d-top .c2d-box-body { gap: 2px; flex-wrap: nowrap; }
-.c2d-top .c2d-key { width: 42px; min-width: 0; }
-.c2d-top .c2d-key .c2d-btn { width: 34px; }
-.c2d-top .c2d-key .c2d-legend { max-width: 42px; font-size: 7px; white-space: normal; text-align: center; letter-spacing: 0; }
-.c2d-top .c2d-knob { --k: 38px !important; }
-.c2d-top .c2d-box--program .c2d-lcd { flex: 0 0 158px; font-size: 15px; padding-left: 5px; padding-right: 5px; }
-.c2d-brand { font-size: 17px; width: 84px; }
-.c2d-draw .c2d-key.c2d-rank { order: -1; align-self: flex-end; margin: 0 2px 2px 0; }
+.c2d-set--pedal .c2d-stop { flex-direction: row; justify-content: center; align-items: center; gap: 3px; padding: 0; }
+.c2d-draw .c2d-bt { display: flex; align-items: flex-end; justify-content: center; height: 27px; padding: 0 0 2px; font-size: 8px; line-height: 1.2; text-align: center; white-space: pre-line; }
+.c2d-draw .c2d-bs { height: 24px; font-size: 9px; color: var(--c2d-ink); }
+.c2d-draw .c2d-key.c2d-rank { order: -1; align-self: center; }
+.c2d-draw .c2d-rank .c2d-btn { width: 30px; height: 16px; }
+/* the pedal set has no A / B button, so its columns sit on the same baseline as the manuals */
+
+/* presets and drawbar-set buttons beside each manual, no taller than the keys */
+.c2d-manual .c2d-side { display: grid; grid-template-columns: repeat(3, 50px); gap: 8px 12px; align-content: center; justify-content: center; }
+.c2d-side .c2d-side-title { grid-column: 1 / -1; }
+.c2d-top section.c2d-box--program .c2d-box-body { flex-direction: row; }
+.c2d-rail .c2d-box--vib .c2d-box-body { gap: 6px 2px; }
+.c2d-rail .c2d-list--vib { width: 58px; flex: 0 0 58px; margin: 0 20px; }
+.c2d-rail .c2d-box--vib .c2d-key:first-of-type { margin: 0 24px; }
+.c2d-rail .c2d-box--vib { padding-left: 4px; padding-right: 4px; }
