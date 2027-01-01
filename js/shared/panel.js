@@ -85,7 +85,7 @@ export function display(parent) {
  * MIDI with pending notes until the engine starts, and all-notes-off.
  * handlers: { noteOn(midi, vel, source), noteOff(midi, source), bend(v), mod(v), sustain(down), aftertouch(v), cc(cc,val), program(n), allOff() }
  */
-export function performance(parent, { octaves = 4, startOctave = 2, notes = null, wheels = true, started = () => true, handlers, midiStatusEl, octaveShift = true, extraComputerKeys = {} }) {
+export function performance(parent, { octaves = 4, startOctave = 2, notes = null, wheels = true, started = () => true, handlers, midiStatusEl, octaveShift = true, octaveLimits = [-3, 3], onOctave = null, extraComputerKeys = {} }) {
   const keybed = el('section', `pn-keybed${wheels ? '' : ' pn-keybed--nowheels'}`, parent);
   let pitchWheel = null;
   let modWheel = null;
@@ -102,6 +102,7 @@ export function performance(parent, { octaves = 4, startOctave = 2, notes = null
   const pending = new Map();
   const compKeys = new Map();
   let compOct = 0;
+  const setOctave = (next) => { compOct = clamp(next, octaveLimits[0], octaveLimits[1]); onOctave?.(compOct); };
   const light = (midi, on) => keyboard.setKeyActive(midiNoteName(midi), on);
   function noteOn(midi, vel, source, channel = 1) {
     if (midi < 0 || midi > 127) return;
@@ -132,8 +133,8 @@ export function performance(parent, { octaves = 4, startOctave = 2, notes = null
     if (modWheel && (key === 'arrowup' || key === 'arrowdown') && !e.target?.closest?.('.oi-knob, .oi-wheel, button, [role=slider]')) { e.preventDefault(); modWheel.setExternalValue(clamp(modWheel.value + (key === 'arrowup' ? 0.05 : -0.05), 0, 1)); return; }
     if (e.key === 'Escape') { allOff(); return; }
     if (e.repeat) return;
-    if (octaveShift && (key === '-' || key === '_')) { compOct = clamp(compOct - 1, -3, 3); return; }
-    if (octaveShift && (key === '=' || key === '+')) { compOct = clamp(compOct + 1, -3, 3); return; }
+    if (octaveShift && (key === '-' || key === '_')) { setOctave(compOct - 1); return; }
+    if (octaveShift && (key === '=' || key === '+')) { setOctave(compOct + 1); return; }
     const semi = KEY_TO_SEMI[key] ?? extraComputerKeys[key];
     if (semi === undefined || compKeys.has(key)) return;
     e.preventDefault();
@@ -172,7 +173,7 @@ export function performance(parent, { octaves = 4, startOctave = 2, notes = null
     onConnectionChange: (c, _n, names) => { if (midiStatusEl) { midiStatusEl.textContent = c ? `MIDI: ${names.join(', ')}` : 'MIDI: no device'; midiStatusEl.classList.toggle('is-on', c); } },
   });
   midi.init().then((ok) => { if (midiStatusEl && !ok) midiStatusEl.textContent = midi.supported ? 'MIDI: permission not granted' : 'MIDI: not supported'; else if (midiStatusEl && !midi.isConnected) midiStatusEl.textContent = 'MIDI: no device'; });
-  return { keybed, keyboard, pitchWheel, modWheel, midi, noteOn, noteOff, allOff, flushPending, held };
+  return { keybed, keyboard, pitchWheel, modWheel, midi, noteOn, noteOff, allOff, flushPending, setOctave, held };
 }
 
 /** Starts audio from a trusted pointer or keyboard gesture, with retry feedback. */

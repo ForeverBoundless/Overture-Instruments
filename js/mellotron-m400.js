@@ -1,6 +1,6 @@
 import { WorkletEngine } from './shared/workletEngine.js';
 import { PresetStore, num } from './shared/presetStore.js';
-import { el, knob, select, display, performance, power, presetBar } from './shared/panel.js';
+import { el, knob, select, display, performance, power, presetBar } from './shared/panel.js?v=20261231-octave';
 import { MELLOTRON_PRESETS } from './data/mellotronPresets.js';
 import { consumeCommunityInstrumentPreset, createCommunityShareButton } from './shared/communityPreset.js';
 
@@ -171,7 +171,7 @@ class MellotronApp {
     this.patch = { ...DEF }; this.ui = {};
     this.store = new PresetStore({ key: 'overture.mellotron-m400.frames', version: 1, validate });
     this.build();
-    this.perf = performance(this.keywell, { notes: NOTES, wheels: false, started: () => this.engine.started, midiStatusEl: this.midi, handlers: {
+    this.perf = performance(this.keywell, { notes: NOTES, wheels: false, octaveLimits: [0, RANGES.length - 1], onOctave: (i) => this.setRange(i), started: () => this.engine.started, midiStatusEl: this.midi, handlers: {
       noteOn: (n, v) => this.engine.noteOn(n, v), noteOff: (n) => this.engine.noteOff(n), bend: (v) => this.engine.setPitchBend(v),
       sustain: () => {}, allOff: () => this.engine.allNotesOff(), program: (p) => this.presets.load(`f:${p % MELLOTRON_PRESETS.length}`),
       cc: (cc, value) => { if (cc === 7) this.ui.volume.setValue(value / 127); if (cc === 74) this.ui.tone.setValue(value / 127); },
@@ -263,7 +263,7 @@ class MellotronApp {
     this.rangeButtons = RANGES.map(({ label }, i) => {
       const button = el('button', '', range, label);
       button.type = 'button';
-      button.addEventListener('click', () => this.setRange(i));
+      button.addEventListener('click', () => this.perf.setOctave(i));
       return button;
     });
     this.midi = el('div', 'pn-midi', tray, 'MIDI: searching…');
