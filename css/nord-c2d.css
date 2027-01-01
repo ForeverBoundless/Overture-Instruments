@@ -1,14 +1,14 @@
 /* nord-c2d.css - Nord C2D faceplate.
    Matt-black top panel with silk-screened section boxes, grey rubber buttons with red LEDs, Hammond-coloured drawbars,
    an amber back-lit 2 x 16 display, two 61-key waterfall manuals and bordeaux wooden cheeks.
-   The chassis is laid out at a fixed design width (1640px) and scaled to the window in js/nord-c2d.js. */
+   The chassis is laid out at a fixed design width (1720px) and scaled to the window in js/nord-c2d.js. */
 :root {
   --font-ui: 'Inter Variable', Inter, 'Segoe UI', Helvetica, Arial, sans-serif;
   --font-mono: 'DM Mono', ui-monospace, Menlo, Consolas, monospace;
   --c2d-panel: #1d1d1f;
   --c2d-panel-hi: #262629;
   --c2d-ink: #e4dfce;
-  --c2d-dim: #a9a592;
+  --c2d-dim: #d3cfbd;
   --c2d-head: #ecd28a;
   --c2d-line: rgba(228, 223, 206, .36);
   --c2d-led: #ff3a2d;
@@ -29,7 +29,7 @@ body.nord-c2d-body {
 .c2d-stage { width: 100%; }
 .c2d-fit { position: relative; margin: 0 auto; }
 .c2d-chassis {
-  position: absolute; left: 0; top: 0; width: 1640px; transform-origin: 0 0;
+  position: absolute; left: 0; top: 0; width: 1720px; transform-origin: 0 0;
   display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; align-items: stretch;
   border-radius: 10px; box-shadow: 0 40px 90px #000d, 0 0 0 1px #000;
 }
@@ -48,63 +48,57 @@ body.nord-c2d-body {
 
 .c2d-body { min-width: 0; display: flex; flex-direction: column; background: #0c0c0d; }
 
-/* ---- top panel ---- */
+/* ---- top panel: two strips of controls, then the drawbars ---- */
 .c2d-panel {
-  position: relative; padding: 18px 24px 22px;
+  display: flex; flex-direction: column; gap: 16px; padding: 20px 16px 18px;
   background:
     repeating-linear-gradient(90deg, rgba(255, 255, 255, .014) 0 1px, transparent 1px 3px),
     linear-gradient(180deg, #232326 0%, var(--c2d-panel) 38%, #19191b 100%);
   box-shadow: inset 0 1px #ffffff22, inset 0 -2px 6px #000a;
 }
-.c2d-head { display: flex; align-items: center; gap: 26px; padding: 0 4px 14px; margin-bottom: 16px; border-bottom: 1.5px solid var(--c2d-line); }
-.c2d-logo { height: 30px; width: auto; filter: brightness(0) invert(.93); }
-.c2d-title { display: flex; align-items: baseline; gap: 14px; line-height: 1; }
-.c2d-title b { font-size: 30px; font-weight: 800; letter-spacing: .04em; color: #f4efe0; }
-.c2d-title span { font-size: 11px; font-weight: 700; letter-spacing: .34em; color: var(--c2d-head); }
-.c2d-tag { margin-left: auto; display: grid; gap: 3px; text-align: right; font-size: 9px; font-weight: 600; letter-spacing: .24em; color: var(--c2d-dim); }
-
-/* ---- section boxes ---- */
-.c2d-box { position: relative; min-width: 0; padding: 20px 10px 10px; border: 1.2px solid var(--c2d-line); border-radius: 4px; }
+.c2d-strip { display: flex; align-items: stretch; gap: 10px; }
+.c2d-box { position: relative; min-width: 0; margin: 0; padding: 18px 10px 10px; border: 1.2px solid var(--c2d-line); border-radius: 4px; }
 .c2d-box > h2 {
-  position: absolute; left: 10px; top: -8px; margin: 0; padding: 0 7px; background: var(--c2d-panel);
-  font: 800 9.5px/15px var(--font-ui); letter-spacing: .15em; color: var(--c2d-head); white-space: nowrap;
+  position: absolute; left: 8px; top: -8px; margin: 0; padding: 0 6px; background: var(--c2d-panel);
+  font: 800 11px/16px var(--font-ui); letter-spacing: .1em; color: var(--c2d-head); white-space: nowrap;
 }
-.c2d-box > h2 small { margin-left: 6px; font-size: 8px; font-weight: 600; letter-spacing: .08em; color: var(--c2d-dim); }
-.c2d-box-body { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: 8px 10px; height: 100%; }
+.c2d-box-body { display: flex; align-items: flex-end; justify-content: center; gap: 6px; height: 100%; }
+.c2d-strip > .c2d-box { flex: 1 0 auto; }
+.c2d-strip > .c2d-box--program { flex: 2 0 auto; }
+.c2d-box--program .c2d-box-body { align-items: center; }
+.c2d-brand { display: flex; flex: 0 0 210px; align-items: center; justify-content: space-between; gap: 10px; padding: 0 6px; }
+.c2d-nameplate { display: grid; justify-items: start; gap: 6px; }
+.c2d-nameplate img { display: block; width: 124px; height: auto; filter: brightness(0) invert(1); }
+.c2d-nameplate b { font-size: 22px; font-weight: 800; letter-spacing: .24em; color: #f4efe0; }
+.c2d-divider { align-self: stretch; width: 1px; margin: 0 4px; background: var(--c2d-line); }
+.c2d-box--couplers { display: none; }
+.c2d-chassis[data-model="Pipe"] .c2d-box--couplers { display: block; }
+.c2d-chassis[data-model="Pipe"] .c2d-box--perc,
+.c2d-chassis[data-model="Pipe"] .c2d-box--drive { display: none; }
 
-/* ---- row A: model / program / system / pedal / effects / percussion ---- */
-.c2d-rowa { display: grid; grid-template-columns: 252px 326px 190px 130px 282px 250px; justify-content: space-between; gap: 8px; align-items: stretch; }
-.c2d-box--model .c2d-box-body { align-content: center; gap: 8px 12px; }
-.c2d-box--program .c2d-box-body { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 8px; }
-.c2d-program-keys { display: flex; justify-content: space-between; gap: 6px; padding: 0 8px; }
-.c2d-box--system .c2d-box-body { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: center; gap: 14px; }
-.c2d-box--pedal .c2d-box-body { align-content: center; }
-.c2d-box--fx .c2d-box-body { flex-wrap: nowrap; justify-content: space-around; align-items: center; }
-.c2d-fx { display: grid; grid-template-columns: auto; justify-items: center; gap: 4px; }
-.c2d-box--perc .c2d-box-body { flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 6px; }
-.c2d-box--perc .c2d-key { width: 48px; }
-
-/* ---- buttons: grey rubber with a red LED above and the legend printed below ---- */
-.c2d-key { display: grid; justify-items: center; gap: 4px; width: 50px; }
-.c2d-led { display: block; width: 7px; height: 7px; border-radius: 50%; background: var(--c2d-led-off); box-shadow: inset 0 1px 1px #000b, 0 0 0 1px #0009; transition: background .08s, box-shadow .08s; }
-.c2d-key.is-on .c2d-led, .c2d-key.is-held .c2d-led, .c2d-led.is-lit {
-  background: var(--c2d-led); box-shadow: 0 0 7px 2px #ff3a2da8, inset 0 0 2px #ffd3cc, 0 0 0 1px #4a0a06;
-}
+/* ---- buttons: rubber caps; only buttons that hold a state carry an LED ---- */
+.c2d-key { display: grid; align-content: end; justify-items: center; gap: 5px; width: 48px; }
+.c2d-led { display: block; width: 9px; height: 9px; border-radius: 50%; background: var(--c2d-led-off); box-shadow: inset 0 1px 1px #000b, 0 0 0 1px #6b3531; transition: background .08s, box-shadow .08s; }
+.c2d-key.is-on .c2d-led { background: var(--c2d-led); box-shadow: 0 0 8px 2px #ff3a2dc0, inset 0 0 2px #ffd3cc; }
 .c2d-btn {
-  width: 100%; height: 25px; padding: 0; border: 0; border-radius: 3px; cursor: pointer; color: #1b1b1c;
+  width: 40px; height: 26px; padding: 0; border: 0; border-radius: 3px; cursor: pointer;
   background: linear-gradient(#cbccca 0%, #a5a6a4 55%, #8d8e8c 100%);
   box-shadow: inset 0 1px #ffffffb0, inset 0 -2px #5d5e5c, 0 2px 0 #050505, 0 4px 5px #000a;
   transition: transform .05s, box-shadow .05s;
 }
 .c2d-btn:hover { filter: brightness(1.06); }
-.c2d-btn:active, .c2d-key.is-held .c2d-btn { transform: translateY(1.5px); box-shadow: inset 0 1px #ffffff80, inset 0 -1px #5d5e5c, 0 0 0 #050505, 0 1px 2px #000a; }
-.c2d-btn:focus-visible, .c2d-dial:focus-visible, .c2d-bar:focus-visible, .c2d-menu select:focus-visible { outline: 2px solid #ffd36b; outline-offset: 2px; }
+.c2d-btn:active, .c2d-key.is-held .c2d-btn { transform: translateY(1.5px); box-shadow: inset 0 1px #ffffff80, inset 0 -1px #5d5e5c, 0 1px 2px #000a; }
+.c2d-btn:focus-visible, .c2d-dial:focus-visible, .c2d-bar:focus-visible { outline: 2px solid #ffd36b; outline-offset: 2px; }
 .c2d-btn:disabled { cursor: not-allowed; filter: none; }
-.c2d-key.is-disabled { opacity: .4; }
-.c2d-legend { font: 700 8.5px/1.15 var(--font-ui); letter-spacing: .07em; text-align: center; text-transform: uppercase; color: var(--c2d-ink); white-space: nowrap; }
+.c2d-key.is-disabled, .c2d-knob.is-disabled { opacity: .35; }
+.c2d-knob.is-disabled { pointer-events: none; }
+.c2d-legend { min-height: 12px; font: 700 10px/1.2 var(--font-ui); letter-spacing: .02em; text-align: center; text-transform: uppercase; color: var(--c2d-ink); white-space: nowrap; }
 .c2d-key .c2d-legend { cursor: pointer; }
+.c2d-key.is-on .c2d-legend { color: #fff; }
 .c2d-key.is-disabled .c2d-legend { cursor: not-allowed; }
-.c2d-btn--small { width: 26px; height: 22px; font: 800 14px/1 var(--font-ui); }
+.c2d-box--couplers .c2d-key { width: 42px; }
+.c2d-box--couplers .c2d-btn { width: 36px; }
+.c2d-box--couplers .c2d-legend { min-height: 24px; white-space: normal; font-size: 9px; }
 
 /* ---- knobs ---- */
 .c2d-knob { display: grid; justify-items: center; gap: 2px; }
@@ -118,81 +112,57 @@ body.nord-c2d-body {
 
 /* ---- LCD ---- */
 .c2d-lcd {
-  padding: 8px 12px; border: 2px solid #070707; border-radius: 3px; color: #2c1904;
-  font: 500 17px/21px var(--font-mono); letter-spacing: .07em;
+  width: 210px; padding: 8px 12px; border: 2px solid #070707; border-radius: 3px; color: #2c1904;
+  font: 500 17px/22px var(--font-mono); letter-spacing: .05em;
   background: repeating-linear-gradient(90deg, rgba(0, 0, 0, .05) 0 1px, transparent 1px 3px), linear-gradient(180deg, #f3b54f, #e69a2b);
   box-shadow: inset 0 0 14px #8a4b00b0, inset 0 2px 4px #0005, 0 1px #ffffff1f;
 }
-.c2d-lcd-line { height: 21px; overflow: hidden; white-space: pre; }
+.c2d-lcd-line { height: 22px; overflow: hidden; white-space: pre; }
 
-/* ---- system menus ---- */
-.c2d-menu { display: grid; gap: 2px; font: 700 8px/1.1 var(--font-ui); letter-spacing: .1em; color: var(--c2d-dim); }
-.c2d-menu select {
-  width: 100%; height: 22px; padding: 0 6px; border: 1px solid #000; border-radius: 2px; cursor: pointer;
-  color: #f0d995; background: #0a0a0b; font: 600 10px var(--font-mono); letter-spacing: .04em; box-shadow: inset 0 1px 3px #000, 0 1px #ffffff18;
-}
-.c2d-menu select:disabled { opacity: .45; cursor: not-allowed; }
-
-/* ---- row B: left rail + drawbar field ---- */
-.c2d-rowb { display: grid; grid-template-columns: 252px minmax(0, 1fr); gap: 10px; margin-top: 20px; align-items: stretch; }
-.c2d-rail { display: grid; grid-template-rows: auto 1fr; gap: 16px; }
-.c2d-box--vib .c2d-box-body { display: grid; grid-template-columns: 62px repeat(3, 44px); justify-content: center; align-items: start; gap: 8px 6px; }
-.c2d-box--vib .c2d-key { width: 44px; }
-.c2d-rowlabel { align-self: center; padding-top: 4px; font: 800 8.5px/1.15 var(--font-ui); letter-spacing: .12em; color: var(--c2d-head); }
-.c2d-rail-low { display: grid; grid-template-columns: 1fr 100px; gap: 8px; }
-.c2d-box--rotor .c2d-box-body { flex-wrap: nowrap; gap: 4px; justify-content: space-between; }
-.c2d-box--rotor .c2d-key { width: 34px; }
-.c2d-box--master .c2d-box-body { align-items: center; }
-
-/* ---- drawbar field ---- */
-.c2d-field { min-width: 0; }
-.c2d-draw { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) 96px repeat(2, minmax(0, 1fr)); gap: 8px; height: 100%; }
-.c2d-set { padding: 22px 8px 6px; }
-.c2d-set-led { position: absolute; right: 9px; top: -4px; }
-.c2d-set.is-active { border-color: rgba(236, 210, 138, .62); }
-.c2d-bars { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 0; width: 100%; }
-.c2d-bars--pedal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.c2d-bw { display: grid; grid-template-rows: 22px auto 26px; justify-items: center; min-width: 0; }
-.c2d-bt { align-self: end; padding-bottom: 5px; font: 800 9.5px/1 var(--font-ui); letter-spacing: .02em; color: var(--c2d-ink); white-space: nowrap; }
-.c2d-bs { padding-top: 6px; font: 700 6px/1.1 var(--font-ui); letter-spacing: .04em; color: var(--c2d-dim); text-align: center; text-transform: uppercase; }
-.c2d-fr { display: inline-grid; grid-template-rows: auto auto; vertical-align: middle; margin-left: 1px; font-size: .62em; line-height: .95; text-align: center; }
-.c2d-fr b { font-weight: 800; border-bottom: 1px solid currentColor; padding: 0 1px; }
+/* ---- drawbars: four sets with the pedal pair between the manuals ---- */
+.c2d-draw { display: flex; gap: 8px; }
+.c2d-set { flex: 1 1 0; padding: 14px 4px 10px; }
+.c2d-set.is-active { border-color: var(--c2d-head); background: #ecd28a0d; }
+.c2d-set--pedal { flex: 0 0 96px; }
+.c2d-set--pedal.is-unused .c2d-bars { opacity: .35; }
+.c2d-set .c2d-box-body { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 8px; }
+.c2d-rank { align-self: center; width: 60px; }
+.c2d-rank-space { height: 52px; }
+.c2d-bars { display: flex; gap: 1px; }
+.c2d-bw { display: flex; flex: 1 1 0; flex-direction: column; align-items: stretch; gap: 4px; min-width: 0; }
+.c2d-bt { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 30px; font: 700 10px/1.35 var(--font-ui); color: var(--c2d-ink); white-space: nowrap; }
+.c2d-bt b { font-weight: 800; color: #fff; }
+.c2d-bt .c2d-fr { font-size: .8em; }
+.c2d-bt span { min-height: 13px; }
+.c2d-stop-leds { display: none; justify-content: center; gap: 4px; height: 8px; }
+.c2d-chassis[data-model="Pipe"] .c2d-stop-leds { display: flex; }
+.c2d-stop-led { width: 8px; height: 8px; border-radius: 50%; background: var(--c2d-led-off); box-shadow: 0 0 0 1px #6b3531; }
+.c2d-stop-led.is-on { background: var(--c2d-led); box-shadow: 0 0 6px var(--c2d-led); }
+.c2d-fr { display: inline-grid; grid-template-rows: auto auto; vertical-align: middle; margin-left: 1px; line-height: 1; text-align: center; }
+.c2d-fr b { border-bottom: 1px solid currentColor; padding: 0 1px; }
 .c2d-fr i { font-style: normal; font-weight: 800; }
-
-.c2d-bar { position: relative; width: 100%; height: 252px; cursor: ns-resize; touch-action: none; --t: 1; --cap: 28px; }
-.c2d-slot { position: absolute; left: calc(50% - 6px); width: 12px; top: 6px; bottom: 6px; border-radius: 3px; background: linear-gradient(90deg, #000, #19191a 45%, #000); box-shadow: 0 0 0 1px #000, 0 0 0 2px #414144, inset 0 0 4px #000; }
-.c2d-scale i { position: absolute; left: calc(50% + 9px); top: calc(var(--cap) / 2 + (var(--n) / 8) * (252px - var(--cap)) - 4px); font: 700 7px/8px var(--font-ui); font-style: normal; color: var(--c2d-ink); pointer-events: none; }
+.c2d-bar { position: relative; height: 228px; cursor: ns-resize; touch-action: none; --t: 1; --cap: 34px; }
+.c2d-slot { position: absolute; left: calc(50% - 5px); width: 10px; top: 6px; bottom: 6px; border-radius: 3px; background: #030303; box-shadow: 0 0 0 1px #000, 0 0 0 2px #414144; }
 .c2d-bcap {
-  position: absolute; left: calc(50% - 11px); width: 22px; height: var(--cap); top: calc(var(--t) * (252px - var(--cap)));
-  border-radius: 2px; pointer-events: none; transition: top .05s linear;
+  position: absolute; left: calc(50% - 13px); width: 26px; height: var(--cap); top: calc(var(--t) * (228px - var(--cap)));
+  display: grid; place-items: center; border-radius: 3px; pointer-events: none; transition: top .05s linear;
+  font: 800 15px var(--font-ui); color: var(--cap-ink);
   background: linear-gradient(90deg, var(--cap-a), var(--cap-b) 42%, var(--cap-a));
   box-shadow: inset 0 1px #ffffff66, inset 0 -4px #00000060, 0 3px 4px #000c, 0 0 0 1px #000;
 }
-.c2d-bcap::after { content: ''; position: absolute; left: 3px; right: 3px; top: 50%; height: 2px; margin-top: -1px; background: rgba(0, 0, 0, .35); box-shadow: 0 1px rgba(255, 255, 255, .22); }
 .c2d-bar.is-drag .c2d-bcap { transition: none; }
-.c2d-bar--brown { --cap-a: #43250f; --cap-b: #92602f; }
-.c2d-bar--white { --cap-a: #bdbab0; --cap-b: #f6f3ea; }
-.c2d-bar--black { --cap-a: #0e0e0f; --cap-b: #424246; }
+.c2d-bar--brown { --cap-a: #43250f; --cap-b: #92602f; --cap-ink: #fff; }
+.c2d-bar--white { --cap-a: #bdbab0; --cap-b: #f6f3ea; --cap-ink: #151515; }
+.c2d-bar--black { --cap-a: #161618; --cap-b: #4a4a4f; --cap-ink: #fff; }
 
-/* ---- pipe organ stops (replace the drawbars in the Pipe model) ---- */
-.c2d-pipe { display: none; grid-template-columns: minmax(0, 5fr) 150px minmax(0, 5fr); grid-template-rows: 1fr auto; gap: 8px 8px; height: 100%; }
-.c2d-pipe-group .c2d-box-body { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px 8px; align-content: start; justify-items: center; }
-.c2d-pipe-group--pedal .c2d-box-body { grid-template-columns: 1fr; }
-.c2d-pipe-couplers { grid-column: 1 / -1; }
-.c2d-pipe-couplers .c2d-box-body { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); justify-items: center; }
-.c2d-key--stop { width: 100%; max-width: 92px; }
-.c2d-key--stop .c2d-legend { white-space: normal; }
-
-/* ---- manuals ---- */
-.c2d-manual { display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 16px; align-items: stretch; padding: 12px 24px 14px; background: linear-gradient(#171718, #0f0f10); border-top: 1px solid #000; box-shadow: inset 0 1px #ffffff12; }
-.c2d-side { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 4px 0; }
-.c2d-side-title { display: grid; gap: 2px; font-size: 9px; letter-spacing: .14em; }
-.c2d-side-title b { font-weight: 800; color: var(--c2d-ink); }
-.c2d-side-title span { font-weight: 700; color: var(--c2d-head); }
-.c2d-side-keys { display: flex; justify-content: flex-start; gap: 10px; }
-.c2d-oct { display: grid; gap: 4px; }
-.c2d-oct-row { display: flex; align-items: center; gap: 6px; }
-.c2d-oct-out { min-width: 52px; padding: 4px 0; text-align: center; border-radius: 2px; background: #0a0a0b; color: #f0d995; font: 600 10px var(--font-mono); box-shadow: inset 0 1px 3px #000, 0 1px #ffffff18; }
+/* ---- manuals and pedals: controls on the left, keys on the right ---- */
+.c2d-manual, .c2d-pedalrow { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 14px; align-items: center; padding: 12px 16px 14px; background: linear-gradient(#171718, #0f0f10); border-top: 1px solid #000; box-shadow: inset 0 1px #ffffff12; }
+.c2d-side { display: flex; flex-direction: column; gap: 10px; }
+.c2d-side-title { margin: 0; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-align: center; color: var(--c2d-head); }
+.c2d-side-row { display: flex; align-items: flex-end; justify-content: center; gap: 10px; }
+.c2d-side .c2d-key { width: 54px; }
+.c2d-side .c2d-knob { width: 54px; }
+.c2d-note { font-size: 11px; line-height: 1.35; text-align: center; color: var(--c2d-ink); }
 
 /* ---- waterfall keys (overrides the shared keyboard) ---- */
 .c2d-keybed { padding: 6px 6px 9px; border-radius: 3px; background: #050505; box-shadow: inset 0 2px 6px #000, 0 1px #ffffff14; }
@@ -211,12 +181,6 @@ body.nord-c2d-body {
 .c2d-keybed .oi-key-black.active.active { background: linear-gradient(90deg, #1d1b16, #5b4a24 45%, #1d1b16); box-shadow: 0 1px 2px #000, inset 0 -2px 2px #000; }
 .c2d-keybed .oi-key-label { font: 700 8px var(--font-ui); color: #7b786d; }
 
-/* ---- optional pedal keys ---- */
-.c2d-pedalrow { display: none; padding: 12px 24px 16px; background: linear-gradient(#141415, #0b0b0c); border-top: 1px solid #000; }
-.c2d-chassis.is-pedal .c2d-pedalrow { display: block; }
-.c2d-pedal-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 8px; font-size: 9px; letter-spacing: .14em; }
-.c2d-pedal-head b { color: var(--c2d-head); font-weight: 800; }
-.c2d-pedal-head span { color: var(--c2d-dim); font-weight: 600; letter-spacing: .1em; }
 /* Pedalboard: a straight 25-note (C2-C4) concert-style board seen from above.
    Natural pedals are long wooden bars, sharps are shorter, raised ebony bars at the back. */
 .c2d-pedal-keys {
@@ -258,67 +222,13 @@ body.nord-c2d-body {
 .c2d-pedal-keys .oi-key-black .oi-key-label { display: none; }
 .c2d-pedal-keys .oi-key.active .oi-key-label { transform: translateY(4px); }
 .c2d-lip { height: 16px; background: linear-gradient(#0b0b0c, #000); border-radius: 0 0 4px 4px; box-shadow: inset 0 1px #ffffff12; }
-
-.c2d-foot { margin-top: 16px; text-align: center; font: 600 9px var(--font-ui); letter-spacing: .16em; color: #8c867a; }
+.c2d-foot { margin-top: 16px; text-align: center; font: 600 12px var(--font-ui); letter-spacing: .08em; color: #d3cfbd; }
 
 @media (prefers-reduced-motion: reduce) {
   .c2d-bcap, .c2d-btn, .c2d-led { transition: none; }
 }
-
-/* ---- C2D panel layout: one top strip, one drawbar row ---- */
-.c2d-top, .c2d-rowb { display: flex; align-items: stretch; padding: 4px 6px; }
-.c2d-top { gap: 4px; }
-.c2d-rowb { gap: 6px; }
-
-.c2d-brand { display: flex; flex-direction: column; align-items: center; width: 84px; font-size: 17px; }
-.c2d-top section.c2d-box { flex: 0 0 auto; min-width: 0; padding-left: 3px; padding-right: 3px; }
-.c2d-top .c2d-box-body { display: flex; flex-wrap: nowrap; gap: 2px; align-items: center; justify-content: center; }
-.c2d-top section.c2d-box--program { flex: 1 0 auto; }
-.c2d-top .c2d-lcd { flex: 0 0 180px; align-self: center; height: 56px; min-width: 0; padding-left: 5px; padding-right: 5px; font-size: 16px; }
-.c2d-top .c2d-key { width: 42px; min-width: 0; }
-.c2d-top .c2d-btn { width: 34px; }
-.c2d-top .c2d-key .c2d-legend { max-width: 42px; font-size: 7px; white-space: normal; letter-spacing: 0; }
-.c2d-top .c2d-knob { --k: 38px !important; }
-.c2d-list { display: flex; flex-direction: column; font-size: 10px; color: var(--c2d-dim); }
-.c2d-list span.is-on { color: var(--c2d-led); font-weight: 700; }
-.c2d-list--vib { flex-direction: row; flex-wrap: wrap; justify-content: center; width: 66px; gap: 3px; }
-
-/* left rail and percussion column */
-.c2d-rowb > .c2d-rail { flex: 0 0 120px; width: 120px; }
-.c2d-rowb > .c2d-box--perc { flex: 0 0 94px; padding-left: 4px; padding-right: 4px; }
-.c2d-rowb .c2d-box > h2 { left: 6px; padding: 0 5px; letter-spacing: .08em; }
-.c2d-rail .c2d-box-body { display: flex; flex-wrap: wrap; gap: 8px 4px; align-items: flex-start; align-content: center; justify-content: center; }
-.c2d-rowb > .c2d-box--perc .c2d-box-body { display: flex; flex-direction: column; align-items: center; justify-content: space-around; }
-.c2d-rowb .c2d-key { width: 48px; }
-.c2d-rowb .c2d-btn { width: 40px; }
-.c2d-rail .c2d-box--rotor .c2d-box-body { flex-direction: column; flex-wrap: nowrap; align-items: center; justify-content: space-around; }
-.c2d-coupler { font: 700 6.5px/1.1 var(--font-ui); letter-spacing: .04em; color: var(--c2d-dim); opacity: .55; white-space: nowrap; }
-.c2d-chassis[data-model="Pipe"] .c2d-coupler { color: var(--c2d-head); opacity: 1; }
-
-/* drawbar sets: every column is stop name, voice legend, drawbar, footage */
-.c2d-rowb > .c2d-field { flex: 1; min-width: 0; }
-.c2d-field .c2d-draw { display: flex; gap: 4px; }
-.c2d-draw .c2d-set { flex: 9 1 0; min-width: 0; padding: 14px 2px 6px; }
-.c2d-draw .c2d-set--pedal { flex: 2.6 1 0; }
-.c2d-draw .c2d-set .c2d-box-body { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-end; gap: 6px; }
-.c2d-draw .c2d-bars { display: flex; gap: 1px; }
-.c2d-draw .c2d-bw { display: flex; flex: 1 1 0; flex-direction: column; align-items: stretch; min-width: 0; }
-.c2d-stops { display: flex; flex-direction: column; height: 34px; }
-.c2d-stop { display: flex; flex: 1 1 0; flex-direction: column; align-items: center; justify-content: space-between; min-height: 0; overflow: hidden; padding: 1px 0 2px; background: #0b0b0c; color: #eee; font: 700 7px/1.1 var(--font-ui); text-align: center; }
-.c2d-stop::after { content: ''; flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--c2d-led-off); }
-.c2d-stop.is-on::after { background: var(--c2d-led); box-shadow: 0 0 6px var(--c2d-led); }
-.c2d-set--pedal .c2d-stop { flex-direction: row; justify-content: center; align-items: center; gap: 3px; padding: 0; }
-.c2d-draw .c2d-bt { display: flex; align-items: flex-end; justify-content: center; height: 27px; padding: 0 0 2px; font-size: 8px; line-height: 1.2; text-align: center; white-space: pre-line; }
-.c2d-draw .c2d-bs { height: 24px; font-size: 9px; color: var(--c2d-ink); }
-.c2d-draw .c2d-key.c2d-rank { order: -1; align-self: center; }
-.c2d-draw .c2d-rank .c2d-btn { width: 30px; height: 16px; }
-/* the pedal set has no A / B button, so its columns sit on the same baseline as the manuals */
-
-/* presets and drawbar-set buttons beside each manual, no taller than the keys */
-.c2d-manual .c2d-side { display: grid; grid-template-columns: repeat(3, 50px); gap: 8px 12px; align-content: center; justify-content: center; }
-.c2d-side .c2d-side-title { grid-column: 1 / -1; }
-.c2d-top section.c2d-box--program .c2d-box-body { flex-direction: row; }
-.c2d-rail .c2d-box--vib .c2d-box-body { gap: 6px 2px; }
-.c2d-rail .c2d-list--vib { width: 58px; flex: 0 0 58px; margin: 0 20px; }
-.c2d-rail .c2d-box--vib .c2d-key:first-of-type { margin: 0 24px; }
-.c2d-rail .c2d-box--vib { padding-left: 4px; padding-right: 4px; }
+.c2d-pedalrow .c2d-pedal-keys { width: 100%; }
+.c2d-bt > span { white-space: nowrap; }
+body.nord-c2d-body .c2d-foot { color: #d3cfbd; opacity: 1; }
+.c2d-pedalrow .c2d-pedal-keys { max-width: 1200px; }
+body.nord-c2d-body .c2d-foot { position: relative; z-index: 5; color: #f2eedd; -webkit-text-fill-color: #f2eedd; }
