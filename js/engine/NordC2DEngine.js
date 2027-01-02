@@ -72,6 +72,12 @@ const PIPE_RANKS = [
   { name: 'Gedackt 8', ratio: 1, level: 0.052, harmonics: [[1, 1], [2, 0.025]] },
 ];
 
+// Impulse length in seconds and decay exponent for each reverb type.
+const REVERB_TYPES = {
+  'Stage 1': [1.4, 1.8], 'Stage 2': [2.1, 2], 'Room 1': [0.45, 2.2],
+  'Room 2': [0.8, 2.2], 'Hall 1': [2.8, 2.4], 'Hall 2': [4, 2.6],
+};
+
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 export class NordC2DEngine {
@@ -99,6 +105,7 @@ export class NordC2DEngine {
     this.rotaryEnabled = false;
     this.rotaryBraked = false;
     this.reverb = 0.18;
+    this.reverbType = 'Stage 1';
     this.drive = 0;
     this.masterLevel = 0.55;
     this.expressionLevel = 1;
@@ -165,7 +172,7 @@ export class NordC2DEngine {
     this.delay.delayTime.value = 0.22;
     this.delayGain = this.ctx.createGain();
     this.reverbNode = this.ctx.createConvolver();
-    this.reverbNode.buffer = this._impulse(1.4, 1.8);
+    this.reverbNode.buffer = this._impulse(...REVERB_TYPES[this.reverbType]);
     this.reverbGain = this.ctx.createGain();
     this.setReverb(this.reverb);
 
@@ -1159,6 +1166,13 @@ export class NordC2DEngine {
     state.banks.P = [...values];
     state.drawbars = [...values];
     this._refreshManualDrawbars(manual);
+  }
+
+  setReverbType(type) {
+    const next = REVERB_TYPES[type] ? type : 'Stage 1';
+    if (next === this.reverbType) return;
+    this.reverbType = next;
+    if (this.reverbNode) this.reverbNode.buffer = this._impulse(...REVERB_TYPES[next]);
   }
 
   setReverb(value) {
