@@ -1,7 +1,7 @@
 /* nord-c2d.css - Nord C2D faceplate.
    Matt-black top panel with silk-screened section boxes, grey rubber buttons with red LEDs, Hammond-coloured drawbars,
    an amber back-lit 2 x 16 display, two 61-key waterfall manuals and bordeaux wooden cheeks.
-   The chassis is laid out at a fixed design width (1720px) and scaled to the window in js/nord-c2d.js. */
+   The organ and the floor below it are laid out at a fixed design width (1720px) and scaled together in js/nord-c2d.js. */
 :root {
   --font-ui: 'Inter Variable', Inter, 'Segoe UI', Helvetica, Arial, sans-serif;
   --font-mono: 'DM Mono', ui-monospace, Menlo, Consolas, monospace;
@@ -28,8 +28,9 @@ body.nord-c2d-body {
 #nord-c2d-root { width: 100%; max-width: 2000px; margin: 0 auto; }
 .c2d-stage { width: 100%; }
 .c2d-fit { position: relative; margin: 0 auto; }
+.c2d-rig { position: absolute; left: 0; top: 0; width: 1720px; transform-origin: 0 0; }
 .c2d-chassis {
-  position: absolute; left: 0; top: 0; width: 1720px; transform-origin: 0 0;
+  position: relative; z-index: 1;
   display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; align-items: stretch;
   border-radius: 10px; box-shadow: 0 40px 90px #000d, 0 0 0 1px #000;
 }
@@ -202,9 +203,9 @@ body.nord-c2d-body {
 /* Pedalboard: a straight 25-note (C2-C4) concert-style board seen from above.
    Natural pedals are long wooden bars, sharps are shorter, raised ebony bars at the back. */
 .c2d-pedal-keys {
-  position: relative; max-width: 940px; margin: 0 auto; padding: 0 14px 12px; border-radius: 4px 4px 8px 8px;
+  position: absolute; left: 0; right: 0; bottom: 22px; width: 940px; margin: 0 auto; padding: 0 14px 12px; border-radius: 4px 4px 8px 8px;
   background: linear-gradient(180deg, #0a0807, #1a1411 30%, #241a14);
-  box-shadow: inset 0 0 0 1px #000, inset 0 1px #ffffff14, 0 6px 10px #0009;
+  box-shadow: inset 0 0 0 1px #000, inset 0 1px #ffffff14, 0 18px 30px 4px #000d;
 }
 .c2d-pedal-rail {
   height: 14px; margin: 0 -14px; border-radius: 4px 4px 0 0;
@@ -240,9 +241,22 @@ body.nord-c2d-body {
 .c2d-pedal-keys .oi-key-black .oi-key-label { display: none; }
 .c2d-pedal-keys .oi-key.active .oi-key-label { transform: translateY(4px); }
 .c2d-lip { height: 16px; background: linear-gradient(#0b0b0c, #000); border-radius: 0 0 4px 4px; }
-.c2d-pedalrow { padding: 12px 24px 16px; background: linear-gradient(#141415, #0b0b0c); border-top: 1px solid #000; }
-.c2d-pedal-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 8px; font-size: 11px; letter-spacing: .12em; }
-.c2d-pedal-head b { color: var(--c2d-head); }
+.c2d-bt .c2d-glyph { display: block; width: 12px; height: 7px; margin: 2px auto 2.5px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---- under the organ: open floor, the stand legs, and the free-standing pedalboard ---- */
+.c2d-floor { position: relative; height: 420px; }
+/* the organ's own shadow on the space beneath it */
+.c2d-floor::before { content: ''; position: absolute; left: 70px; right: 70px; top: 0; height: 90px; background: linear-gradient(#000c, #0000); pointer-events: none; }
+.c2d-leg {
+  position: absolute; top: 0; width: 22px; height: 384px;
+  background: linear-gradient(90deg, #08080a, #3c3d42 35%, #1b1b1e 65%, #050506);
+}
+.c2d-leg--left { left: 150px; }
+.c2d-leg--right { right: 150px; }
+.c2d-leg::after {
+  content: ''; position: absolute; left: -44px; right: -44px; bottom: -14px; height: 14px; border-radius: 5px 5px 3px 3px;
+  background: linear-gradient(#38393e, #0b0b0c 70%); box-shadow: 0 8px 14px 2px #000c;
+}
 body.nord-c2d-body .c2d-foot { position: relative; z-index: 5; margin-top: 16px; text-align: center; font: 600 10px var(--font-ui); letter-spacing: .14em; color: #f2eedd; }
 @media (prefers-reduced-motion: reduce) { .c2d-bcap, .c2d-btn { transition: none; } }
 /* The Nord wordmark is wide, so it overrides the shared 44px square power-screen logo. */

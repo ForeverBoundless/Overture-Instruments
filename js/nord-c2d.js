@@ -85,6 +85,11 @@ const LEGENDS = {
 };
 const MODELS = [['B3', 'B3'], ['VX', 'VOX'], ['Farf', 'FARF'], ['Pipe', 'PIPE']];
 const MODEL_LINE = { B3: 'B3 TONEWHEEL', VX: 'VOX TRANSISTOR', Farf: 'FARFISA COMBO', Pipe: 'PIPE ORGAN' };
+// The two drawbar symbols silk-screened on the panel, drawn in one 12x7 box so they print at the same size.
+const GLYPHS = {
+  wave: 'M1 3.5C2.2.8 4.8.8 6 3.5S9.8 6.2 11 3.5',
+  peaks: 'M.9 5.8 3.5 1.4 6 5.8 8.5 1.4 11.1 5.8',
+};
 const REVERB_TYPES = ['Stage 1', 'Stage 2', 'Room 1', 'Room 2', 'Hall 1', 'Hall 2'];
 const VIB_MODES = ['V1', 'V2', 'V3', 'C1', 'C2', 'C3'];  // vibrato 1-3, chorus 1-3
 const PIPE_DIVISIONS = [
@@ -288,7 +293,8 @@ class NordC2D {
     const root = document.getElementById('nord-c2d-root');
     const stage = h('div', 'c2d-stage', root);
     const fit = h('div', 'c2d-fit', stage);
-    const chassis = h('main', 'c2d-chassis', fit);
+    const rig = h('main', 'c2d-rig', fit);
+    const chassis = h('div', 'c2d-chassis', rig);
     chassis.dataset.model = this.engine.model;
     this.shell = chassis;
     h('div', 'c2d-cheek c2d-cheek--left', chassis);
@@ -299,33 +305,33 @@ class NordC2D {
     this._buildPanel(panel);
     body.appendChild(this._buildManual('UPPER MANUAL', 1));
     body.appendChild(this._buildManual('LOWER MANUAL', 0));
-    this._buildPedalKeyboard(body);
     h('div', 'c2d-lip', body);
+    this._buildFloor(rig);
 
     const foot = h('footer', 'c2d-foot', root);
     foot.textContent = 'NORD C2D \u2022 DUAL 61-KEY MANUALS \u2022 B3 / VOX / FARF / PIPE \u2022 SHIFT + DRWB A/B: OCTAVE \u2022 COMPUTER KEYBOARD: UPPER Q\u2013], LOWER Z\u2013/';
 
     createCommunityShareButton(foot, { instrumentId: 'nord-c2d', className: 'c2d-share', getData: () => this.captureCommunityPatch(), getAudioOutput: () => this.engine.expression, getTitle: () => 'Nord C2D registration' });
-    this._fitToStage(stage, fit, chassis);
+    this._fitToStage(stage, fit, rig);
     this._syncAll();
   }
 
-  _fitToStage(stage, fit, chassis) {
+  _fitToStage(stage, fit, rig) {
     const apply = () => {
-      const natural = chassis.offsetWidth || CHASSIS_WIDTH;
+      const natural = rig.offsetWidth || CHASSIS_WIDTH;
       const available = stage.clientWidth || natural;
       const scale = clamp(available / natural, 0.2, 1.35);
       this.scale = scale;
-      chassis.style.transform = `scale(${scale})`;
+      rig.style.transform = `scale(${scale})`;
       fit.style.width = `${Math.round(natural * scale)}px`;
-      fit.style.height = `${Math.round(chassis.offsetHeight * scale)}px`;
+      fit.style.height = `${Math.round(rig.offsetHeight * scale)}px`;
     };
     let frame = 0;
     const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(apply); };
     if (typeof ResizeObserver === 'function') {
       const observer = new ResizeObserver(schedule);
       observer.observe(stage);
-      observer.observe(chassis);
+      observer.observe(rig);
     }
     window.addEventListener('resize', schedule);
     apply();
@@ -461,7 +467,8 @@ class NordC2D {
       bar.stops.appendChild(b);
       this.stopLeds.push({ b, number, manual, bank });
     };
-    const LABELS = ["BASS\n16'", "STR\n8'", "FLUTE\n4'", "OBOE\n2'", 'TRMP\nII', 'STR\nIII', 'FLUTE\nIV', 'STR\n\u223f', '2\u2154\n\u2227\u2227'];
+    const LABELS = ["BASS\n16'", "STR\n8'", "FLUTE\n4'", "OBOE\n2'", 'TRMP\nII', 'STR\nIII', 'FLUTE\nIV', 'STR\n', '2\u2154\n'];
+    const LABEL_GLYPHS = { 7: ['wave', 'sine wave'], 8: ['peaks', 'double peak'] };
     const set = (title, manual, bank) => {
       const body = this._group(draw, title, 'c2d-set');
       const bars = h('div', 'c2d-bars', body);
@@ -472,7 +479,13 @@ class NordC2D {
           read: () => this.engine.manuals[manual].banks[bank][index],
           write: (v) => { this.engine.setBankDrawbar(manual, bank, index, this._snap(v)); this._syncPipe(); return this.engine.manuals[manual].banks[bank][index]; },
         });
-        bar.top.textContent = LABELS[index]; bar.sub.innerHTML = FOOT_HTML[index];
+        const label = h('span', '', bar.top, LABELS[index]);
+        if (LABEL_GLYPHS[index]) {
+          const [shape, name] = LABEL_GLYPHS[index];
+          const glyph = svg('svg', { class: 'c2d-glyph', viewBox: '0 0 12 7', role: 'img', 'aria-label': name }, label);
+          svg('path', { d: GLYPHS[shape] }, glyph);
+        }
+        bar.sub.innerHTML = FOOT_HTML[index];
         stopLed(bar, (manual ? 9 : 0) + index, PIPE_DIVISIONS[manual ? 0 : 2].stops[index], manual, bank);
         this.bars[manual][bank][index] = bar;
       });
@@ -634,11 +647,11 @@ class NordC2D {
     return section;
   }
 
-  _buildPedalKeyboard(parent) {
-    const section = h('section', 'c2d-pedalrow', parent);
-    const head = h('div', 'c2d-pedal-head', section);
-    h('b', '', head, 'PEDALBOARD');
-    this.pedalNote = h('span', '', head);
+  /** What is under the organ: the two legs of its stand, and the pedalboard on the floor between them. */
+  _buildFloor(parent) {
+    const floor = h('div', 'c2d-floor', parent);
+    h('div', 'c2d-leg c2d-leg--left', floor);
+    h('div', 'c2d-leg c2d-leg--right', floor);
     const notes = Array.from({ length: 25 }, (_, index) => noteName(36 + index));
     this.pedalKeyboard = new Keyboard({
       notes,
@@ -646,7 +659,7 @@ class NordC2D {
       onNoteOff: (note) => this.engine.noteOffPedal(note),
     });
     this.pedalKeyboard.el.setAttribute('aria-label', 'Pedalboard, 25 pedals, C2 to C4');
-    const board = h('div', 'c2d-pedal-keys', section);
+    const board = h('div', 'c2d-pedal-keys', floor);
     h('div', 'c2d-pedal-rail', board);
     board.appendChild(this.pedalKeyboard.el);
     h('div', 'c2d-pedal-toe', board);
@@ -735,11 +748,6 @@ class NordC2D {
     ['percOn', 'percSoft', 'percFast', 'percThird'].forEach((n) => this.keys[n].disable(model === 'VX' || model === 'Farf'));
     this.keys.drive.disable(model === 'Pipe');
     this.knobs.drive.wrap.classList.toggle('is-disabled', model === 'Pipe');
-    const synth = this.engine.pedal.synthBass;
-    this.pedalNote.textContent = {
-      B3: synth ? 'SYNTH BASS ON: ONE-NOTE BASS, DRAWBARS NOT USED \u2022 SHIFT + MODEL TO TURN OFF' : 'TONEWHEEL PEDALS \u2022 SHIFT + MODEL FOR SYNTH BASS',
-      VX: 'VOX PEDALS: ONE-NOTE SYNTH BASS', Farf: 'FARFISA PEDALS: ONE-NOTE SYNTH BASS', Pipe: 'PIPE PEDAL STOPS',
-    }[model];
     this._renderLcd();
   }
 
