@@ -247,6 +247,68 @@ function makeKnob(parent, { label, value = 0, defaultValue = value, size = 58, o
   return { wrap, dial, set, get value() { return current; } };
 }
 
+/** The C2D's folding aluminium stand, seen from the player's side: a splayed four-leg frame with a rear
+ *  cross tube (so the pedals have the floor to themselves), telescoping lower legs and adjustable feet.
+ *  Drawn for the left end in floor coordinates (1720 x 420) and mirrored for the right. */
+function buildStand(parent) {
+  const art = svg('svg', { class: 'c2d-stand', viewBox: '0 0 1720 420', 'aria-hidden': 'true' }, parent);
+  const defs = svg('defs', {}, art);
+  const gradient = (id, stops, box = { x1: 0, y1: 0, x2: 1, y2: 0 }) => {
+    const node = svg('linearGradient', { id, ...box }, defs);
+    stops.forEach(([offset, color]) => svg('stop', { offset, 'stop-color': color }, node));
+  };
+  gradient('c2dTube', [[0, '#0c0c0e'], [0.3, '#62646b'], [0.46, '#36373c'], [0.8, '#17181b'], [1, '#050506']]);
+  gradient('c2dRear', [[0, '#08080a'], [0.35, '#2c2d31'], [1, '#060607']]);
+  gradient('c2dBar', [[0, '#3f4046'], [0.35, '#222327'], [1, '#08080a']], { x1: 0, y1: 0, x2: 0, y2: 1 });
+
+  /* A round tube from (x1, y1) to (x2, y2), shaded across its width. */
+  const tube = (group, [x1, y1], [x2, y2], width, fill = 'c2dTube') => {
+    const length = Math.hypot(x2 - x1, y2 - y1);
+    const angle = Math.atan2(x1 - x2, y2 - y1) * 180 / Math.PI;
+    svg('rect', { x: -width / 2, y: 0, width, height: length, rx: 2, fill: `url(#${fill})`, transform: `translate(${x1} ${y1}) rotate(${angle})` }, group);
+  };
+  const plate = (group, x, y, width, height, fill = 'url(#c2dBar)', rx = 3) => svg('rect', { x, y, width, height, rx, fill }, group);
+  const knob = (group, cx, cy, r) => {
+    svg('circle', { cx, cy, r, fill: '#121215', stroke: '#55575e', 'stroke-width': 1.4, 'stroke-dasharray': '2.4 1.6' }, group);
+    svg('circle', { cx, cy, r: r * 0.36, fill: '#6d6f76' }, group);
+  };
+  const foot = (group, x, y, width) => {
+    plate(group, x - 5, y - 16, 10, 9, '#4a4c52', 1); // threaded leveller
+    plate(group, x - width / 2, y - 8, width, 11, 'url(#c2dBar)', 5);
+    svg('ellipse', { cx: x, cy: y + 5, rx: width * 0.75, ry: 4, fill: '#000', opacity: 0.7 }, group);
+  };
+  const along = ([x1, y1], [x2, y2], t) => [x1 + (x2 - x1) * t, y1 + (y2 - y1) * t];
+  /* A leg: wide upper tube, height collar with its locking knob, slimmer inner tube. */
+  const leg = (group, top, bottom, width, fill) => {
+    const collar = along(top, bottom, 0.64);
+    tube(group, collar, [bottom[0], bottom[1] - 12], width * 0.72, fill);
+    tube(group, top, collar, width, fill);
+    tube(group, along(top, bottom, 0.615), along(top, bottom, 0.68), width * 1.34, fill);
+  };
+
+  // Rear cross tube, behind everything, high enough to clear the pedals.
+  plate(art, 172, 92, 1376, 15);
+  [false, true].forEach((mirrored) => {
+    const end = svg('g', mirrored ? { transform: 'matrix(-1 0 0 1 1720 0)' } : {}, art);
+    // Rear leg: further from the player, so it is dimmer, slimmer and meets the floor higher up.
+    leg(end, [166, 20], [214, 350], 15, 'c2dRear');
+    foot(end, 214, 350, 30);
+    tube(end, [180, 104], [286, 14], 9, 'c2dRear'); // brace from the leg up to the top arm
+    // Front leg, splayed outwards.
+    leg(end, [158, 18], [102, 398], 24, 'c2dTube');
+    foot(end, 102, 398, 54);
+    knob(end, along([158, 18], [102, 398], 0.648)[0] - 17, along([158, 18], [102, 398], 0.648)[1], 8);
+    // Arm under the organ with its rubber pads, and the folding hinge.
+    plate(end, 104, 6, 210, 16);
+    plate(end, 112, 0, 40, 8, '#050506', 2);
+    plate(end, 258, 0, 40, 8, '#050506', 2);
+    plate(end, 142, 18, 38, 30);
+    knob(end, 161, 34, 7);
+    plate(end, 172, 86, 22, 27);
+    knob(end, 183, 99.5, 4.5);
+  });
+}
+
 class NordC2D {
   constructor() {
     this.engine = new NordC2DEngine();
@@ -647,11 +709,10 @@ class NordC2D {
     return section;
   }
 
-  /** What is under the organ: the two legs of its stand, and the pedalboard on the floor between them. */
+  /** What is under the organ: its stand, and the pedalboard on the floor between them. */
   _buildFloor(parent) {
     const floor = h('div', 'c2d-floor', parent);
-    h('div', 'c2d-leg c2d-leg--left', floor);
-    h('div', 'c2d-leg c2d-leg--right', floor);
+    buildStand(floor);
     const notes = Array.from({ length: 25 }, (_, index) => noteName(36 + index));
     this.pedalKeyboard = new Keyboard({
       notes,

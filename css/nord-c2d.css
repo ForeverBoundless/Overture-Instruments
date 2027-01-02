@@ -247,16 +247,7 @@ body.nord-c2d-body {
 .c2d-floor { position: relative; height: 420px; }
 /* the organ's own shadow on the space beneath it */
 .c2d-floor::before { content: ''; position: absolute; left: 70px; right: 70px; top: 0; height: 90px; background: linear-gradient(#000c, #0000); pointer-events: none; }
-.c2d-leg {
-  position: absolute; top: 0; width: 22px; height: 384px;
-  background: linear-gradient(90deg, #08080a, #3c3d42 35%, #1b1b1e 65%, #050506);
-}
-.c2d-leg--left { left: 150px; }
-.c2d-leg--right { right: 150px; }
-.c2d-leg::after {
-  content: ''; position: absolute; left: -44px; right: -44px; bottom: -14px; height: 14px; border-radius: 5px 5px 3px 3px;
-  background: linear-gradient(#38393e, #0b0b0c 70%); box-shadow: 0 8px 14px 2px #000c;
-}
+.c2d-stand { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 body.nord-c2d-body .c2d-foot { position: relative; z-index: 5; margin-top: 16px; text-align: center; font: 600 10px var(--font-ui); letter-spacing: .14em; color: #f2eedd; }
 @media (prefers-reduced-motion: reduce) { .c2d-bcap, .c2d-btn { transition: none; } }
 /* The Nord wordmark is wide, so it overrides the shared 44px square power-screen logo. */
