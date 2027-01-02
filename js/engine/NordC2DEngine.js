@@ -247,9 +247,21 @@ export class NordC2DEngine {
     this.eq = [f('lowshelf', 120), f('peaking', 900), f('highshelf', 4000)];
     this.cab = f('lowpass', 18000);
     this.echo = this.ctx.createDelay(2); this.echoFeedback = this.ctx.createGain(); this.echoWet = this.ctx.createGain();
-    [this.limiter, ...this.eq, this.cab, this.master].reduce((a, b) => { a.connect(b); return b; });
+    // Last line of defence: transparent up to -3 dB, then rounds off, so no
+    // registration can reach the converter's hard clip.
+    const safetyIn = this.ctx.createGain();
+    safetyIn.gain.value = 0.5;
+    this.safety = this.ctx.createWaveShaper();
+    this.safety.curve = Float32Array.from({ length: 2049 }, (_, i) => {
+      const value = (i / 1024 - 1) * 2;
+      const over = Math.abs(value) - 0.7;
+      return over <= 0 ? value : Math.sign(value) * (0.7 + 0.28 * Math.tanh(over / 0.28));
+    });
+    safetyIn.connect(this.safety);
+    this.safety.connect(this.master);
+    [this.limiter, ...this.eq, this.cab, safetyIn].reduce((a, b) => { a.connect(b); return b; });
     this.cab.connect(this.echo); this.echo.connect(this.echoFeedback); this.echoFeedback.connect(this.echo);
-    this.echo.connect(this.echoWet); this.echoWet.connect(this.master);
+    this.echo.connect(this.echoWet); this.echoWet.connect(safetyIn);
     this.setPanelFx(this.panelFx);
     this.master.connect(this.ctx.destination);
 
@@ -672,7 +684,8 @@ export class NordC2DEngine {
     voice.partials = [];
     voice.twins = [];
     // Filters and panners come out only after the fade, to avoid a click.
-    const nodes = voice.modeNodes || [];
+    const nodes = [...(voice.modeNodes || []), ...[...(voice.rankNodes?.values() || [])].flat()];
+    voice.rankNodes = null;
     const unplug = () => nodes.forEach((node) => { try { node.disconnect(); } catch {} });
     if (this.ctx.createConstantSource) this._atTime(now + 0.08, unplug);
     else unplug();
@@ -681,6 +694,10 @@ export class NordC2DEngine {
 
   _refreshVoice(voice) {
     if (!this.started) return;
+    if (this.model === 'Pipe' && voice.rankNodes) {
+      this._updatePipeVoice(voice);
+      return;
+    }
     this._stopPartials(voice);
     if (voice.isPedal) this._createPedalPartials(voice, this.ctx.currentTime + 0.01);
     else this._createVoicePartials(voice, this.ctx.currentTime + 0.01);
@@ -879,23 +896,44 @@ export class NordC2DEngine {
   }
 
   _createFarfPartials(voice, when) {
-    const manual = this.manuals[voice.manual];
     FARF_REGISTERS.forEach((register, index) => {
-      if (manual.drawbars[index] >= 4) return;
-      const midi = this._tonewheelMidiForPartial(voice.midi, register.ratio);
-      const oscillator = this._generator(register.wave, midi);
-      const bus = this.farfBuses[voice.manual][index];
-      const gain = this.ctx.createGain();
-      gain.gain.value = 0;
-      gain.gain.setValueAtTime(0, when);
-      gain.gain.setTargetAtTime(register.level * 0.56, when, 0.0025);
-      oscillator.connect(gain);
-      gain.connect(bus.input);
-      // `direct`: the key gain bypasses voice.gain, so release must close it.
-      voice.partials.push({
-        oscillator, gain, filter: bus.filters[0], drawbarIndex: index, ratio: register.ratio,
-        sharedOscillator: true, direct: true,
-      });
+      if (this.manuals[voice.manual].drawbars[index] < 4) this._addFarfRegister(voice, index, when);
+    });
+  }
+
+  _addFarfRegister(voice, index, when) {
+    const register = FARF_REGISTERS[index];
+    const midi = this._tonewheelMidiForPartial(voice.midi, register.ratio);
+    const oscillator = this._generator(register.wave, midi);
+    const bus = this.farfBuses[voice.manual][index];
+    const gain = this.ctx.createGain();
+    gain.gain.value = 0;
+    gain.gain.setValueAtTime(0, when);
+    gain.gain.setTargetAtTime(register.level * 0.56, when, 0.0025);
+    oscillator.connect(gain);
+    gain.connect(bus.input);
+    // `direct`: the key gain bypasses voice.gain, so release must close it.
+    voice.partials.push({
+      oscillator, gain, filter: bus.filters[0], drawbarIndex: index, ratio: register.ratio,
+      sharedOscillator: true, direct: true,
+    });
+  }
+
+  // A register switched under a held key: only that register changes.
+  _updateFarfVoice(voice) {
+    const drawbars = this.manuals[voice.manual].drawbars;
+    const now = this.ctx.currentTime;
+    const retired = voice.partials.filter((partial) => drawbars[partial.drawbarIndex] >= 4);
+    retired.forEach(({ gain }) => {
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setTargetAtTime(0, now, 0.008);
+    });
+    this._disconnectContacts(retired, now + 0.1);
+    voice.partials = voice.partials.filter((partial) => !retired.includes(partial));
+    FARF_REGISTERS.forEach((register, index) => {
+      if (drawbars[index] < 4 && !voice.partials.some((partial) => partial.drawbarIndex === index)) {
+        this._addFarfRegister(voice, index, now);
+      }
     });
   }
 
@@ -905,52 +943,55 @@ export class NordC2DEngine {
       : [9, 10, 11, 12, 13, 14, 15, 16, 17];
   }
 
-  // One oscillator per pipe. Each speaks at its own speed, slightly out of
-  // tune and from its own place in the case; flue pipes start with a chiff.
-  _createPipeRank(voice, stopIndex, midi, when) {
+  // The wind is always up: each pipe is one free-running source, shared by
+  // every key and coupler that opens it, slightly out of tune with the rest.
+  _pipe(stopIndex, midi, rankIndex, frequency, detune) {
+    const key = `pipe:${stopIndex}:${midi}:${rankIndex}:${detune}`;
+    let oscillator = this.generators.get(key);
+    if (!oscillator) {
+      oscillator = this.ctx.createOscillator();
+      oscillator.setPeriodicWave(periodicWave(this.ctx, PIPE_RANKS[stopIndex].wave));
+      oscillator.frequency.value = frequency;
+      oscillator.detune.value = detune + (this._seed(midi, stopIndex, rankIndex) - 0.5) * 4;
+      oscillator.start();
+      this.generators.set(key, oscillator);
+    }
+    return oscillator;
+  }
+
+  // Each pipe speaks at its own speed; the flue pipes start with a chiff.
+  _createPipeRank(voice, stopIndex, midi, when, { chiff = true } = {}) {
     const rank = PIPE_RANKS[stopIndex];
     if (!rank) return;
+    const key = `${stopIndex}:${midi}`;
+    const nodes = [];
+    voice.rankNodes.set(key, nodes);
     const detunes = rank.detunes || [0];
     (rank.ratios || [rank.ratio]).forEach((rankRatio, rankIndex) => {
       let frequency = midiToFreq(midi) * rankRatio;
       // Mixtures "break back" an octave instead of running into inaudibility.
       while (frequency > 6300) frequency /= 2;
       const speech = rank.reed ? 0.012 : clamp(4 / frequency, 0.007, 0.055);
-      const scatter = (this._seed(midi, stopIndex, rankIndex) - 0.5) * 4;
       const voicing = 10 ** ((this._seed(stopIndex, midi, rankIndex + 5) - 0.5) * 0.08);
-      // C and C-sharp sides of the windchest, with the largest pipes outermost.
-      const width = clamp(0.62 - (midi - 36) / 130, 0.15, 0.62);
-      const panner = this.ctx.createStereoPanner?.();
-      if (panner) {
-        panner.pan.value = (midi % 2 ? 1 : -1) * width;
-        panner.connect(voice.gain);
-        voice.modeNodes.push(panner);
-      }
       detunes.forEach((detune) => {
-        const oscillator = this.ctx.createOscillator();
+        const oscillator = this._pipe(stopIndex, midi, rankIndex, frequency, detune);
         const gain = this.ctx.createGain();
-        oscillator.setPeriodicWave(periodicWave(this.ctx, rank.wave));
-        oscillator.frequency.value = frequency;
-        // The pitch settles as the wind pressure in the foot builds.
-        const tuned = detune + scatter;
-        oscillator.detune.value = tuned;
-        if (!rank.reed) {
-          oscillator.detune.setValueAtTime(tuned - 11, when);
-          oscillator.detune.setTargetAtTime(tuned, when, speech);
-        }
         gain.gain.value = 0;
         gain.gain.setValueAtTime(0, when);
         gain.gain.setTargetAtTime(rank.level * PIPE_GAIN * voicing / Math.sqrt(detunes.length), when + 0.004, speech);
         oscillator.connect(gain);
-        gain.connect(panner || voice.gain);
-        oscillator.start(when);
-        voice.partials.push({ oscillator, gain, stopIndex, ratio: rankRatio, detune });
+        gain.connect(voice.pipeOut);
+        voice.partials.push({ oscillator, gain, stopIndex, ratio: rankRatio, detune, rankKey: key, sharedOscillator: true });
       });
-      if (!rank.reed && rankIndex === 0) this._chiff(voice, frequency, rank.level, speech, when, panner || voice.gain);
+      // A few chiffs are all the ear can pick out of a full chorus.
+      if (chiff && !rank.reed && rankIndex === 0 && voice.chiffs < 3) {
+        voice.chiffs += 1;
+        this._chiff(nodes, frequency, rank.level, speech, when, voice.pipeOut);
+      }
     });
   }
 
-  _chiff(voice, frequency, level, speech, when, destination) {
+  _chiff(nodes, frequency, level, speech, when, destination) {
     if (!this.ctx.createBufferSource) return;
     if (!this.windNoise) {
       const buffer = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * 0.5), this.ctx.sampleRate);
@@ -974,7 +1015,7 @@ export class NordC2DEngine {
     gain.connect(destination);
     source.start(when, Math.random() * 0.25);
     source.stop(when + speech * 6);
-    voice.modeNodes.push(filter, gain);
+    nodes.push(filter, gain);
   }
 
   // PED/GR LOW moves the pedal stops to whichever Great key is now lowest;
@@ -990,58 +1031,78 @@ export class NordC2DEngine {
     });
   }
 
-  _createPipePartials(voice, when) {
+  // Which ranks a key should be sounding, as [stop, note] pairs, given the
+  // stops and couplers that are on now.
+  _pipeRanksFor(voice) {
+    const ranks = [];
+    const add = (stops, midi) => stops.forEach((stopIndex) => {
+      if (this.pipe.stops[stopIndex]) ranks.push([stopIndex, midi]);
+    });
+    const pedalStops = [18, 19, 20];
     if (voice.isPedal) {
-      [18, 19, 20].forEach((stopIndex) => {
-        if (this.pipe.stops[stopIndex]) this._createPipeRank(voice, stopIndex, voice.midi, when);
-      });
-      if (this.pipe.couplers[5]) {
-        this._pipeRankIndices(1).forEach((stopIndex) => {
-          if (this.pipe.stops[stopIndex]) this._createPipeRank(voice, stopIndex, voice.midi, when);
-        });
-      }
-      if (this.pipe.couplers[6]) {
-        this._pipeRankIndices(0).forEach((stopIndex) => {
-          if (this.pipe.stops[stopIndex]) this._createPipeRank(voice, stopIndex, voice.midi, when);
-        });
-      }
-      return;
+      add(pedalStops, voice.midi);
+      if (this.pipe.couplers[5]) add(this._pipeRankIndices(1), voice.midi);
+      if (this.pipe.couplers[6]) add(this._pipeRankIndices(0), voice.midi);
+      return ranks;
     }
 
     const baseRanks = this._pipeRankIndices(voice.manual);
-    baseRanks.forEach((stopIndex) => {
-      if (this.pipe.stops[stopIndex]) this._createPipeRank(voice, stopIndex, voice.midi, when);
-    });
-
+    add(baseRanks, voice.midi);
     if (voice.manual === 0) {
-      if (this.pipe.couplers[1]) {
-        this._pipeRankIndices(1).forEach((stopIndex) => {
-          if (this.pipe.stops[stopIndex]) this._createPipeRank(voice, stopIndex, voice.midi - 12, when);
-        });
-      }
-      if (this.pipe.couplers[2]) {
-        this._pipeRankIndices(1).forEach((stopIndex) => {
-          if (this.pipe.stops[stopIndex]) this._createPipeRank(voice, stopIndex, voice.midi, when);
-        });
-      }
+      if (this.pipe.couplers[1]) add(this._pipeRankIndices(1), voice.midi - 12);
+      if (this.pipe.couplers[2]) add(this._pipeRankIndices(1), voice.midi);
       const lowestGreat = Math.min(voice.midi, ...[...this.voices[0].values()].map((active) => active.midi));
-      if (this.pipe.couplers[0] && voice.midi === lowestGreat && voice.midi <= 53) {
-        [18, 19, 20].forEach((stopIndex) => {
-          if (this.pipe.stops[stopIndex]) this._createPipeRank(voice, stopIndex, voice.midi, when);
-        });
-      }
+      if (this.pipe.couplers[0] && voice.midi === lowestGreat && voice.midi <= 53) add(pedalStops, voice.midi);
     } else {
-      if (this.pipe.couplers[3]) {
-        baseRanks.forEach((stopIndex) => {
-          if (this.pipe.stops[stopIndex]) this._createPipeRank(voice, stopIndex, voice.midi - 12, when);
-        });
-      }
-      if (this.pipe.couplers[4]) {
-        baseRanks.forEach((stopIndex) => {
-          if (this.pipe.stops[stopIndex]) this._createPipeRank(voice, stopIndex, voice.midi + 12, when);
-        });
-      }
+      if (this.pipe.couplers[3]) add(baseRanks, voice.midi - 12);
+      if (this.pipe.couplers[4]) add(baseRanks, voice.midi + 12);
     }
+    return ranks;
+  }
+
+  _createPipePartials(voice, when) {
+    voice.rankNodes = new Map();
+    voice.chiffs = 0;
+    // C and C-sharp sides of the windchest, with the largest pipes outermost.
+    const panner = this.ctx.createStereoPanner?.();
+    if (panner) {
+      panner.pan.value = (voice.midi % 2 ? 1 : -1) * clamp(0.62 - (voice.midi - 36) / 130, 0.15, 0.62);
+      panner.connect(voice.gain);
+      voice.modeNodes.push(panner);
+    }
+    voice.pipeOut = panner || voice.gain;
+    this._pipeRanksFor(voice).forEach(([stopIndex, midi]) => this._createPipeRank(voice, stopIndex, midi, when));
+  }
+
+  // A stop drawn or retired under a held key: only that rank speaks or stops.
+  // The other pipes are left alone, as on a real windchest.
+  _updatePipeVoice(voice) {
+    const wanted = new Map(this._pipeRanksFor(voice).map((rank) => [rank.join(':'), rank]));
+    const retired = [...voice.rankNodes.keys()].filter((key) => !wanted.has(key));
+    const added = [...wanted.keys()].filter((key) => !voice.rankNodes.has(key));
+    if (!retired.length && !added.length) return;
+    const now = this.ctx.currentTime;
+
+    if (retired.length) {
+      const nodes = retired.flatMap((key) => voice.rankNodes.get(key));
+      const closing = voice.partials.filter((partial) => retired.includes(partial.rankKey));
+      closing.forEach(({ gain }) => {
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setTargetAtTime(0, now, 0.025);
+      });
+      this._disconnectContacts(closing, now + 0.26);
+      voice.partials = voice.partials.filter((partial) => !retired.includes(partial.rankKey));
+      retired.forEach((key) => voice.rankNodes.delete(key));
+      const unplug = () => nodes.forEach((node) => { try { node.disconnect(); } catch {} });
+      if (this.ctx.createConstantSource) this._atTime(now + 0.26, unplug);
+      else unplug();
+    }
+
+    // No chiff here: drawbars swept together would stack them into a crackle.
+    added.forEach((key) => {
+      const [stopIndex, midi] = wanted.get(key);
+      this._createPipeRank(voice, stopIndex, midi, now + 0.01, { chiff: false });
+    });
   }
 
   _createPedalPartials(voice, when) {
@@ -1143,7 +1204,7 @@ export class NordC2DEngine {
       return;
     }
     if (this.model === 'Farf') {
-      this._allVoicesForManual(manual).forEach((voice) => this._refreshVoice(voice));
+      this._allVoicesForManual(manual).forEach((voice) => this._updateFarfVoice(voice));
       return;
     }
     this._allVoicesForManual(manual).forEach((voice) => {
@@ -1183,7 +1244,7 @@ export class NordC2DEngine {
     if (this.model === 'Pipe') this.pipe.stops[(manual === 0 ? 0 : 9) + index] = normalized === 0;
 
     if (this.model === 'Farf') {
-      this._allVoicesForManual(manual).forEach((voice) => this._refreshVoice(voice));
+      this._allVoicesForManual(manual).forEach((voice) => this._updateFarfVoice(voice));
     } else if (this.model === 'VX') {
       this._refreshManualDrawbars(manual);
     } else if (this.model === 'B3') {

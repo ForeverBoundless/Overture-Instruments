@@ -670,3 +670,49 @@ test('The drive stage keeps headroom, so full registrations are not hard clipped
     fixture.restore();
   }
 });
+
+test('Moving a pipe drawbar under held keys only touches the rank that changed', async () => {
+  const fixture = await createEngine();
+  try {
+    const { context, engine } = fixture;
+    engine.setModel('Pipe');
+    engine.setDrawbar(0, 0, 0);
+    engine.noteOn(0, 'C3');
+    const voice = engine.voices[0].get('C3');
+    const principal = [...voice.partials];
+    assert.ok(principal.length > 0);
+
+    const oscillators = context.oscillators.length;
+    const noise = context.bufferSources.length;
+    for (let i = 0; i < 50; i += 1) engine.setDrawbar(0, 0, 0);
+    assert.equal(context.oscillators.length, oscillators, 'an unchanged registration rebuilds nothing');
+
+    engine.setDrawbar(0, 3, 0);
+    assert.equal(context.oscillators.length, oscillators + 1);
+    assert.equal(context.bufferSources.length, noise, 'drawing a stop adds no attack noise');
+    assert.ok(principal.every((partial) => voice.partials.includes(partial) && partial.oscillator.stopped.length === 0));
+
+    const octave = voice.partials.find((partial) => partial.stopIndex === 3);
+    engine.setDrawbar(0, 3, 8);
+    assert.ok(octave.gain.gain.events.some((event) => event[0] === 'target' && event[1] === 0));
+    assert.deepEqual(voice.partials, principal);
+  } finally {
+    fixture.restore();
+  }
+});
+
+test('Keys and couplers that open the same pipe share one source', async () => {
+  const fixture = await createEngine();
+  try {
+    const { context, engine } = fixture;
+    engine.setModel('Pipe');
+    engine.setPipeStop(9, true);
+    engine.noteOn(1, 'C4');
+    engine.noteOff(1, 'C4');
+    const before = context.oscillators.length;
+    engine.noteOn(1, 'C4');
+    assert.equal(context.oscillators.length, before);
+  } finally {
+    fixture.restore();
+  }
+});

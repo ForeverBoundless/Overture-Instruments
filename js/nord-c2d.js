@@ -2,7 +2,7 @@
  *  Faceplate: a fixed 1640px-wide chassis (bordeaux wood cheeks, matt-black top panel, two 61-key waterfall manuals)
  *  that is scaled to fit the window. Layout and styling live in css/nord-c2d.css. */
 import { Keyboard } from '../ui/Keyboard.js';
-import { NordC2DEngine } from './engine/NordC2DEngine.js?v=20270101-voicing-r1';
+import { NordC2DEngine } from './engine/NordC2DEngine.js?v=20270101-stops-r1';
 import { MidiManager } from './engine/MidiManager.js';
 import { consumeCommunityInstrumentPreset, createCommunityShareButton, clearCommunitySource } from './shared/communityPreset.js';
 
