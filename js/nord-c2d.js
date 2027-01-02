@@ -2,7 +2,7 @@
  *  Faceplate: a fixed 1640px-wide chassis (bordeaux wood cheeks, matt-black top panel, two 61-key waterfall manuals)
  *  that is scaled to fit the window. Layout and styling live in css/nord-c2d.css. */
 import { Keyboard } from '../ui/Keyboard.js';
-import { NordC2DEngine } from './engine/NordC2DEngine.js?v=20270101-reverb-r1';
+import { NordC2DEngine } from './engine/NordC2DEngine.js?v=20270101-voicing-r1';
 import { MidiManager } from './engine/MidiManager.js';
 import { consumeCommunityInstrumentPreset, createCommunityShareButton, clearCommunitySource } from './shared/communityPreset.js';
 
@@ -311,7 +311,7 @@ class NordC2D {
     const foot = h('footer', 'c2d-foot', root);
     foot.textContent = 'NORD C2D \u2022 DUAL 61-KEY MANUALS \u2022 B3 / VOX / FARF / PIPE \u2022 SHIFT + DRWB A/B: OCTAVE \u2022 COMPUTER KEYBOARD: UPPER Q\u2013], LOWER Z\u2013/';
 
-    createCommunityShareButton(foot, { instrumentId: 'nord-c2d', className: 'c2d-share', getData: () => this.captureCommunityPatch(), getAudioOutput: () => this.engine.expression, getTitle: () => 'Nord C2D registration' });
+    createCommunityShareButton(foot, { instrumentId: 'nord-c2d', className: 'c2d-share', getData: () => this.captureCommunityPatch(), getAudioOutput: () => this.engine.master, getTitle: () => 'Nord C2D registration' });
     this._fitToStage(stage, fit, rig);
     this._syncAll();
   }

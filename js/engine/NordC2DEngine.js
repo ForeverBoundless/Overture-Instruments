@@ -1,4 +1,5 @@
 import { midiToFreq, noteNameToMidi } from './Voice.js';
+import { FARF_REGISTERS, PIPE_RANKS, REVERB_TYPES, periodicWave, roomImpulse } from './nordC2DTimbres.js?v=20270101-voicing-r1';
 
 const B3_PARTIAL_RATIOS = [0.5, 1.5, 1, 2, 3, 4, 5, 6, 8];
 const B3_DRAWBAR_LEVELS = [0.095, 0.078, 0.064, 0.052, 0.042, 0.033, 0.025, 0.017, 0];
@@ -34,49 +35,13 @@ const B3_CONTACTS = {
   Higher: { ramp: 0.0002, bounce: 1, noise: 0.018 },
 };
 
-const FARF_REGISTERS = [
-  { ratio: 0.5, type: 'triangle', filter: 'lowpass', cutoff: 1350, q: 0.65, level: 0.105 }, // Bass 16
-  { ratio: 0.5, type: 'sawtooth', filter: 'lowpass', cutoff: 1850, q: 0.65, level: 0.10 }, // Strings 16
-  { ratio: 1, type: 'triangle', filter: 'lowpass', cutoff: 2450, q: 0.7, level: 0.095 }, // Flute 8
-  { ratio: 1, type: 'square', filter: 'bandpass', cutoff: 1150, q: 0.8, level: 0.09 }, // Oboe 8
-  { ratio: 1, type: 'sawtooth', filter: 'bandpass', cutoff: 2250, q: 0.9, level: 0.09 }, // Trumpet 8
-  { ratio: 1, type: 'sawtooth', filter: 'lowpass', cutoff: 3300, q: 0.65, level: 0.085 }, // Strings 8
-  { ratio: 2, type: 'triangle', filter: 'bandpass', cutoff: 2850, q: 0.9, level: 0.082 }, // Flute 4
-  { ratio: 2, type: 'sawtooth', filter: 'highpass', cutoff: 900, q: 0.7, level: 0.078 }, // Strings 4
-  { ratio: 3, type: 'sawtooth', filter: 'highpass', cutoff: 1500, q: 0.75, level: 0.075 }, // Bright 2 2/3 voice
-];
-
-// Nord C2D stop order: Great 1-9, Swell 1-9, Pedal 1-3.
-// Flue ranks use a restrained overtone series; reed ranks use a richer one.
-const PIPE_RANKS = [
-  { name: 'Principal 8', ratio: 1, level: 0.060, harmonics: [[1, 1], [2, 0.075], [3, 0.018]] },
-  { name: 'Gamba 8', ratio: 1, level: 0.055, harmonics: [[1, 1], [2, 0.16], [3, 0.04]] },
-  { name: 'Gedackt 8', ratio: 1, level: 0.057, harmonics: [[1, 1], [2, 0.035]] },
-  { name: 'Octava 4', ratio: 2, level: 0.052, harmonics: [[1, 1], [2, 0.045]] },
-  { name: 'Rohrflöte 4', ratio: 2, level: 0.050, harmonics: [[1, 1], [2, 0.11], [3, 0.025]] },
-  { name: 'Qvinta 3', ratio: 3, level: 0.047, harmonics: [[1, 1], [2, 0.025]] },
-  { name: 'Octava 2', ratio: 4, level: 0.043, harmonics: [[1, 1]] },
-  { name: 'Mixtur III-IV', ratios: [4, 5, 6, 8], level: 0.036, harmonics: [[1, 1]] },
-  { name: 'Trumpet 8', ratio: 1, level: 0.043, reed: true, harmonics: [[1, 1], [2, 0.46], [3, 0.24], [4, 0.12], [5, 0.055]] },
-  { name: 'Fugara 8', ratio: 1, level: 0.057, harmonics: [[1, 1], [2, 0.13], [3, 0.025]] },
-  { name: 'Rohrflöte 8', ratio: 1, level: 0.054, harmonics: [[1, 1], [2, 0.10], [3, 0.025]] },
-  { name: 'Principal 4', ratio: 2, level: 0.052, harmonics: [[1, 1], [2, 0.065]] },
-  { name: 'Spitzflöte 4', ratio: 2, level: 0.050, harmonics: [[1, 1], [2, 0.14], [3, 0.04]] },
-  { name: 'Nasat 3', ratio: 3, level: 0.047, harmonics: [[1, 1], [2, 0.035]] },
-  { name: 'Flöte 2', ratio: 4, level: 0.043, harmonics: [[1, 1], [2, 0.025]] },
-  { name: 'Vox Celeste', ratio: 1, level: 0.036, detunes: [-6, 6], harmonics: [[1, 1], [2, 0.045]] },
-  { name: 'Scharf II-III', ratios: [4, 5, 6], level: 0.035, harmonics: [[1, 1]] },
-  { name: 'Oboe 8', ratio: 1, level: 0.042, reed: true, harmonics: [[1, 1], [2, 0.35], [3, 0.19], [4, 0.08]] },
-  { name: 'Subbass 16', ratio: 0.5, level: 0.060, harmonics: [[1, 1], [2, 0.025]] },
-  { name: 'Fagot 16', ratio: 0.5, level: 0.044, reed: true, harmonics: [[1, 1], [2, 0.38], [3, 0.18], [4, 0.06]] },
-  { name: 'Gedackt 8', ratio: 1, level: 0.052, harmonics: [[1, 1], [2, 0.025]] },
-];
-
-// Impulse length in seconds and decay exponent for each reverb type.
-const REVERB_TYPES = {
-  'Stage 1': [1.4, 1.8], 'Stage 2': [2.1, 2], 'Room 1': [0.45, 2.2],
-  'Room 2': [0.8, 2.2], 'Hall 1': [2.8, 2.4], 'Hall 2': [4, 2.6],
-};
+// Full scale inside the drive stage, so that big registrations do not clip.
+const HEADROOM = 4;
+// Overall level of the pipe ranks against the other organs.
+const PIPE_GAIN = 1.4;
+// Delay-line sweep of the combo organs' pitch vibrato, depths 1 to 3, in seconds.
+const COMBO_VIBRATO_DEPTH = [0.00011, 0.0002, 0.00031];
+const COMBO_VIBRATO_DELAY = 0.004;
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -93,7 +58,7 @@ export class NordC2DEngine {
     this.model = 'B3';
     this.pedal = {
       enabled: false, drawbars: [0, 0], notes: new Map(), sustained: new Set(),
-      synthBass: false, pluck: 0, release: 0,
+      synthBass: false, pluck: 0, release: 0, held: [],
     };
     this.greatSplit = false;
     this.crosstalk = 'Vintage 3';
@@ -111,6 +76,7 @@ export class NordC2DEngine {
     this.expressionLevel = 1;
     this._voiceSerial = 0;
     this.tonewheelSources = new Map();
+    this.generators = new Map();
   }
 
   setExpression(value) {
@@ -158,27 +124,42 @@ export class NordC2DEngine {
     this.modelLowpass.frequency.value = 14000;
     this.modelLowpass.Q.value = 0.55;
 
+    // The swell pedal sits ahead of the preamp, as on a tonewheel console: it
+    // sets how hard the tubes work and leaves reverb tails ringing.
+    this.expression = this.ctx.createGain();
+    this.expression.gain.value = 1;
+    this.preDrive = this.ctx.createGain();
+    this.preDrive.gain.value = 1 / HEADROOM;
     this.driveNode = this.ctx.createWaveShaper();
     this.driveNode.curve = this._driveCurve();
-    this.driveNode.oversample = '2x';
+    this.driveNode.oversample = '4x';
+    this.postDrive = this.ctx.createGain();
+    this.postDrive.gain.value = HEADROOM;
     this.dcBlock = this.ctx.createBiquadFilter();
     this.dcBlock.type = 'highpass';
     this.dcBlock.frequency.value = 18;
     this.output.connect(this.modelPresence);
     this.modelPresence.connect(this.modelLowpass);
-    this.modelLowpass.connect(this.driveNode);
+    this.modelLowpass.connect(this.expression);
+    this.expression.connect(this.preDrive);
+    this.preDrive.connect(this.driveNode);
+    this.driveNode.connect(this.postDrive);
 
     this.delay = this.ctx.createDelay(1);
     this.delay.delayTime.value = 0.22;
     this.delayGain = this.ctx.createGain();
     this.reverbNode = this.ctx.createConvolver();
-    this.reverbNode.buffer = this._impulse(...REVERB_TYPES[this.reverbType]);
+    this.reverbNode.buffer = roomImpulse(this.ctx, this.reverbType);
     this.reverbGain = this.ctx.createGain();
     this.setReverb(this.reverb);
 
     this.limiter = this.ctx.createDynamicsCompressor();
     this.limiter.threshold.value = -6;
     this.limiter.ratio.value = 12;
+    // A narrow knee and quick release: an organ should not pump.
+    if (this.limiter.knee) this.limiter.knee.value = 6;
+    if (this.limiter.attack) this.limiter.attack.value = 0.003;
+    if (this.limiter.release) this.limiter.release.value = 0.14;
 
     // Each manual has its own scanner and tremulant path. Nine phase-offset
     // scanner taps approximate the B3's rotating nine-stage vibrato network.
@@ -197,7 +178,7 @@ export class NordC2DEngine {
       const tapWeights = [0.075, 0.09, 0.105, 0.12, 0.14, 0.14, 0.12, 0.11, 0.10];
       for (let index = 0; index < 9; index += 1) {
         const delay = this.ctx.createDelay(0.02);
-        delay.delayTime.value = 0.00072 + index * 0.000105;
+        delay.delayTime.value = COMBO_VIBRATO_DELAY;
         const lfo = this.ctx.createOscillator();
         lfo.type = 'sine';
         lfo.frequency.value = 6.1;
@@ -224,7 +205,9 @@ export class NordC2DEngine {
         pickupLfo.start();
         scannerTaps.push({
           delay, lfo, depth, tap, pickupDepth, pickupMean: pickup.mean,
-          comboDelay: 0.00072 + index * 0.000105, comboWeight: tapWeights[index],
+          // Combo organs bend pitch with a single modulated line; summing
+          // several would comb-filter instead.
+          comboDelay: COMBO_VIBRATO_DELAY, comboWeight: index === 0 ? 1 : 0,
         });
       }
 
@@ -246,8 +229,9 @@ export class NordC2DEngine {
       return { input, loadGain, tremolo, tremulantLfo, tremulantDepth, dry, wet, scannerTaps };
     });
 
+    this._buildFarfBuses();
     this._buildLeslie();
-    this.driveNode.connect(this.dcBlock);
+    this.postDrive.connect(this.dcBlock);
     this.dcBlock.connect(this.leslie.input);
     this.leslie.output.connect(this.limiter);
     // Ambience is taken after the speaker, as a room hears the cabinet.
@@ -258,17 +242,16 @@ export class NordC2DEngine {
     this.reverbNode.connect(this.reverbGain);
     this.reverbGain.connect(this.limiter);
 
-    this.expression = this.ctx.createGain();
-    this.expression.gain.value = 1;
+    this.master = this.ctx.createGain();
     const f = (type, frequency) => { const n = this.ctx.createBiquadFilter(); n.type = type; n.frequency.value = frequency; return n; };
     this.eq = [f('lowshelf', 120), f('peaking', 900), f('highshelf', 4000)];
     this.cab = f('lowpass', 18000);
     this.echo = this.ctx.createDelay(2); this.echoFeedback = this.ctx.createGain(); this.echoWet = this.ctx.createGain();
-    [this.limiter, ...this.eq, this.cab, this.expression].reduce((a, b) => { a.connect(b); return b; });
+    [this.limiter, ...this.eq, this.cab, this.master].reduce((a, b) => { a.connect(b); return b; });
     this.cab.connect(this.echo); this.echo.connect(this.echoFeedback); this.echoFeedback.connect(this.echo);
-    this.echo.connect(this.echoWet); this.echoWet.connect(this.expression);
+    this.echo.connect(this.echoWet); this.echoWet.connect(this.master);
     this.setPanelFx(this.panelFx);
-    this.expression.connect(this.ctx.destination);
+    this.master.connect(this.ctx.destination);
 
     this.started = true;
     this._startTonewheelLeakage();
@@ -276,6 +259,38 @@ export class NordC2DEngine {
     this.manuals.forEach((manual, index) => this.setVibrato(index, manual.vibrato));
     this.setExpression(this.expressionLevel);
     this.setRotaryEnabled(this.rotaryEnabled);
+  }
+
+  // Each Farfisa register has one tone filter, shared by every key on a manual.
+  _buildFarfBuses() {
+    this.farfBuses = this.manualBus.map((bus) => FARF_REGISTERS.map((register) => {
+      const input = this.ctx.createGain();
+      const filters = register.filters.map(([type, frequency, q, gain]) => {
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = type;
+        filter.frequency.value = frequency;
+        filter.Q.value = q;
+        if (gain) filter.gain.value = gain;
+        return filter;
+      });
+      [input, ...filters, bus.input].reduce((a, b) => { a.connect(b); return b; });
+      return { input, filters };
+    }));
+  }
+
+  // Combo organs divide a few master oscillators into every pitch: one
+  // free-running source per note and waveform, shared by all keys and drawbars.
+  _generator(wave, midi) {
+    const key = `${wave}:${midi}`;
+    let oscillator = this.generators.get(key);
+    if (!oscillator) {
+      oscillator = this.ctx.createOscillator();
+      oscillator.setPeriodicWave(periodicWave(this.ctx, wave));
+      oscillator.frequency.value = midiToFreq(midi);
+      oscillator.start();
+      this.generators.set(key, oscillator);
+    }
+    return oscillator;
   }
 
   _scannerPickup(tap) {
@@ -322,12 +337,19 @@ export class NordC2DEngine {
     hornBand.frequency.value = 7000;
     hornBand.Q.value = -3.01;
     crossover('highpass').connect(hornBand);
+    // The compression driver and horn have a forward, nasal peak.
+    const hornTone = ctx.createBiquadFilter();
+    hornTone.type = 'peaking';
+    hornTone.frequency.value = 2100;
+    hornTone.Q.value = 0.9;
+    hornTone.gain.value = 3;
+    hornBand.connect(hornTone);
     const drumBand = crossover('lowpass');
 
     // Each rotor is heard by two microphones 90 degrees apart. As the mouth
     // turns toward a microphone the path shortens (Doppler) while the level and,
     // for the horn, the treble rise.
-    const makeRotor = (source, { am, radius, treble, direction, slow, fast, up, down, brake }) => {
+    const makeRotor = (source, { am, radius, treble, direction, slow, fast, up, down, brake, reflect = 0 }) => {
       const lfos = [-1, 1].map((side) => {
         const angle = side * Math.PI / 4;
         const lfo = ctx.createOscillator();
@@ -371,6 +393,24 @@ export class NordC2DEngine {
         }
         amplitude.connect(pan);
         pan.connect(L.wet);
+        // A cabinet-wall reflection that swings opposite to the direct path
+        // and lands on the other side, which gives the rotor its width.
+        if (reflect) {
+          const bounce = ctx.createDelay(0.02);
+          bounce.delayTime.value = side < 0 ? 0.0047 : 0.0063;
+          const swing = ctx.createGain();
+          swing.gain.value = radius * 1.4;
+          lfo.connect(swing);
+          swing.connect(bounce.delayTime);
+          const wall = ctx.createGain();
+          wall.gain.value = reflect;
+          const across = ctx.createStereoPanner();
+          across.pan.value = -side;
+          source.connect(bounce);
+          bounce.connect(wall);
+          wall.connect(across);
+          across.connect(L.wet);
+        }
         lfo.start();
         return lfo;
       });
@@ -379,7 +419,7 @@ export class NordC2DEngine {
 
     // Speeds are 48/400 rpm (horn) and 40/342 rpm (drum). The time constants
     // are a third of the roughly 1 s horn and 5 s drum run-up times.
-    L.horn = makeRotor(hornBand, { am: 0.4, radius: 0.00045, treble: 4, direction: 1, slow: 0.8, fast: 6.67, up: 0.45, down: 0.55, brake: 0.5 });
+    L.horn = makeRotor(hornTone, { reflect: 0.17, am: 0.4, radius: 0.00045, treble: 4, direction: 1, slow: 0.8, fast: 6.67, up: 0.45, down: 0.55, brake: 0.5 });
     L.drum = makeRotor(drumBand, { am: 0.25, radius: 0.00012, treble: 0, direction: -1, slow: 0.67, fast: 5.7, up: 1.8, down: 1.6, brake: 1.4 });
     L.wet.connect(L.output);
     L.wet.gain.value = 0;
@@ -387,29 +427,24 @@ export class NordC2DEngine {
     this.leslie = L;
   }
 
+  // Input and output are in units of HEADROOM, so quiet signals pass at unity.
   _driveCurve() {
     const curve = new Float32Array(1024);
-    const amount = this.model === 'Pipe' ? 0 : this.drive * 4.5;
+    const b3 = this.model === 'B3';
+    // A B3 always has a little tube warmth; pipes never distort.
+    const amount = this.model === 'Pipe' ? 0 : (b3 ? 0.28 : 0) + this.drive * (b3 ? 3.4 : 2.8);
+    // A single-ended tube stage clips its two half-waves unequally, which adds
+    // the even harmonics of an overdriven Hammond preamp.
+    const bias = b3 ? 0.18 : 0.04;
+    const rest = Math.tanh(bias);
+    const slope = 1 - rest * rest;
+    const makeup = 1 + this.drive * 0.9;
     for (let index = 0; index < curve.length; index += 1) {
       const x = (index * 2) / (curve.length - 1) - 1;
-      // A single-ended tube stage clips its two half-waves unequally, which adds
-      // the even harmonics of an overdriven Hammond preamp.
-      const bias = this.model === 'B3' ? 0.08 : 0;
-      const shape = (v) => Math.tanh((v + bias) * (1 + amount)) - Math.tanh(bias * (1 + amount));
-      curve[index] = amount < 0.001 ? x : shape(x) * 2 / (shape(1) - shape(-1));
+      curve[index] = amount < 0.001 ? x
+        : (Math.tanh(x * HEADROOM * amount + bias) - rest) / (amount * slope) * makeup / HEADROOM;
     }
     return curve;
-  }
-
-  _impulse(seconds, decay) {
-    const buffer = this.ctx.createBuffer(2, this.ctx.sampleRate * seconds, this.ctx.sampleRate);
-    for (let channel = 0; channel < buffer.numberOfChannels; channel += 1) {
-      const data = buffer.getChannelData(channel);
-      for (let index = 0; index < data.length; index += 1) {
-        data[index] = (Math.random() * 2 - 1) * Math.pow(1 - index / data.length, decay);
-      }
-    }
-    return buffer;
   }
 
   _seed(a, b = 0, c = 0) {
@@ -518,9 +553,10 @@ export class NordC2DEngine {
       else this.setPipeStop(20, normalized === 0);
       return;
     }
-    this.pedal.notes.forEach((voice) => {
-      const partial = voice.partials.find((item) => item.drawbarIndex === index);
-      if (partial) partial.gain.gain.setTargetAtTime(this._hammondGain(normalized) * 0.72, this.ctx.currentTime, 0.004);
+    [...this.pedal.notes.values(), ...this.pedal.sustained].forEach((voice) => {
+      voice.partials.filter((item) => item.drawbarIndex === index).forEach((partial) => {
+        partial.gain.gain.setTargetAtTime(this._hammondGain(normalized) * 0.72 * partial.mix, this.ctx.currentTime, 0.004);
+      });
     });
     this._updateTonewheelLoad();
   }
@@ -624,18 +660,22 @@ export class NordC2DEngine {
 
   _stopPartials(voice) {
     const now = this.ctx.currentTime;
-    voice.partials.forEach(({ oscillator, gain, sharedOscillator }) => {
+    const links = [...voice.partials, ...(voice.twins || [])];
+    links.forEach(({ oscillator, gain, sharedOscillator }) => {
       gain.gain.cancelScheduledValues(now);
       gain.gain.setTargetAtTime(0, now, 0.006);
       if (!sharedOscillator && oscillator) {
-        try { oscillator.stop(now + 0.04); } catch {}
+        try { oscillator.stop(now + 0.06); } catch {}
       }
     });
-    this._disconnectContacts(voice.partials, now + 0.08);
+    this._disconnectContacts(links, now + 0.08);
     voice.partials = [];
-    (voice.modeNodes || []).forEach((node) => {
-      try { node.disconnect(); } catch {}
-    });
+    voice.twins = [];
+    // Filters and panners come out only after the fade, to avoid a click.
+    const nodes = voice.modeNodes || [];
+    const unplug = () => nodes.forEach((node) => { try { node.disconnect(); } catch {} });
+    if (this.ctx.createConstantSource) this._atTime(now + 0.08, unplug);
+    else unplug();
     voice.modeNodes = [];
   }
 
@@ -663,9 +703,13 @@ export class NordC2DEngine {
     // Wheels are near-pure sines; the 12 lowest are cut with a richer profile.
     const amplitudes = midi < MANUAL_MIN_MIDI ? [1, 0, 0.18, 0, 0.07] : [1, 0.004];
     const seed = this._seed(midi, 0, 91) * Math.PI * 2;
+    // No two wheels and pickups are matched (about +/-0.8 dB), and the top
+    // octaves come out a little weaker.
+    const trim = 10 ** ((this._seed(midi, 3, 17) - 0.5) * 0.08) * (1 - Math.max(0, midi - 84) * 0.006);
     const real = new Float32Array(amplitudes.length + 1);
     const imag = new Float32Array(amplitudes.length + 1);
-    amplitudes.forEach((amplitude, index) => {
+    amplitudes.forEach((partialLevel, index) => {
+      const amplitude = partialLevel * trim;
       real[index + 1] = amplitude * Math.sin(seed * (index + 1));
       imag[index + 1] = amplitude * Math.cos(seed * (index + 1));
     });
@@ -793,37 +837,44 @@ export class NordC2DEngine {
 
   _createVxPartials(voice, when) {
     const manual = this.manuals[voice.manual];
-    const sum = this.ctx.createGain();
-    const filter = this.ctx.createBiquadFilter();
-    const filtered = this.ctx.createGain();
-    const bright = this.ctx.createGain();
-    filter.type = 'lowpass';
-    filter.frequency.value = 1750;
-    filter.Q.value = 0.65;
-    filtered.gain.value = (8 - manual.drawbars[7]) / 8;
-    bright.gain.value = (8 - manual.drawbars[8]) / 8;
-    sum.connect(filter);
-    filter.connect(filtered);
-    filtered.connect(voice.gain);
-    sum.connect(bright);
-    bright.connect(voice.gain);
+    const node = (create, settings = {}) => {
+      const made = this.ctx[create]();
+      Object.entries(settings).forEach(([key, value]) => {
+        if (key === 'type') made.type = value;
+        else made[key].value = value;
+      });
+      voice.modeNodes.push(made);
+      return made;
+    };
+    const flute = node('createGain');
+    const fluteTone = node('createBiquadFilter', { type: 'lowpass', frequency: 2600, Q: -3 });
+    const filtered = node('createGain', { gain: (8 - manual.drawbars[7]) / 8 });
+    const reed = node('createGain');
+    const reedBody = node('createBiquadFilter', { type: 'highpass', frequency: 200, Q: -3 });
+    const reedPeak = node('createBiquadFilter', { type: 'peaking', frequency: 1700, Q: 0.8, gain: 5 });
+    const bright = node('createGain', { gain: (8 - manual.drawbars[8]) / 8 });
+    [flute, fluteTone, filtered, voice.gain].reduce((a, b) => { a.connect(b); return b; });
+    [reed, reedBody, reedPeak, bright, voice.gain].reduce((a, b) => { a.connect(b); return b; });
     voice.vxFilteredGain = filtered;
     voice.vxBrightGain = bright;
-    voice.modeNodes.push(sum, filter, filtered, bright);
 
-    const shapes = ['square', 'square', 'sawtooth', 'square', 'sawtooth', 'sawtooth', 'sawtooth'];
+    voice.twins = [];
     VX_PARTIAL_RATIOS.forEach((ratio, index) => {
-      const oscillator = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      oscillator.type = shapes[index];
-      oscillator.frequency.value = midiToFreq(voice.midi) * ratio;
+      // Dividers give equal-tempered footages, folding back at the top.
+      const midi = this._tonewheelMidiForPartial(voice.midi, ratio);
       const level = this._drawbarGain(manual.drawbars[index]);
-      gain.gain.setValueAtTime(0, when);
-      gain.gain.setTargetAtTime(level, when + 0.003, 0.009);
-      oscillator.connect(gain);
-      gain.connect(sum);
-      oscillator.start(when, this._tonewheelPhase(voice.midi, index, oscillator.frequency.value, when));
-      voice.partials.push({ oscillator, gain, drawbarIndex: index, ratio });
+      const tap = (wave, bus, scale, list) => {
+        const oscillator = this._generator(wave, midi);
+        const gain = this.ctx.createGain();
+        gain.gain.value = 0;
+        gain.gain.setValueAtTime(0, when);
+        gain.gain.setTargetAtTime(level * scale, when, 0.0025);
+        oscillator.connect(gain);
+        gain.connect(bus);
+        list.push({ oscillator, gain, drawbarIndex: index, ratio, scale, sharedOscillator: true });
+      };
+      tap('vxFlute', flute, 0.72, voice.partials);
+      tap('vxReed', reed, 0.39, voice.twins);
     });
   }
 
@@ -831,22 +882,20 @@ export class NordC2DEngine {
     const manual = this.manuals[voice.manual];
     FARF_REGISTERS.forEach((register, index) => {
       if (manual.drawbars[index] >= 4) return;
-      const oscillator = this.ctx.createOscillator();
-      const filter = this.ctx.createBiquadFilter();
+      const midi = this._tonewheelMidiForPartial(voice.midi, register.ratio);
+      const oscillator = this._generator(register.wave, midi);
+      const bus = this.farfBuses[voice.manual][index];
       const gain = this.ctx.createGain();
-      oscillator.type = register.type;
-      oscillator.frequency.value = midiToFreq(voice.midi) * register.ratio;
-      filter.type = register.filter;
-      filter.frequency.value = register.cutoff;
-      filter.Q.value = register.q;
+      gain.gain.value = 0;
       gain.gain.setValueAtTime(0, when);
-      gain.gain.setTargetAtTime(register.level, when + 0.003, 0.012);
-      oscillator.connect(filter);
-      filter.connect(gain);
-      gain.connect(voice.gain);
-      oscillator.start(when, this._tonewheelPhase(voice.midi, index, oscillator.frequency.value, when));
-      voice.partials.push({ oscillator, gain, filter, drawbarIndex: index, ratio: register.ratio });
-      voice.modeNodes.push(filter);
+      gain.gain.setTargetAtTime(register.level * 0.56, when, 0.0025);
+      oscillator.connect(gain);
+      gain.connect(bus.input);
+      // `direct`: the key gain bypasses voice.gain, so release must close it.
+      voice.partials.push({
+        oscillator, gain, filter: bus.filters[0], drawbarIndex: index, ratio: register.ratio,
+        sharedOscillator: true, direct: true,
+      });
     });
   }
 
@@ -856,26 +905,88 @@ export class NordC2DEngine {
       : [9, 10, 11, 12, 13, 14, 15, 16, 17];
   }
 
+  // One oscillator per pipe. Each speaks at its own speed, slightly out of
+  // tune and from its own place in the case; flue pipes start with a chiff.
   _createPipeRank(voice, stopIndex, midi, when) {
     const rank = PIPE_RANKS[stopIndex];
     if (!rank) return;
     const detunes = rank.detunes || [0];
-    (rank.ratios || [rank.ratio]).forEach((rankRatio) => {
-      rank.harmonics.forEach(([harmonic, amplitude]) => {
-        detunes.forEach((detune) => {
-          const oscillator = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          oscillator.type = 'sine';
-          oscillator.frequency.value = midiToFreq(midi) * rankRatio * harmonic;
-          oscillator.detune.value = detune;
-          gain.gain.setValueAtTime(0, when);
-          gain.gain.setTargetAtTime(rank.level * amplitude / Math.sqrt(detunes.length), when + 0.012, rank.reed ? 0.018 : 0.035);
-          oscillator.connect(gain);
-          gain.connect(voice.gain);
-          oscillator.start(when, this._tonewheelPhase(midi, stopIndex, oscillator.frequency.value, when));
-          voice.partials.push({ oscillator, gain, stopIndex, ratio: rankRatio * harmonic, detune });
-        });
+    (rank.ratios || [rank.ratio]).forEach((rankRatio, rankIndex) => {
+      let frequency = midiToFreq(midi) * rankRatio;
+      // Mixtures "break back" an octave instead of running into inaudibility.
+      while (frequency > 6300) frequency /= 2;
+      const speech = rank.reed ? 0.012 : clamp(4 / frequency, 0.007, 0.055);
+      const scatter = (this._seed(midi, stopIndex, rankIndex) - 0.5) * 4;
+      const voicing = 10 ** ((this._seed(stopIndex, midi, rankIndex + 5) - 0.5) * 0.08);
+      // C and C-sharp sides of the windchest, with the largest pipes outermost.
+      const width = clamp(0.62 - (midi - 36) / 130, 0.15, 0.62);
+      const panner = this.ctx.createStereoPanner?.();
+      if (panner) {
+        panner.pan.value = (midi % 2 ? 1 : -1) * width;
+        panner.connect(voice.gain);
+        voice.modeNodes.push(panner);
+      }
+      detunes.forEach((detune) => {
+        const oscillator = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        oscillator.setPeriodicWave(periodicWave(this.ctx, rank.wave));
+        oscillator.frequency.value = frequency;
+        // The pitch settles as the wind pressure in the foot builds.
+        const tuned = detune + scatter;
+        oscillator.detune.value = tuned;
+        if (!rank.reed) {
+          oscillator.detune.setValueAtTime(tuned - 11, when);
+          oscillator.detune.setTargetAtTime(tuned, when, speech);
+        }
+        gain.gain.value = 0;
+        gain.gain.setValueAtTime(0, when);
+        gain.gain.setTargetAtTime(rank.level * PIPE_GAIN * voicing / Math.sqrt(detunes.length), when + 0.004, speech);
+        oscillator.connect(gain);
+        gain.connect(panner || voice.gain);
+        oscillator.start(when);
+        voice.partials.push({ oscillator, gain, stopIndex, ratio: rankRatio, detune });
       });
+      if (!rank.reed && rankIndex === 0) this._chiff(voice, frequency, rank.level, speech, when, panner || voice.gain);
+    });
+  }
+
+  _chiff(voice, frequency, level, speech, when, destination) {
+    if (!this.ctx.createBufferSource) return;
+    if (!this.windNoise) {
+      const buffer = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * 0.5), this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
+      this.windNoise = buffer;
+    }
+    const source = this.ctx.createBufferSource();
+    const filter = this.ctx.createBiquadFilter();
+    const gain = this.ctx.createGain();
+    source.buffer = this.windNoise;
+    filter.type = 'bandpass';
+    filter.frequency.value = Math.min(7500, frequency * 2.9);
+    filter.Q.value = 5;
+    gain.gain.value = 0;
+    gain.gain.setValueAtTime(0, when);
+    gain.gain.linearRampToValueAtTime(level * 0.75, when + speech * 0.6);
+    gain.gain.setTargetAtTime(0, when + speech * 0.9, speech * 0.8);
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(destination);
+    source.start(when, Math.random() * 0.25);
+    source.stop(when + speech * 6);
+    voice.modeNodes.push(filter, gain);
+  }
+
+  // PED/GR LOW moves the pedal stops to whichever Great key is now lowest;
+  // only keys that gain or lose them are re-voiced.
+  _refreshPedalCoupling() {
+    if (this.model !== 'Pipe' || !this.pipe.couplers[0]) return;
+    if (![18, 19, 20].some((index) => this.pipe.stops[index])) return;
+    const held = [...this.voices[0].values()];
+    const lowest = Math.min(...held.map((voice) => voice.midi));
+    held.forEach((voice) => {
+      const wanted = voice.midi === lowest && voice.midi <= 53;
+      if (wanted !== voice.partials.some((partial) => partial.stopIndex >= 18)) this._refreshVoice(voice);
     });
   }
 
@@ -934,41 +1045,70 @@ export class NordC2DEngine {
   }
 
   _createPedalPartials(voice, when) {
+    voice.modeNodes = voice.modeNodes || [];
     if (this.model === 'Pipe') {
       this._createPipePartials(voice, when);
       return;
     }
 
     if (this.model === 'B3' && !this.pedal.synthBass) {
-      [0.5, 1].forEach((ratio, index) => {
-        const wheelMidi = this._tonewheelMidiForPartial(voice.midi, ratio);
-        const partial = this._wirePartial(voice, wheelMidi, { drawbarIndex: index, ratio });
-        if (!partial) return;
-        partial.gain.gain.setValueAtTime(0, when);
-        partial.gain.gain.setTargetAtTime(this._hammondGain(this.pedal.drawbars[index]) * 0.72, when + 0.003, 0.012);
+      // The two pedal drawbars are each a mix of wheels, not a single sine.
+      [
+        [[0.5, 1], [1, 0.34], [1.5, 0.2], [2, 0.08]],
+        [[1, 1], [2, 0.3], [3, 0.12], [4, 0.05]],
+      ].forEach((mix, index) => {
+        mix.forEach(([ratio, share]) => {
+          const wheelMidi = this._tonewheelMidiForPartial(voice.midi, ratio);
+          const partial = this._wirePartial(voice, wheelMidi, { drawbarIndex: index, ratio, mix: share });
+          if (!partial) return;
+          partial.gain.gain.setValueAtTime(0, when);
+          partial.gain.gain.setTargetAtTime(this._hammondGain(this.pedal.drawbars[index]) * 0.72 * share, when + 0.003, 0.008);
+        });
       });
       return;
     }
 
-    const oscillator = this.ctx.createOscillator();
+    this._createBassPartials(voice, when);
+  }
+
+  // One-note bass: a body wave and an octave "edge" through a filter envelope,
+  // over a clean fundamental. PLUCK sharpens the attack and lets the note fall.
+  _createBassPartials(voice, when) {
+    const frequency = midiToFreq(voice.midi) * 0.5;
+    const pluck = this.pedal.pluck / 8;
+    const body = { Farf: 'square', VX: 'sawtooth' }[this.model] || 'sawtooth';
     const filter = this.ctx.createBiquadFilter();
-    const gain = this.ctx.createGain();
-    oscillator.type = this.model === 'Farf' ? 'square' : this.model === 'VX' ? 'sawtooth' : 'triangle';
-    oscillator.frequency.value = midiToFreq(voice.midi) * 0.5;
+    const envelope = this.ctx.createGain();
+    const floor = clamp(frequency * (this.model === 'Farf' ? 9 : 7), 260, 900);
     filter.type = 'lowpass';
-    filter.frequency.value = this.model === 'Farf' ? 620 : 520;
-    filter.Q.value = 0.7;
-    gain.gain.setValueAtTime(0, when);
-    gain.gain.setTargetAtTime(0.085, when + 0.002, 0.008);
-    oscillator.connect(filter);
-    filter.connect(gain);
-    gain.connect(voice.gain);
-    oscillator.start(when, this._tonewheelPhase(voice.midi, 20, oscillator.frequency.value, when));
-    voice.partials.push({ oscillator, gain, ratio: 0.5 });
-    voice.modeNodes.push(filter);
+    filter.Q.value = 1.5 + pluck * 4;
+    filter.frequency.value = floor;
+    filter.frequency.setValueAtTime(floor + 350 + pluck * 2600, when);
+    filter.frequency.setTargetAtTime(floor, when + 0.004, 0.035 + (1 - pluck) * 0.06);
+    envelope.gain.value = 0;
+    envelope.gain.setValueAtTime(0, when);
+    envelope.gain.linearRampToValueAtTime(1 + pluck * 0.35, when + 0.005);
+    envelope.gain.setTargetAtTime(1 - pluck * 0.5, when + 0.006, 0.09 + (1 - pluck) * 0.2);
+    filter.connect(envelope);
+    envelope.connect(voice.gain);
+    voice.modeNodes.push(filter, envelope);
+
+    [[body, 1, 0.13, filter], ['sine', 1, 0.19, envelope], ['square', 2, 0.036, filter]].forEach(([type, multiple, level, destination]) => {
+      const oscillator = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      oscillator.type = type;
+      oscillator.frequency.value = frequency * multiple;
+      gain.gain.value = 0;
+      gain.gain.setValueAtTime(0, when);
+      gain.gain.setTargetAtTime(level, when, 0.002);
+      oscillator.connect(gain);
+      gain.connect(destination);
+      oscillator.start(when);
+      voice.partials.push({ oscillator, gain, ratio: 0.5 * multiple });
+    });
 
     if (this.pedal.pluck > 0) {
-      this._click(voice, 0.008 + this.pedal.pluck * 0.0018, false, when, 0.035);
+      this._click(voice, 0.012 + this.pedal.pluck * 0.004, false, when, 0.02, voice.gain);
     }
   }
 
@@ -1008,10 +1148,9 @@ export class NordC2DEngine {
     }
     this._allVoicesForManual(manual).forEach((voice) => {
       if (this.model === 'VX') {
-        voice.partials.forEach((partial) => {
-          if (partial.drawbarIndex < 7) {
-            partial.gain.gain.setTargetAtTime(this._drawbarGain(this.manuals[manual].drawbars[partial.drawbarIndex]), this.ctx.currentTime, 0.015);
-          }
+        [...voice.partials, ...(voice.twins || [])].forEach((partial) => {
+          partial.gain.gain.cancelScheduledValues(this.ctx.currentTime);
+          partial.gain.gain.setTargetAtTime(this._drawbarGain(this.manuals[manual].drawbars[partial.drawbarIndex]) * partial.scale, this.ctx.currentTime, 0.008);
         });
         if (voice.vxFilteredGain) voice.vxFilteredGain.gain.setTargetAtTime((8 - this.manuals[manual].drawbars[7]) / 8, this.ctx.currentTime, 0.015);
         if (voice.vxBrightGain) voice.vxBrightGain.gain.setTargetAtTime((8 - this.manuals[manual].drawbars[8]) / 8, this.ctx.currentTime, 0.015);
@@ -1083,8 +1222,18 @@ export class NordC2DEngine {
       if (!bus) return;
 
       if (this.model === 'Pipe') {
-        bus.wet.gain.setTargetAtTime(0, this.ctx.currentTime, 0.02);
-        bus.dry.gain.setTargetAtTime(1, this.ctx.currentTime, 0.02);
+        // A tremulant shakes the wind supply: pitch moves as well as level.
+        const on = value !== 'OFF';
+        const now = this.ctx.currentTime;
+        bus.scannerTaps.forEach((tap) => {
+          tap.delay.delayTime.setTargetAtTime(tap.comboDelay, now, 0.02);
+          tap.lfo.frequency.setTargetAtTime(String(value).startsWith('C') ? 6.2 : 5.4, now, 0.02);
+          tap.depth.gain.setTargetAtTime(on ? 0.000075 : 0, now, 0.02);
+          tap.tap.gain.setTargetAtTime(tap.comboWeight, now, 0.02);
+          tap.pickupDepth.gain.setTargetAtTime(0, now, 0.02);
+        });
+        bus.wet.gain.setTargetAtTime(on ? 1 : 0, now, 0.02);
+        bus.dry.gain.setTargetAtTime(on ? 0 : 1, now, 0.02);
         this._setPipeTremulant(index, value);
         return;
       }
@@ -1093,11 +1242,12 @@ export class NordC2DEngine {
       const level = clamp(Number(String(value).slice(1)) || 3, 1, 3);
       const chorus = String(value).startsWith('C');
       const scanner = this.model === 'B3';
-      const depth = off || scanner ? 0 : 0.000035 + (level - 1) * 0.000022;
+      const depth = off || scanner ? 0 : COMBO_VIBRATO_DEPTH[level - 1];
       bus.scannerTaps.forEach((tap, position) => {
         const now = this.ctx.currentTime;
         const delayTime = scanner ? 0.0001 + position * B3_SCANNER_SWEEP[level - 1] / 8 : tap.comboDelay;
         tap.delay.delayTime.setTargetAtTime(delayTime, now, 0.02);
+        tap.lfo.frequency.setTargetAtTime(6.1, now, 0.02);
         tap.depth.gain.setTargetAtTime(depth, now, 0.02);
         tap.tap.gain.setTargetAtTime(scanner ? tap.pickupMean : tap.comboWeight, now, 0.02);
         tap.pickupDepth.gain.setTargetAtTime(scanner ? 1 : 0, now, 0.02);
@@ -1172,7 +1322,7 @@ export class NordC2DEngine {
     const next = REVERB_TYPES[type] ? type : 'Stage 1';
     if (next === this.reverbType) return;
     this.reverbType = next;
-    if (this.reverbNode) this.reverbNode.buffer = this._impulse(...REVERB_TYPES[next]);
+    if (this.reverbNode) this.reverbNode.buffer = roomImpulse(this.ctx, next);
   }
 
   setReverb(value) {
@@ -1256,16 +1406,18 @@ export class NordC2DEngine {
     // A tonewheel organ ignores velocity, and on the manuals the key contacts
     // alone shape the attack.
     const tonewheel = this.model === 'B3' && !(isPedal && this.pedal.synthBass);
-    const level = Math.max(0.018, (tonewheel ? B3_KEY_GAIN : velocity) * (isPedal ? 0.55 : 0.58));
+    const level = Math.max(0.018, (tonewheel ? B3_KEY_GAIN : velocity) * (isPedal ? 0.8 : 0.58));
     if (tonewheel && !isPedal) {
       gain.gain.setValueAtTime(level, when);
     } else {
       gain.gain.setValueAtTime(0.0001, when);
-      gain.gain.setTargetAtTime(level, when + 0.002, 0.008);
+      gain.gain.setTargetAtTime(level, when, 0.002);
     }
-    gain.connect(isPedal && this.model === 'Pipe' ? this.output : this.manualBus[manual].input);
+    // Pedals never pass through the manuals' vibrato or tremulant.
+    gain.connect(isPedal ? this.output : this.manualBus[manual].input);
     return {
       partials: [],
+      twins: [],
       modeNodes: [],
       gain,
       note,
@@ -1299,9 +1451,7 @@ export class NordC2DEngine {
     }
     this.voices[manual].set(note, voice);
     this._updateBusbarLoading();
-    if (this.model === 'Pipe' && manual === 0 && this.pipe.couplers[0]) {
-      this._allVoicesForManual(0).forEach((active) => this._refreshVoice(active));
-    }
+    if (manual === 0) this._refreshPedalCoupling();
     this._updateTonewheelLoad();
   }
 
@@ -1320,40 +1470,60 @@ export class NordC2DEngine {
     }
     if (manual === 1 && !this.sustain && this.voices[1].size === 0) this._stopPercussion(when);
     this._updateBusbarLoading();
-    if (this.model === 'Pipe' && manual === 0 && this.pipe.couplers[0]) {
-      this._allVoicesForManual(0).forEach((active) => this._refreshVoice(active));
-    }
+    if (manual === 0) this._refreshPedalCoupling();
     this._updateTonewheelLoad();
+  }
+
+  _monoPedals() {
+    return this.model === 'VX' || this.model === 'Farf' || (this.model === 'B3' && this.pedal.synthBass);
   }
 
   noteOnPedal(note, velocity = 0.9, when = this.ctx.currentTime) {
     if (!this.started) return;
-    const isMonophonic = this.model === 'VX' || this.model === 'Farf' || (this.model === 'B3' && this.pedal.synthBass);
-    if (isMonophonic) {
-      [...this.pedal.notes.keys()].forEach((heldNote) => this.noteOffPedal(heldNote, when));
-    } else {
+    if (this._monoPedals()) {
+      // A new note cuts the old one quickly, so two basses never smear.
+      this.pedal.notes.forEach((voice, heldNote) => {
+        this.pedal.notes.delete(heldNote);
+        this._releaseVoice(voice, when, true);
+      });
+      this.pedal.held = [...this.pedal.held.filter((entry) => entry.note !== note), { note, velocity }];
+    } else if (this.pedal.notes.has(note)) {
       this.noteOffPedal(note, when);
     }
-    const midi = noteNameToMidi(note);
-    const voice = this._newVoice(0, note, midi, velocity, when, true);
+    this._startPedalVoice(note, velocity, when);
+  }
+
+  _startPedalVoice(note, velocity, when) {
+    const voice = this._newVoice(0, note, noteNameToMidi(note), velocity, when, true);
     this._createPedalPartials(voice, when);
     this.pedal.notes.set(note, voice);
     this._updateTonewheelLoad();
   }
 
   noteOffPedal(note, when = this.ctx.currentTime) {
+    this.pedal.held = this.pedal.held.filter((entry) => entry.note !== note);
     const voice = this.pedal.notes.get(note);
     if (!voice || !this.started) return;
     this.pedal.notes.delete(note);
+    // A mono bass falls back to a pedal that is still held down.
+    const previous = this._monoPedals() ? this.pedal.held.at(-1) : null;
+    if (previous) {
+      this._releaseVoice(voice, when, true);
+      this._startPedalVoice(previous.note, previous.velocity, when);
+      return;
+    }
     if (this.model !== 'Pipe' && this.sustain) this.pedal.sustained.add(voice);
     else this._releaseVoice(voice, when);
     this._updateTonewheelLoad();
   }
 
-  _releaseVoice(voice, when = this.ctx.currentTime) {
-    const release = voice.isPedal && this.model !== 'Pipe'
-      ? 0.06 + (this.pedal.release / 8) * 0.54
-      : this.model === 'Pipe' ? 0.12 : 0.09;
+  _releaseVoice(voice, when = this.ctx.currentTime, quick = false) {
+    const combo = this.model === 'VX' || this.model === 'Farf';
+    const release = quick ? 0.02
+      : voice.isPedal && this.model !== 'Pipe' ? 0.06 + (this.pedal.release / 8) * 0.54
+        : this.model === 'Pipe' ? 0.14 : combo ? 0.03 : 0.09;
+    const tail = when + Math.max(0.12, release * 5);
+    const links = [...voice.partials, ...(voice.twins || [])];
     voice.gain.gain.cancelScheduledValues(when);
     if (!voice.isPedal && voice.partials.some((partial) => partial.load)) {
       // Contacts open in turn and the note simply stops; there is no envelope.
@@ -1362,20 +1532,25 @@ export class NordC2DEngine {
         gain.gain.setTargetAtTime(0, when + this._seed(voice.midi, index, voice.serial + 40) * 0.006, 0.0005);
       });
       voice.gain.gain.setTargetAtTime(0.0001, when + 0.007, 0.002);
-      this._disconnectContacts(voice.partials, when + 0.08);
+      this._disconnectContacts(links, when + 0.08);
     } else {
-      voice.gain.gain.setTargetAtTime(0.0001, when, Math.max(0.008, release / 4));
-      this._disconnectContacts(voice.partials, when + Math.max(0.12, release * 5));
+      voice.gain.gain.setTargetAtTime(0.0001, when, quick ? 0.004 : Math.max(0.006, release / 4));
+      links.filter((partial) => partial.direct).forEach(({ gain }) => {
+        gain.gain.cancelScheduledValues(when);
+        gain.gain.setTargetAtTime(0, when, 0.006);
+      });
+      this._disconnectContacts(links, tail);
     }
-    voice.partials.forEach(({ oscillator, sharedOscillator }) => {
+    links.forEach(({ oscillator, sharedOscillator }) => {
       if (!sharedOscillator && oscillator) {
-        try { oscillator.stop(when + Math.max(0.12, release * 5)); } catch {}
+        try { oscillator.stop(tail); } catch {}
       }
     });
   }
 
   allNotesOff() {
     this.sustain = false;
+    this.pedal.held = [];
     this.voices.forEach((voices) => {
       [...voices.entries()].forEach(([note, voice]) => {
         voices.delete(note);

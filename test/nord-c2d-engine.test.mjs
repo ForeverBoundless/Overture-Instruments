@@ -249,7 +249,7 @@ test('Farfisa uses switched registers with distinct oscillator and filter charac
     engine.noteOn(0, 'C4');
     const voice = engine.voices[0].get('C4');
     assert.equal(voice.partials.length, 9);
-    assert.ok(new Set(voice.partials.map((partial) => partial.oscillator.type)).size > 1);
+    assert.ok(new Set(voice.partials.map((partial) => partial.oscillator.periodicWave)).size > 1);
     assert.ok(voice.partials.every((partial) => partial.filter));
     engine.setDrawbar(0, 4, 8);
     assert.equal(voice.partials.length, 8);
@@ -586,6 +586,86 @@ test('B3 notes queued ahead of time stay closed until they start', async () => {
     const firstEvent = (param) => param.events[0];
     assert.deepEqual(firstEvent(voice.partials[0].gain.gain).slice(0, 3), ['set', 0, 2]);
     assert.equal(firstEvent(voice.gain.gain)[2], 2);
+  } finally {
+    fixture.restore();
+  }
+});
+
+test('Combo organs share divider sources between keys and unplug them on release', async () => {
+  const fixture = await createEngine();
+  try {
+    const { engine } = fixture;
+    engine.setModel('VX');
+    engine.noteOn(0, 'C4');
+    engine.noteOn(1, 'C5');
+    // C4's 4' footage and C5's 8' footage are the same divided pitch.
+    assert.equal(engine.voices[0].get('C4').partials[2].oscillator, engine.voices[1].get('C5').partials[1].oscillator);
+    const voice = engine.voices[0].get('C4');
+    engine.noteOff(0, 'C4');
+    assert.ok([...voice.partials, ...voice.twins].every((link) => link.oscillator.stopped.length === 0));
+  } finally {
+    fixture.restore();
+  }
+});
+
+test('Mono pedal bass falls back to a pedal that is still held', async () => {
+  const fixture = await createEngine();
+  try {
+    const { engine } = fixture;
+    engine.setModel('VX');
+    engine.noteOnPedal('C2');
+    engine.noteOnPedal('G2');
+    engine.noteOffPedal('G2');
+    assert.deepEqual([...engine.pedal.notes.keys()], ['C2']);
+    engine.noteOffPedal('C2');
+    assert.equal(engine.pedal.notes.size, 0);
+    engine.noteOnPedal('C2');
+    engine.allNotesOff();
+    assert.equal(engine.pedal.held.length, 0);
+  } finally {
+    fixture.restore();
+  }
+});
+
+test('Pedals bypass the manual vibrato on every model', async () => {
+  const fixture = await createEngine();
+  try {
+    const { engine } = fixture;
+    for (const model of ['B3', 'VX', 'Farf', 'Pipe']) {
+      engine.setModel(model);
+      engine.noteOnPedal('C2');
+      assert.deepEqual(engine.pedal.notes.get('C2').gain.connections, [engine.output], model);
+      engine.allNotesOff();
+    }
+  } finally {
+    fixture.restore();
+  }
+});
+
+test('PED/GR LOW leaves the other held Great keys sounding untouched', async () => {
+  const fixture = await createEngine();
+  try {
+    const { engine } = fixture;
+    engine.setModel('Pipe');
+    engine.setPipeStop(0, true);
+    engine.setPipeStop(18, true);
+    engine.setPipeCoupler(0, true);
+    engine.noteOn(0, 'C3');
+    engine.noteOn(0, 'E4');
+    const upper = engine.voices[0].get('E4').partials;
+    engine.noteOn(0, 'G4');
+    assert.equal(engine.voices[0].get('E4').partials, upper);
+  } finally {
+    fixture.restore();
+  }
+});
+
+test('The drive stage keeps headroom, so full registrations are not hard clipped', async () => {
+  const fixture = await createEngine();
+  try {
+    const { engine } = fixture;
+    engine.setModel('VX');
+    assert.ok(engine.preDrive.gain.value * engine.postDrive.gain.value === 1 && engine.preDrive.gain.value < 0.5);
   } finally {
     fixture.restore();
   }
