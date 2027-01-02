@@ -366,3 +366,5 @@ body.nord-c2d-body {
 body.nord-c2d-body .c2d-foot { position: relative; z-index: 5; color: #f2eedd; }
 /* The Nord wordmark is wide, so it overrides the shared 44px square power-screen logo. */
 body #nord-c2d-power.oi-power-overlay > .oi-power-card > img { width: 124px; max-width: 100%; height: auto; filter: brightness(0) invert(1); }
+/* white outline grouping the drawbar set A / B select beside each manual */
+.c2d-drwb { display: flex; flex-direction: column; gap: 7px; margin: 0 -8px; padding: 6px 8px; border: 1.5px solid #fff; border-radius: 8px; }

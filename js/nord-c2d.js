@@ -617,8 +617,9 @@ class NordC2D {
     h('span', '', title, index ? 'SWELL' : 'GREAT');
     this.keys[`preset${index}`] = [1, 2, 3].map((n) => makeKey(side, `PRESET ${n}`, { ariaLabel: `${label} preset ${n} (shift: save)`, onPress: () => this._preset(index, n) }));
     this.keys[`bank${index}`] = {};
+    const banks = h('div', 'c2d-drwb', side);
     ['B', 'A'].forEach((bank) => {
-      this.keys[`bank${index}`][bank] = makeKey(side, `DRWB ${bank}`, {
+      this.keys[`bank${index}`][bank] = makeKey(banks, `DRWB ${bank}`, {
         ariaLabel: `${label} drawbar set ${bank}`,
         onPress: () => (this.shift ? this._setOctave(index, this.octaves[index] + (bank === 'A' ? 1 : -1)) : this._selectBank(index, bank)),
       });
